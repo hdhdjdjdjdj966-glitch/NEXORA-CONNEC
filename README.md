@@ -1,34 +1,34 @@
 # NEXORA CONNECT
 
-NEXORA CONNECT est un prototype de centre de contrôle pour surveiller la fiabilité des intégrations entre agents IA et outils métier.
+NEXORA CONNECT is a control-center prototype for monitoring the reliability of integrations between AI agents and business tools.
 
 ## Version actuelle — v0.1
 
-Cette première version est une interface web responsive en français, construite en HTML, CSS et JavaScript sans framework.
+This first version is a responsive English-language web interface built with HTML, CSS, and vanilla JavaScript.
 
 ### Fonctionnalités de démonstration
-- Tableau de bord avec indicateurs simulés.
-- Liste d'intégrations et statuts fictifs.
-- Activité récente et indice de fiabilité illustratif.
-- Navigation entre les sections principales.
-- Formulaire pour ajouter localement une intégration de démonstration.
-- Mise en page adaptée au mobile.
+- Dashboard with simulated metrics.
+- Integration list with sample statuses.
+- Recent activity and illustrative reliability score.
+- Navigation between the main sections.
+- Form to add a demo integration locally.
+- Mobile-responsive layout.
 
 ## Important
 
-**Aucune API externe n'est connectée.** Les chiffres, événements, statuts et intégrations préchargés sont des exemples fictifs. Le formulaire ajoute uniquement des éléments dans la page courante : les données ne sont pas enregistrées dans une base de données et ne sont pas partagées entre les visiteurs.
+**No external APIs are connected.** The preloaded metrics, events, statuses, and integrations are fictional sample data. The form only adds items to the current page: data is not saved to a database or shared between visitors.
 
-Cette version ne fournit pas encore d'authentification, de stockage persistant, de surveillance réelle, de gestion de secrets ni de journal d'audit de production.
+This version does not yet include authentication, persistent storage, real monitoring, secrets management, or a production audit log.
 
 ## Lancer le prototype
 
-Ouvrir `index.html` dans un navigateur moderne. Les polices sont chargées depuis Google Fonts ; une police système sera utilisée si elles ne sont pas disponibles.
+Open `index.html` in a modern browser. Fonts are loaded from Google Fonts; a system font will be used if they are unavailable.
 
 ## Prochaines étapes techniques
-1. Définir le modèle de données et les rôles utilisateurs.
-2. Ajouter un backend et une authentification sécurisée.
-3. Construire un premier connecteur réel avec gestion sécurisée des clés.
-4. Mettre en place des contrôles, alertes et journaux persistants.
-5. Ajouter des tests automatisés et une documentation de sécurité.
+1. Define the data model and user roles.
+2. Add a backend and secure authentication.
+3. Build the first real connector with secure key management.
+4. Implement monitoring checks, alerts, and persistent logs.
+5. Add automated tests and security documentation.
 
-Ne jamais placer de clés API, mots de passe ou secrets dans le code frontend ou dans ce dépôt.
+Never place API keys, passwords, or secrets in frontend code or in this repository.
