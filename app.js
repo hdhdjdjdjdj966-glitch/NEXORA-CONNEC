@@ -1,13 +1,13 @@
 const integrations = [
-  {name:"OpenAI API",type:"Agent IA",initial:"O",tone:"blue",status:"ok",statusText:"Opérationnel",checked:"Il y a 2 min",events:"642"},
-  {name:"HubSpot CRM",type:"CRM",initial:"H",tone:"orange",status:"ok",statusText:"Opérationnel",checked:"Il y a 5 min",events:"318"},
-  {name:"Make Automations",type:"Automatisation",initial:"M",tone:"purple",status:"warn",statusText:"Attention",checked:"Il y a 8 min",events:"204"},
-  {name:"PostgreSQL",type:"Base de données",initial:"P",tone:"green",status:"ok",statusText:"Opérationnel",checked:"Il y a 12 min",events:"120"}
+  {name:"OpenAI API",type:"Agent IA",initial:"O",tone:"blue",status:"ok",statusText:"Operational",checked:"2 min ago",events:"642"},
+  {name:"HubSpot CRM",type:"CRM",initial:"H",tone:"orange",status:"ok",statusText:"Operational",checked:"5 min ago",events:"318"},
+  {name:"Make Automations",type:"Automatisation",initial:"M",tone:"purple",status:"warn",statusText:"Warning",checked:"8 min ago",events:"204"},
+  {name:"PostgreSQL",type:"Base de données",initial:"P",tone:"green",status:"ok",statusText:"Operational",checked:"12 min ago",events:"120"}
 ];
 const activities = [
-  {icon:"✓",kind:"",title:"Vérification terminée",desc:"OpenAI API — réponse simulée reçue avec succès.",time:"Il y a 2 min"},
-  {icon:"!",kind:"warning",title:"Avertissement détecté",desc:"Make Automations — latence supérieure au seuil fictif.",time:"Il y a 8 min"},
-  {icon:"↻",kind:"",title:"Synchronisation terminée",desc:"HubSpot CRM — 18 événements de démonstration traités.",time:"Il y a 21 min"}
+  {icon:"✓",kind:"",title:"Check completed",desc:"OpenAI API — simulated response received successfully.",time:"2 min ago"},
+  {icon:"!",kind:"warning",title:"Warning detected",desc:"Make Automations — latency above the sample threshold.",time:"8 min ago"},
+  {icon:"↻",kind:"",title:"Sync completed",desc:"HubSpot CRM — 18 sample events processed.",time:"21 min ago"}
 ];
 const rows = document.getElementById("integrationRows");
 const activityList = document.getElementById("activityList");
@@ -42,7 +42,7 @@ function showPage(page){
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
   document.getElementById("genericPage").classList.toggle("hidden",overview);
   document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===page));
-  const titles={integrations:["Intégrations","Gérez les connecteurs de votre espace de travail.","Vos intégrations"],events:["Événements","Consultez les événements et alertes de démonstration.","Flux d'événements"],permissions:["Permissions","Visualisez les accès associés à vos connecteurs.","Cartographie des permissions"],audit:["Journal d'audit","Suivez les changements effectués dans votre espace.","Journal d'audit"]};
+  const titles={integrations:["Intégrations","Manage your workspace connectors.","Your integrations"],events:["Événements","Review sample events and alerts.","Event stream"],permissions:["Permissions","View the access associated with your connectors.","Permission mapping"],audit:["Journal d'audit","Track changes made in your workspace.","Journal d'audit"]};
   const info=titles[page]||titles.integrations;
   document.getElementById("genericTitle").textContent=info[0];
   document.getElementById("genericSubtitle").textContent=info[1];
@@ -64,13 +64,13 @@ form.addEventListener("submit",event=>{
   const type=document.getElementById("integrationType").value;
   if(!name)return;
   const initials=name.slice(0,1).toUpperCase();
-  integrations.push({name,type,initial:initials,tone:"blue",status:"off",statusText:"Non connecté",checked:"Jamais",events:"0"});
-  activities.unshift({icon:"＋",kind:"",title:"Connecteur ajouté à la démo",desc:name+" — aucune connexion réelle n'a été établie.",time:"À l'instant"});
+  integrations.push({name,type,initial:initials,tone:"blue",status:"off",statusText:"Not connected",checked:"Jamais",events:"0"});
+  activities.unshift({icon:"＋",kind:"",title:"Connector added to demo",desc:name+" — no real connection was established.",time:"Just now"});
   renderIntegrations();renderActivities();closeModal();showPage("overview");
-  showToast("Intégration ajoutée au mode démonstration.");
+  showToast("Integration added to demo mode.");
 });
 document.getElementById("dismissBanner").addEventListener("click",()=>document.querySelector(".demo-banner").remove());
 document.getElementById("mobileMenu").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
-document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showToast("Guide de démonstration : ajoutez un connecteur fictif pour explorer l'interface.");});
-rows.addEventListener("click",event=>{const button=event.target.closest("[data-row]");if(!button)return;const item=integrations[Number(button.dataset.row)];showToast(item.name+" — "+item.statusText+" (données fictives).");});
+document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showToast("Demo guide: add a sample connector to explore the interface.");});
+rows.addEventListener("click",event=>{const button=event.target.closest("[data-row]");if(!button)return;const item=integrations[Number(button.dataset.row)];showToast(item.name+" — "+item.statusText+" (sample data).");});
 renderIntegrations();renderActivities();
