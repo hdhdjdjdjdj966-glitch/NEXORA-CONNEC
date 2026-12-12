@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="NEXORA CONNECT — surveillez la fiabilité de vos intégrations IA depuis un espace unique.">
+  <title>NEXORA CONNECT — Integration Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="NEXORA CONNECT accueil">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-name">NEXORA<span>CONNECT</span></span>
+      </a>
+      <div class="workspace-label">ESPACE DE TRAVAIL</div>
+      <button class="workspace-switch"><span class="workspace-avatar">N</span><span><b>Nexora Studio</b><small>Plan de démonstration</small></span><span class="chevron">⌄</span></button>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a class="nav-link active" href="#overview" data-page="overview"><span class="nav-icon">◫</span>Vue d'ensemble</a>
+        <a class="nav-link" href="#integrations" data-page="integrations"><span class="nav-icon">⌘</span>Intégrations <span class="nav-count">4</span></a>
+        <a class="nav-link" href="#events" data-page="events"><span class="nav-icon">⌁</span>Événements</a>
+        <a class="nav-link" href="#permissions" data-page="permissions"><span class="nav-icon">♧</span>Permissions</a>
+        <a class="nav-link" href="#audit" data-page="audit"><span class="nav-icon">▤</span>Journal d'audit</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✳</div><b>Besoin d'aide ?</b><p>Découvrez comment fonctionne votre centre de contrôle.</p><a href="#guide" id="guideLink">Consulter le guide <span>↗</span></a></div>
+        <div class="profile-row"><div class="profile-avatar">NS</div><div><b>Nexora Studio</b><small>Administrateur démo</small></div><span class="more">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumbCurrent">Vue d'ensemble</b></div>
+        <div class="topbar-actions"><span class="environment"><i></i> ENVIRONNEMENT DÉMO</span><button class="icon-button" title="Notifications" aria-label="Notifications">♧<em></em></button><div class="top-avatar">NS</div></div>
+      </header>
+
+      <div class="content">
+        <div class="demo-banner"><span class="demo-dot"></span><div><b>Mode démonstration</b><span>Les données affichées sont fictives. Aucune API externe n'est connectée.</span></div><button id="dismissBanner" aria-label="Fermer">×</button></div>
+
+        <section class="page-section" id="overviewPage">
+          <div class="page-heading"><div><div class="eyebrow">CENTRE DE CONTRÔLE</div><h1>Vue d'ensemble</h1><p class="subtitle">Suivez la santé de vos intégrations IA en un seul endroit.</p></div><button class="primary-button" id="addIntegrationBtn"><span>＋</span> Ajouter une intégration</button></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span>Intégrations suivies</span><span class="metric-symbol blue">⌘</span></div><div class="metric-value" id="metricTotal">04</div><div class="metric-foot"><span class="neutral-pill">Démo</span><span>Connecteurs configurés</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Opérationnelles</span><span class="metric-symbol green">✓</span></div><div class="metric-value" id="metricHealthy">03</div><div class="metric-foot"><span class="positive-pill">75 %</span><span>des intégrations</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Alertes ouvertes</span><span class="metric-symbol orange">!</span></div><div class="metric-value" id="metricAlerts">01</div><div class="metric-foot"><span class="warning-pill">À examiner</span><span>Sur les dernières 24 h</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Événements aujourd'hui</span><span class="metric-symbol violet">⌁</span></div><div class="metric-value">1 284</div><div class="metric-foot"><span class="positive-pill">+8,2 %</span><span>vs période précédente</span></div></article>
+          </div>
+
+          <div class="section-grid">
+            <article class="panel integration-panel">
+              <div class="panel-heading"><div><h2>État des intégrations</h2><p>Vue synthétique de vos connexions</p></div><button class="text-button" data-go="integrations">Tout afficher <span>→</span></button></div>
+              <div class="table-wrap"><table><thead><tr><th>INTÉGRATION</th><th>STATUT</th><th>DERNIER CONTRÔLE</th><th>ÉVÉNEMENTS</th><th></th></tr></thead><tbody id="integrationRows"></tbody></table></div>
+            </article>
+            <article class="panel health-panel">
+              <div class="panel-heading"><div><h2>Fiabilité globale</h2><p>Indice simulé sur 7 jours</p></div><span class="period-select">7 derniers jours⌄</span></div>
+              <div class="health-score"><strong>98,4<span>%</span></strong><span class="health-change">↗ 1,6 %</span></div>
+              <div class="chart" aria-label="Graphique fictif de fiabilité sur sept jours"><div class="chart-grid"><i></i><i></i><i></i><i></i></div><svg viewBox="0 0 500 150" preserveAspectRatio="none" role="img" aria-label="Tendance de fiabilité"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#5688ff" stop-opacity=".25"/><stop offset="100%" stop-color="#5688ff" stop-opacity="0"/></linearGradient></defs><path class="chart-area" d="M0 94 C35 86 45 70 78 77 S130 87 150 62 S205 72 225 53 S280 62 300 45 S355 60 375 32 S430 46 500 18 L500 150 L0 150Z"/><path class="chart-line" d="M0 94 C35 86 45 70 78 77 S130 87 150 62 S205 72 225 53 S280 62 300 45 S355 60 375 32 S430 46 500 18"/></svg></div>
+              <div class="chart-labels"><span>Lun.</span><span>Mar.</span><span>Mer.</span><span>Jeu.</span><span>Ven.</span><span>Sam.</span><span>Dim.</span></div>
+              <div class="chart-note"><span><i class="legend-dot"></i>Disponibilité simulée</span><span>Objectif : 99,5 %</span></div>
+            </article>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="panel activity-panel"><div class="panel-heading"><div><h2>Activité récente</h2><p>Derniers événements enregistrés dans la démo</p></div><button class="text-button" data-go="events">Voir les événements →</button></div><div class="activity-list" id="activityList"></div></article>
+            <article class="panel checklist-panel"><div class="panel-heading"><div><h2>Configuration</h2><p>Les prochaines étapes du projet</p></div><span class="progress-label">1/4</span></div><div class="progress-track"><span></span></div><div class="check-item done"><span>✓</span><div><b>Espace de travail créé</b><small>Configuration initiale terminée</small></div></div><div class="check-item"><span>2</span><div><b>Ajouter vos connecteurs</b><small>Choisissez les services à surveiller</small></div></div><div class="check-item"><span>3</span><div><b>Définir les règles de contrôle</b><small>À configurer ultérieurement</small></div></div><div class="check-item"><span>4</span><div><b>Activer les alertes</b><small>À configurer ultérieurement</small></div></div></article>
+          </div>
+          <footer class="footer"><span>© 2026 NEXORA CONNECT</span><span>Plateforme en démonstration <i></i> Prototype v0.1</span></footer>
+        </section>
+
+        <section class="page-section hidden" id="genericPage">
+          <div class="page-heading"><div><div class="eyebrow">NEXORA CONNECT</div><h1 id="genericTitle">Intégrations</h1><p class="subtitle" id="genericSubtitle">Gérez et examinez vos connexions.</p></div><button class="primary-button" id="genericAddBtn">＋ Ajouter une intégration</button></div>
+          <div class="panel generic-panel"><div class="empty-state"><div class="empty-icon">⌘</div><h2 id="genericEmptyTitle">Espace de démonstration</h2><p id="genericEmptyText">Cette section est en cours de construction. Les éléments affichés sont des exemples fictifs.</p><button class="secondary-button" data-go="overview">Retour à la vue d'ensemble</button></div></div>
+          <footer class="footer"><span>© 2026 NEXORA CONNECT</span><span>Prototype v0.1</span></footer>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header"><div><div class="eyebrow">NOUVELLE CONNEXION</div><h2 id="modalTitle">Ajouter une intégration</h2></div><button class="close-modal" id="closeModal" aria-label="Fermer">×</button></div>
+      <p class="modal-description">Ajoutez un connecteur fictif à votre espace de démonstration. Aucune connexion réelle ne sera établie.</p>
+      <form id="integrationForm"><label for="integrationName">Nom du service</label><input id="integrationName" name="name" placeholder="Ex. CRM interne" maxlength="32" required><label for="integrationType">Type de service</label><select id="integrationType" name="type"><option>API personnalisée</option><option>Agent IA</option><option>CRM</option><option>Automatisation</option><option>Base de données</option></select><div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Annuler</button><button type="submit" class="primary-button">Ajouter à la démo</button></div></form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
