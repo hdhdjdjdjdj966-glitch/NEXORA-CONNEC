@@ -4,3 +4,16 @@
 @media(max-width:360px){.metric-grid{grid-template-columns:1fr}.environment{display:none}.content{padding:15px 11px}}
 /* Supabase account controls */
 .auth-user{font-size:10px;color:#9fb2cf;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.auth-button{border:1px solid #304767;background:#162640;color:#dce8fb;border-radius:6px;padding:8px 11px;font:600 10px var(--font);cursor:pointer}.auth-button:hover{border-color:#6795ff}.nx-auth-backdrop{position:fixed;inset:0;z-index:50;background:#02050bdc;display:none;place-items:center;padding:16px}.nx-auth-backdrop.open{display:grid}.nx-auth-card{width:min(100%,420px);background:#101a2b;border:1px solid #2a3b55;border-radius:13px;padding:25px;box-shadow:0 25px 80px #0009}.nx-auth-card h2{font:600 22px var(--display);margin:9px 0}.nx-auth-intro{font-size:11px;color:#91a0b5;line-height:1.7;margin:0 0 18px}.nx-auth-card label{display:block;font-size:10px;color:#bdc9da;margin:13px 0 7px}.nx-auth-card input{width:100%;background:#0b1422;border:1px solid #2a3b55;border-radius:6px;padding:11px;color:#e8effa;font:12px var(--font);outline:none}.nx-auth-card input:focus{border-color:#6b98ff}.nx-auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}.nx-auth-actions button{flex:1}.nx-auth-message{font-size:10px;line-height:1.6;color:#f0bb78;min-height:17px;margin:12px 0 4px}.nx-auth-close{border:0;background:none;color:#8fa8d0;font:10px var(--font);padding:8px 0;cursor:pointer}@media(max-width:700px){.topbar-actions{gap:8px}.auth-user{max-width:85px}.environment{display:none}.auth-button{padding:7px 8px}}
+
+
+/* Workspace record controls */
+.nx-permission-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:20px;margin:0 0 22px;background:rgba(20,34,56,.52);border:1px solid rgba(120,150,190,.18);border-radius:14px}
+.nx-permission-form h3,.nx-permission-form .nx-form-note{grid-column:1/-1;margin:0}
+.nx-permission-form h3{font:600 16px 'Space Grotesk',sans-serif;color:#edf4ff}
+.nx-permission-form label{font-size:12px;color:#aab9cc;align-self:end}
+.nx-permission-form input,.nx-permission-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid rgba(145,170,205,.24);border-radius:8px;background:#0c1728;color:#edf4ff;font:inherit}
+.nx-permission-form button{justify-self:start;grid-column:1/-1}
+.nx-form-note{font-size:12px;color:#9baac0;line-height:1.5}
+.nx-delete-integration{padding:6px 10px;font-size:11px}
+.nx-delete-integration:disabled,.nx-permission-form button:disabled{opacity:.55;cursor:wait}
+@media(max-width:640px){.nx-permission-form{grid-template-columns:1fr}.nx-permission-form h3,.nx-permission-form .nx-form-note,.nx-permission-form button{grid-column:1}}
