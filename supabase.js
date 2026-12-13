@@ -59,7 +59,33 @@ document.getElementById("nxAuthForm").addEventListener("submit",async e=>{
 });
 // Intercept the existing demo form before its local-only handler so signed-in saves go to Supabase.
 document.addEventListener("submit",async e=>{if(e.target.id!=="integrationForm")return;e.preventDefault();e.stopImmediatePropagation();if(!nxSession){nxShow("Sign in first to save an integration.");nxOpen();return;}const name=document.getElementById("integrationName").value.trim();const provider=document.getElementById("integrationType").value;if(!name)return;try{await nxFresh();const r=await fetch(NX_URL+"/rest/v1/integrations",{method:"POST",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=representation"},body:JSON.stringify({owner_id:nxSession.user.id,name:name,provider:provider,environment:"development",status:"unknown"})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.details||"Could not save integration.");document.getElementById("modalBackdrop").classList.add("hidden");e.target.reset();await nxLoad();nxShow("Integration saved in your Supabase database.");}catch(err){nxShow(err.message||"Save failed.");}},true);
-document.addEventListener("DOMContentLoaded",async()=>{try{nxSession=JSON.parse(localStorage.getItem(NX_SESSION_KEY)||"null");if(nxSession){await nxFresh();nxUpdateUI();await nxLoad();}else{nxUpdateUI();}}catch(err){nxSave(null);nxShow(err.message||"Could not restore session.");}});
+async function nxHandleAuthRedirect(){
+  const params=new URLSearchParams(location.hash.startsWith("#")?location.hash.slice(1):"");
+  const accessToken=params.get("access_token");
+  const refreshToken=params.get("refresh_token");
+  const type=params.get("type");
+  if(!accessToken||!refreshToken||!["signup","magiclink","email_change"].includes(type||""))return false;
+  const response=await fetch(NX_URL+"/auth/v1/user",{headers:nxHeaders(accessToken)});
+  const user=await response.json().catch(()=>({}));
+  if(!response.ok||!user.id)throw new Error(user.message||"Email confirmation could not be completed. Please request a new confirmation email.");
+  const expiresIn=Number(params.get("expires_in")||3600);
+  nxSave({access_token:accessToken,refresh_token:refreshToken,token_type:params.get("token_type")||"bearer",expires_in:expiresIn,expires_at:Math.floor(Date.now()/1000)+expiresIn,user});
+  history.replaceState(null,"",location.pathname+location.search);
+  nxShow(type==="signup"?"Email confirmed. Your account is ready.":"Your sign-in link was verified.");
+  await nxLoad();
+  return true;
+}
+document.addEventListener("DOMContentLoaded",async()=>{
+  try{
+    if(await nxHandleAuthRedirect())return;
+    nxSession=JSON.parse(localStorage.getItem(NX_SESSION_KEY)||"null");
+    if(nxSession){await nxFresh();nxUpdateUI();await nxLoad();}
+    else{nxUpdateUI();}
+  }catch(err){
+    nxUpdateUI();
+    nxShow(err.message||"Could not restore your session.");
+  }
+});
 async function nxRenderDataPage(page){
   const host=document.getElementById("genericContent");if(!host)return;
   if(!nxSession||!nxSession.access_token){host.innerHTML="<div class='empty-state'><div class='empty-icon'>⌘</div><h2>Sign in required</h2><p>Sign in to view your private workspace records.</p><button class='secondary-button' type='button' onclick='document.getElementById(\"nxSignIn\").click()'>Sign in</button></div>";return;}
