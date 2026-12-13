@@ -450,3 +450,8 @@ tbody tr:hover{background:#f5f8fd}
 .nx-permission-actions button{padding:6px 9px;font-size:10px;margin:2px 3px 2px 0;}
 .nx-edit-permission:disabled,.nx-delete-permission:disabled{opacity:.55;cursor:wait;}
 #nxPermissionCancel{grid-column:1/-1;justify-self:start;}
+
+
+/* API test controls */
+#expectedStatusCode,#maxLatencyMs{margin-bottom:5px;}
+.nx-rerun-test{white-space:nowrap;padding:7px 10px;font-size:10px;}
