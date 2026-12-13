@@ -21,7 +21,7 @@ NEXORA CONNECT is an early-stage integration reliability workspace.
 - Permission mappings can be stored and reviewed, but are not automatically discovered from provider APIs. They are entered manually.
 - Audit records currently cover integration lifecycle changes only.
 - Reliability metrics are not live monitoring measurements.
-- Email confirmation behavior depends on Supabase Auth settings.
+- Email confirmation behavior depends on Supabase Auth settings. Configure the GitHub Pages URL as the Supabase Site URL and add it to the allowed redirect URLs.
 - Leaked-password protection is currently disabled in the Supabase Auth configuration.
 
 ## Security
