@@ -15,7 +15,49 @@ async function nxFresh(){if(!nxSession)return null;const exp=Number(nxSession.ex
 function nxOpen(){document.getElementById("nxAuthBackdrop").classList.add("open");document.getElementById("nxAuthMessage").textContent="";}
 function nxClose(){document.getElementById("nxAuthBackdrop").classList.remove("open");}
 function nxSetMode(mode){nxMode=mode;const recovery=mode==="recovery";const email=document.getElementById("nxEmail");const emailLabel=document.querySelector("label[for=nxEmail]");document.getElementById("nxAuthTitle").textContent=recovery?"Set a new password":mode==="signin"?"Sign in to your workspace":"Create your workspace account";if(email){email.required=!recovery;email.disabled=recovery;email.style.display=recovery?"none":"";}if(emailLabel)emailLabel.style.display=recovery?"none":"";document.querySelector("label[for=nxPassword]").textContent=recovery?"New password":"Password";document.getElementById("nxPassword").placeholder=recovery?"Enter your new password":"At least 8 characters";document.getElementById("nxAuthSubmit").textContent=recovery?"Update password":mode==="signin"?"Sign in":"Create account";document.getElementById("nxAuthSwitch").classList.toggle("hidden",recovery);document.getElementById("nxForgotPassword").classList.toggle("hidden",recovery||mode!=="signin");document.getElementById("nxPassword").autocomplete=mode==="signin"?"current-password":"new-password";document.getElementById("nxAuthMessage").textContent="";}
-async function nxLoad(){if(!nxSession||!nxSession.access_token)return;await nxFresh();const h=nxHeaders(nxSession.access_token);const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,base_url,created_at&order=created_at.desc",{headers:h});const data=await r.json().catch(()=>[]);if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");const cr=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at,latency_ms&order=checked_at.desc&limit=100",{headers:h});const checks=cr.ok?await cr.json().catch(()=>[]):[];const latest={};for(const c of checks){if(!latest[c.integration_id])latest[c.integration_id]=c;}const body=document.getElementById("integrationRows");body.innerHTML=data.map(x=>{const c=latest[x.id];const st=c?.status||"unknown";const label=st==="healthy"?"Operational":st==="degraded"?"Degraded":st==="down"?"Down":"Not checked";const cls=st==="healthy"?"ok":st==="degraded"?"warn":st==="down"?"bad":"off";const last=c?new Date(c.checked_at).toLocaleString()+" · "+(c.latency_ms??"—")+" ms":"Not checked";const action=x.base_url?"<button class='secondary-button nx-check-integration' type='button' data-check-id='"+nxEscape(x.id)+"'>Run check</button>":"<span class='status off'>Add endpoint</span>";return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>"+nxEscape(last)+"</td><td>"+(c?"1":"0")+"</td><td>"+action+" <button class='secondary-button nx-edit-integration' type='button' data-edit-id='"+nxEscape(x.id)+"'>Edit</button> <button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";}).join("");document.getElementById("metricTotal").textContent=String(data.length).padStart(2,"0");const latestChecks=Object.values(latest);const healthyCount=latestChecks.filter(c=>c.status==="healthy").length;const alertCount=latestChecks.filter(c=>c.status==="degraded"||c.status==="down").length;document.getElementById("metricHealthy").textContent=String(healthyCount).padStart(2,"0");document.getElementById("metricAlerts").textContent=String(alertCount).padStart(2,"0");const healthyFoot=document.querySelector("#metricHealthy")?.parentElement?.querySelector(".metric-foot span:last-child");if(healthyFoot)healthyFoot.textContent=checks.length?"Based on latest manual checks":"No checks run";const panel=document.querySelector(".health-panel");if(panel){const p=panel.querySelector(".panel-heading p");if(p)p.textContent=checks.length?"Latest manual endpoint checks":"No monitoring checks have run yet";const score=panel.querySelector(".health-score");if(score)score.innerHTML="<strong>—</strong><span class='health-change'>Manual checks only</span>";const note=panel.querySelector(".chart-note");if(note)note.innerHTML="<span>Checks run on demand. No scheduled monitoring.</span>";}const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});const events=eventR.ok?await eventR.json():[];const list=document.getElementById("activityList");list.innerHTML=events.length?events.map(e=>"<div class='activity-item'><span class='activity-icon'>"+(e.severity==="critical"?"!":e.severity==="warning"?"⚠":"✓")+"</span><div class='activity-copy'><b>"+nxEscape(e.event_type)+"</b><p>"+nxEscape(e.message)+"</p></div><span class='activity-time'>"+new Date(e.created_at).toLocaleString()+"</span></div>").join(""):"<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events will appear after a check is run.</p></div></div>";}
+async function nxLoad(){
+ if(!nxSession||!nxSession.access_token)return;
+ await nxFresh();
+ const h=nxHeaders(nxSession.access_token);
+ const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,base_url,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures,monitor_last_run_at&order=created_at.desc",{headers:h});
+ const data=await r.json().catch(()=>[]);
+ if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");
+ const cr=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at,latency_ms&order=checked_at.desc&limit=100",{headers:h});
+ const checks=cr.ok?await cr.json().catch(()=>[]):[];
+ const latest={};for(const c of checks){if(!latest[c.integration_id])latest[c.integration_id]=c;}
+ const ar=await fetch(NX_URL+"/rest/v1/integration_alerts?select=id&status=eq.open",{headers:h});
+ const openAlerts=ar.ok?await ar.json().catch(()=>[]):[];
+ const body=document.getElementById("integrationRows");
+ body.innerHTML=data.map(x=>{
+  const c=latest[x.id],st=c?.status||"unknown";
+  const label=st==="healthy"?"Operational":st==="degraded"?"Degraded":st==="down"?"Down":"Not checked";
+  const cls=st==="healthy"?"ok":st==="degraded"?"warn":st==="down"?"bad":"off";
+  const last=c?new Date(c.checked_at).toLocaleString()+" · "+(c.latency_ms??"—")+" ms":"Not checked";
+  const action=x.base_url?"<button class='secondary-button nx-check-integration' type='button' data-check-id='"+nxEscape(x.id)+"'>Run check</button>":"<span class='status off'>Add endpoint</span>";
+  const monitoring=x.monitor_enabled?"<span class='status ok'>Active · "+Number(x.monitor_interval_minutes||15)+"m</span>":"<span class='status off'>Paused</span>";
+  return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>"+nxEscape(last)+"</td><td>"+(c?"1":"0")+"</td><td>"+monitoring+"</td><td>"+action+" <button class='secondary-button nx-edit-integration' type='button' data-edit-id='"+nxEscape(x.id)+"'>Edit</button> <button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";
+ }).join("")||"<tr><td colspan='6' style='text-align:center;padding:24px;color:#8795aa'>No integrations saved yet. Add your first connector.</td></tr>";
+ document.getElementById("metricTotal").textContent=String(data.length).padStart(2,"0");
+ const latestChecks=Object.values(latest);
+ const healthyCount=latestChecks.filter(c=>c.status==="healthy").length;
+ document.getElementById("metricHealthy").textContent=String(healthyCount).padStart(2,"0");
+ document.getElementById("metricAlerts").textContent=String(openAlerts.length).padStart(2,"0");
+ const healthyFoot=document.querySelector("#metricHealthy")?.parentElement?.querySelector(".metric-foot span:last-child");
+ if(healthyFoot)healthyFoot.textContent=checks.length?"Based on latest manual and scheduled checks":"No checks run";
+ const alertFoot=document.querySelector("#metricAlerts")?.parentElement?.querySelector(".metric-foot span:last-child");
+ if(alertFoot)alertFoot.textContent="In-app alerts · "+data.filter(x=>x.monitor_enabled).length+" monitor(s) enabled";
+ const panel=document.querySelector(".health-panel");
+ if(panel){
+  const active=data.filter(x=>x.monitor_enabled).length;
+  const p=panel.querySelector(".panel-heading p");if(p)p.textContent=active?active+" scheduled monitor(s) enabled":"No scheduled monitors enabled";
+  const score=panel.querySelector(".health-score");if(score)score.innerHTML="<strong>—</strong><span class='health-change'>Awaiting check history</span>";
+  const note=panel.querySelector(".chart-note");if(note)note.innerHTML="<span>Checks run at each integration's selected interval. Scheduler polls every 5 minutes.</span>";
+ }
+ const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});
+ const events=eventR.ok?await eventR.json():[];
+ const list=document.getElementById("activityList");
+ list.innerHTML=events.length?events.map(e=>"<div class='activity-item'><span class='activity-icon'>"+(e.severity==="critical"?"!":e.severity==="warning"?"⚠":"✓")+"</span><div class='activity-copy'><b>"+nxEscape(e.event_type)+"</b><p>"+nxEscape(e.message)+"</p></div><span class='activity-time'>"+new Date(e.created_at).toLocaleString()+"</span></div>").join(""):"<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events appear when a scheduled alert opens or resolves.</p></div></div>";
+}
 function nxEscape(s){return String(s==null?"":s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById("nxSignIn").addEventListener("click",nxOpen);
 document.getElementById("nxAuthClose").addEventListener("click",nxClose);
@@ -78,7 +120,10 @@ document.addEventListener("submit",async e=>{
   await nxFresh();
   const editing=!!id;
   const url=NX_URL+"/rest/v1/integrations"+(editing?"?id=eq."+encodeURIComponent(id):"");
-  const payload=editing?{name,provider,base_url:baseUrl}:{owner_id:nxSession.user.id,name,provider,base_url:baseUrl,environment:"development",status:"unknown"};
+  const monitorEnabled=document.getElementById("monitorEnabled").checked;
+  if(monitorEnabled&&!baseUrl)throw new Error("Add a public HTTPS health endpoint before enabling scheduled monitoring.");
+  const monitorSettings={monitor_enabled:monitorEnabled,monitor_interval_minutes:Number(document.getElementById("monitorInterval").value),alert_after_failures:Number(document.getElementById("monitorAlertThreshold").value)};
+  const payload=editing?{name,provider,base_url:baseUrl,...monitorSettings}:{owner_id:nxSession.user.id,name,provider,base_url:baseUrl,environment:"development",status:"unknown",...monitorSettings};
   const r=await fetch(url,{method:editing?"PATCH":"POST",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=representation"},body:JSON.stringify(payload)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.message||d.details||"Could not save integration.");
@@ -131,7 +176,8 @@ async function nxRenderDataPage(page){
   try{
     await nxFresh();
     const config={
-      integrations:{path:"integrations?select=id,name,provider,environment,status,created_at&order=created_at.desc",title:"Saved integrations",columns:[["name","Name"],["provider","Type"],["environment","Environment"],["status","Status"],["created_at","Created"]]},
+      integrations:{path:"integrations?select=id,name,provider,environment,status,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures&order=created_at.desc",title:"Saved integrations",columns:[["name","Name"],["provider","Type"],["environment","Environment"],["status","Latest check"],["monitor_enabled","Monitoring"],["monitor_interval_minutes","Interval"],["alert_after_failures","Alert threshold"],["created_at","Created"]]},
+      alerts:{path:"integration_alerts?select=integration_id,severity,status,message,last_status,consecutive_failures,first_triggered_at,resolved_at&order=first_triggered_at.desc&limit=100",title:"Monitoring alerts",columns:[["integration_name","Integration"],["severity","Severity"],["status","Status"],["message","Details"],["consecutive_failures","Failures"],["first_triggered_at","First triggered"],["resolved_at","Resolved at"]]},
       events:{path:"integration_events?select=event_type,message,severity,created_at,integration_id&order=created_at.desc&limit=50",title:"Recorded events",columns:[["event_type","Event"],["message","Details"],["severity","Severity"],["created_at","Date"]]},
       permissions:{path:"permission_mappings?select=permission_name,access_level,review_status,created_at,integration_id&order=created_at.desc&limit=100",title:"Permission mappings",columns:[["permission_name","Permission"],["access_level","Access"],["review_status","Review status"],["created_at","Created"]]},
       audit:{path:"audit_logs?select=action,resource_type,resource_id,details,created_at&order=created_at.desc&limit=100",title:"Audit records",columns:[["action","Action"],["resource_type","Resource"],["resource_id","Resource ID"],["created_at","Date"]]}
@@ -149,10 +195,11 @@ async function nxRenderDataPage(page){
     const response=await fetch(NX_URL+"/rest/v1/"+config.path,{headers:nxHeaders(nxSession.access_token)});
     const data=await response.json().catch(()=>[]);
     if(!response.ok)throw new Error(data.message||data.details||"Unable to load these records.");
+    if(page==="alerts"&&data.length){const ir=await fetch(NX_URL+"/rest/v1/integrations?select=id,name",{headers:nxHeaders(nxSession.access_token)});const integrations=ir.ok?await ir.json().catch(()=>[]):[];const names={};integrations.forEach(x=>names[x.id]=x.name);data.forEach(row=>row.integration_name=names[row.integration_id]||"Deleted integration");}
     if(page==="integrations"&&data.length){const checksResponse=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=100",{headers:nxHeaders(nxSession.access_token)});const checkRows=checksResponse.ok?await checksResponse.json().catch(()=>[]):[];const latestChecksById={};for(const check of checkRows){if(!latestChecksById[check.integration_id])latestChecksById[check.integration_id]=check;}data.forEach(row=>{row.status=latestChecksById[row.id]?.status||"not_checked";});}
-    if(!data.length){host.innerHTML=permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>No records yet</h2><p>"+config.title+" will appear here when they are added to your workspace. No monitoring is running.</p></div>";if(page==="permissions")nxBindPermissionForm();return;}
+    if(!data.length){const emptyTitle=page==="alerts"?"No alerts":"No records yet";const emptyText=page==="alerts"?"No monitoring alerts have been opened. Enable monitoring on an integration to start receiving in-app alerts.":config.title+" will appear here when they are added to your workspace.";host.innerHTML=permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>"+emptyTitle+"</h2><p>"+emptyText+"</p></div>";if(page==="permissions")nxBindPermissionForm();return;}
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
-    const body=data.map(row=>"<tr>"+config.columns.map(c=>"<td>"+nxEscape(c[0]==="created_at"&&row[c[0]]?new Date(row[c[0]]).toLocaleString():c[0]==="status"?(row.status==="healthy"?"Operational":row.status==="degraded"?"Degraded":row.status==="down"?"Down":"Not checked"):typeof row[c[0]]==="object"?JSON.stringify(row[c[0]]):row[c[0]]??"—")+"</td>").join("")+"</tr>").join("");
+    const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at")value=value?new Date(value).toLocaleString():"—";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+"</tr>").join("");
     host.innerHTML=permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions")nxBindPermissionForm();
   }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
 }
@@ -213,7 +260,7 @@ document.addEventListener("click",async event=>{
  button.disabled=true;
  try{
   await nxFresh();
-  const r=await fetch(NX_URL+"/rest/v1/integrations?id=eq."+encodeURIComponent(button.dataset.editId)+"&select=id,name,provider,base_url",{headers:nxHeaders(nxSession.access_token)});
+  const r=await fetch(NX_URL+"/rest/v1/integrations?id=eq."+encodeURIComponent(button.dataset.editId)+"&select=id,name,provider,base_url,monitor_enabled,monitor_interval_minutes,alert_after_failures",{headers:nxHeaders(nxSession.access_token)});
   const data=await r.json().catch(()=>[]);
   const item=Array.isArray(data)?data[0]:null;
   if(!r.ok||!item)throw new Error("Could not load this integration.");
@@ -221,6 +268,9 @@ document.addEventListener("click",async event=>{
   document.getElementById("integrationName").value=item.name||"";
   document.getElementById("integrationType").value=item.provider||"Custom API";
   document.getElementById("integrationEndpoint").value=item.base_url||"";
+  document.getElementById("monitorEnabled").checked=!!item.monitor_enabled;
+  document.getElementById("monitorInterval").value=String(item.monitor_interval_minutes||15);
+  document.getElementById("monitorAlertThreshold").value=String(item.alert_after_failures||2);
   document.getElementById("modalTitle").textContent="Edit integration";
   document.querySelector("#integrationForm button[type=submit]").textContent="Save changes";
   document.getElementById("modalBackdrop").classList.remove("hidden");
