@@ -1,6 +1,7 @@
 // NEXORA CONNECT — Supabase Auth + persistent integrations
 // The browser uses only the project's public publishable key. Never place secret/service-role keys here.
 const NX_URL = "https://eedjvenirllpcwaasbjn.supabase.co";
+const NX_REDIRECT_URL = "https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNEC/";
 const NX_KEY = "sb_publishable_T3tUbLp25AUuUwWO25CbOw_iw6YDWN2";
 const NX_SESSION_KEY = "nexora_auth_session_v1";
 let nxSession = null;
@@ -26,7 +27,7 @@ document.getElementById("nxForgotPassword").addEventListener("click",async()=>{
  if(!email){msg.textContent="Enter your email address first.";document.getElementById("nxEmail").focus();return;}
  button.disabled=true;msg.textContent="Requesting password reset…";
  try{
-  await nxAuth("recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email});
+  await nxAuth("recover?redirect_to="+encodeURIComponent(NX_REDIRECT_URL),{email});
   msg.textContent="If an account exists for this email, Supabase has sent a password recovery link. Check your inbox and spam folder.";
  }catch(error){msg.textContent=error.message||"Could not request password recovery.";}
  finally{button.disabled=false;}
@@ -48,7 +49,7 @@ document.getElementById("nxAuthForm").addEventListener("submit",async e=>{
    if(!response.ok)throw new Error(result.msg||result.message||result.error_description||"Could not update your password. Request a new reset link and try again.");
    document.getElementById("nxPassword").value="";nxSetMode("signin");msg.textContent="Password updated successfully. Sign in with your new password.";return;
   }else if(nxMode==="signup"){
-   const d=await nxAuth("signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email,password});
+   const d=await nxAuth("signup?redirect_to="+encodeURIComponent(NX_REDIRECT_URL),{email,password});
    if(d.access_token){
     nxSave(d);nxClose();nxShow("Account created. Signed in successfully.");
     try{await nxLoad();}catch(loadError){nxShow("Signed in, but workspace data could not load: "+loadError.message);}
