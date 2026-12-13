@@ -20,7 +20,7 @@ function showPage(page){
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
   document.getElementById("genericPage").classList.toggle("hidden",overview);
   document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===page));
-  const titles={integrations:["Integrations","Manage your saved connector records."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review stored permission mappings. These are not automatically discovered."],audit:["Audit log","Review audit records available to your account."]};
+  const titles={integrations:["Integrations","Manage your saved connector records."],tests:["API Tests","Review endpoint test results and run a check again."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review stored permission mappings. These are not automatically discovered."],audit:["Audit log","Review audit records available to your account."]};
   const info=titles[page]||titles.integrations;
   document.getElementById("genericTitle").textContent=info[0];
   document.getElementById("genericAddBtn").classList.toggle("hidden",page==="alerts");
