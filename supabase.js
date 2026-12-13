@@ -22,9 +22,13 @@ async function nxLoad(){
  const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,base_url,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures,monitor_last_run_at&order=created_at.desc",{headers:h});
  const data=await r.json().catch(()=>[]);
  if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");
- const cr=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at,latency_ms&order=checked_at.desc&limit=100",{headers:h});
+ const since=new Date(Date.now()-7*86400000).toISOString();
+ const cr=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at,latency_ms&checked_at=gte."+encodeURIComponent(since)+"&order=checked_at.desc&limit=1000",{headers:h});
  const checks=cr.ok?await cr.json().catch(()=>[]):[];
  const latest={};for(const c of checks){if(!latest[c.integration_id])latest[c.integration_id]=c;}
+ const evr=await fetch(NX_URL+"/rest/v1/integration_events?select=integration_id,created_at&created_at=gte."+encodeURIComponent(since)+"&order=created_at.desc&limit=1000",{headers:h});
+ const eventRows=evr.ok?await evr.json().catch(()=>[]):[];
+ const eventCounts={};for(const e of eventRows)eventCounts[e.integration_id]=(eventCounts[e.integration_id]||0)+1;
  const ar=await fetch(NX_URL+"/rest/v1/integration_alerts?select=id&status=eq.open",{headers:h});
  const openAlerts=ar.ok?await ar.json().catch(()=>[]):[];
  const body=document.getElementById("integrationRows");
@@ -35,7 +39,7 @@ async function nxLoad(){
   const last=c?new Date(c.checked_at).toLocaleString()+" · "+(c.latency_ms??"—")+" ms":"Not checked";
   const action=x.base_url?"<button class='secondary-button nx-check-integration' type='button' data-check-id='"+nxEscape(x.id)+"'>Run check</button>":"<span class='status off'>Add endpoint</span>";
   const monitoring=x.monitor_enabled?"<span class='status ok'>Active · "+Number(x.monitor_interval_minutes||15)+"m</span>":"<span class='status off'>Paused</span>";
-  return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>"+nxEscape(last)+"</td><td>"+(c?"1":"0")+"</td><td>"+monitoring+"</td><td>"+action+" <button class='secondary-button nx-edit-integration' type='button' data-edit-id='"+nxEscape(x.id)+"'>Edit</button> <button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";
+  return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>"+nxEscape(last)+"</td><td>"+(eventCounts[x.id]||0)+"</td><td>"+monitoring+"</td><td>"+action+" <button class='secondary-button nx-edit-integration' type='button' data-edit-id='"+nxEscape(x.id)+"'>Edit</button> <button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";
  }).join("")||"<tr><td colspan='6' style='text-align:center;padding:24px;color:#8795aa'>No integrations saved yet. Add your first connector.</td></tr>";
  document.getElementById("metricTotal").textContent=String(data.length).padStart(2,"0");
  const latestChecks=Object.values(latest);
@@ -43,15 +47,33 @@ async function nxLoad(){
  document.getElementById("metricHealthy").textContent=String(healthyCount).padStart(2,"0");
  document.getElementById("metricAlerts").textContent=String(openAlerts.length).padStart(2,"0");
  const healthyFoot=document.querySelector("#metricHealthy")?.parentElement?.querySelector(".metric-foot span:last-child");
- if(healthyFoot)healthyFoot.textContent=checks.length?"Based on latest manual and scheduled checks":"No checks run";
+ if(healthyFoot)healthyFoot.textContent=checks.length?"Latest status from real checks":"No checks run";
  const alertFoot=document.querySelector("#metricAlerts")?.parentElement?.querySelector(".metric-foot span:last-child");
  if(alertFoot)alertFoot.textContent="In-app alerts · "+data.filter(x=>x.monitor_enabled).length+" monitor(s) enabled";
+ const todayStart=new Date();todayStart.setHours(0,0,0,0);
+ const todayResponse=await fetch(NX_URL+"/rest/v1/integration_events?select=id&created_at=gte."+encodeURIComponent(todayStart.toISOString()),{headers:{...h,Prefer:"count=exact",Range:"0-0"}});
+ const contentRange=todayResponse.headers.get("content-range")||"";
+ const todayCount=contentRange.includes("/")?Number(contentRange.split("/").pop()):0;
+ const eventMetric=document.querySelectorAll(".metric-card")[3];
+ if(eventMetric){const value=eventMetric.querySelector(".metric-value");if(value)value.textContent=todayResponse.ok?String(todayCount).padStart(2,"0"):"—";const foot=eventMetric.querySelector(".metric-foot span:last-child");if(foot)foot.textContent=todayResponse.ok?"Recorded events today":"Could not load event count";}
  const panel=document.querySelector(".health-panel");
  if(panel){
   const active=data.filter(x=>x.monitor_enabled).length;
   const p=panel.querySelector(".panel-heading p");if(p)p.textContent=active?active+" scheduled monitor(s) enabled":"No scheduled monitors enabled";
-  const score=panel.querySelector(".health-score");if(score)score.innerHTML="<strong>—</strong><span class='health-change'>Awaiting check history</span>";
-  const note=panel.querySelector(".chart-note");if(note)note.innerHTML="<span>Checks run at each integration's selected interval. Scheduler polls every 5 minutes.</span>";
+  const total=checks.length,healthy=checks.filter(c=>c.status==="healthy").length;
+  const percent=total?Math.round(healthy/total*100):null;
+  const score=panel.querySelector(".health-score");
+  if(score)score.innerHTML=percent===null?"<strong>—</strong><span class='health-change'>Not measured yet</span>":"<strong>"+percent+"<span>%</span></strong><span class='health-change'>"+healthy+" of "+total+" successful checks · 7 days</span>";
+  const chart=panel.querySelector(".chart-empty");
+  if(chart){
+   if(!total){chart.innerHTML="No monitoring data available yet.";chart.className="chart-empty";}
+   else{
+    const days=[];for(let n=6;n>=0;n--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);const key=d.toDateString();const rows=checks.filter(c=>new Date(c.checked_at).toDateString()===key);const good=rows.filter(c=>c.status==="healthy").length;days.push({label:d.toLocaleDateString(undefined,{weekday:"short"}),count:rows.length,rate:rows.length?Math.round(good/rows.length*100):0});}
+    chart.className="nx-uptime-chart";
+    chart.innerHTML=days.map(d=>"<div class='nx-uptime-day' title='"+d.label+": "+(d.count?d.rate+"% healthy across "+d.count+" checks":"No checks")+"'><div class='nx-uptime-track'><span style='height:"+(d.count?Math.max(6,d.rate):3)+"%'></span></div><small>"+d.label+"</small></div>").join("");
+   }
+  }
+  const note=panel.querySelector(".chart-note");if(note)note.innerHTML="<span>Based on recorded checks in the last 7 days. No synthetic data.</span>";
  }
  const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});
  const events=eventR.ok?await eventR.json():[];
