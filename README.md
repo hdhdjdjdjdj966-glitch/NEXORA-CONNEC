@@ -42,3 +42,11 @@ Applied SQL migrations are tracked under `supabase/migrations/`. The current mig
 ## Hosting
 
 Static site deployed with GitHub Pages through GitHub Actions.
+
+
+## External integrations, notifications, and SaaS readiness
+
+- An External Connections page lists provider setup requirements. No live provider OAuth connection is enabled; each requires a backend authorization flow and server-side token storage.
+- Notification preferences and launch checklist acknowledgements are saved in the current browser only. In-app monitoring alerts remain available in the Alerts page; outbound email, Slack, and webhook delivery are not configured.
+- Starter, Pro, and Team are plan concepts only. No checkout, payment collection, recurring billing, or trial activation is implemented.
+- The Security & Launch checklist is a manual readiness tracker, not an automated penetration test or certification.
