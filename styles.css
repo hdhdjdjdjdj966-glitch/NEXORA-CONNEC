@@ -494,3 +494,27 @@ tbody tr:hover{background:#f5f8fd}
 .nx-schema-result.is-valid{border-color:#9dd8c2;background:#eefaf5;color:#086c52}
 .nx-schema-result.has-errors{border-color:#efb2bd;background:#fff3f5;color:#a51e37}
 @media(max-width:700px){.nx-schema-lab{grid-template-columns:1fr}.nx-schema-lab textarea{min-height:210px}}
+
+/* External connections, notification settings, SaaS plans, and launch checklist */
+.nx-launch-intro,.nx-launch-note{padding:18px 20px;border:1px solid #d7e1ef;border-radius:14px;background:#f5f8fd;color:#263b58;margin-bottom:16px}
+.nx-launch-intro>b,.nx-launch-note>b{display:block;color:#14243c;font-size:15px;margin-bottom:7px}
+.nx-launch-intro p,.nx-launch-note p{margin:0 0 8px;color:#52647d;font-size:12px;line-height:1.65}
+.nx-provider-grid,.nx-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:16px 0}
+.nx-provider-card,.nx-plan-card{border:1px solid #d9e2ee;border-radius:14px;padding:17px;background:#fff;color:#1d2e47;min-width:0}
+.nx-provider-card h3,.nx-plan-card h3{font-size:16px;margin:0 0 5px;color:#162841}
+.nx-provider-card>div:nth-child(2)>span{font-size:11px;color:#6b7b91}
+.nx-provider-card p,.nx-plan-card p{font-size:12px;line-height:1.55;color:#5a6b82;min-height:38px}
+.nx-provider-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#eaf0fa;color:#274b7a;font-weight:800;margin-bottom:12px}
+.nx-status-pill{display:inline-block;padding:5px 8px;border-radius:999px;background:#eef2f7;color:#53647a;font-size:10px;font-weight:700}
+.nx-settings-list,.nx-checklist{display:grid;gap:0;border:1px solid #dce4ef;border-radius:13px;overflow:hidden;background:#fff;margin-bottom:16px}
+.nx-setting-row,.nx-check-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border-bottom:1px solid #e7edf5;cursor:pointer}
+.nx-setting-row:last-child,.nx-check-row:last-child{border-bottom:0}
+.nx-setting-row b{display:block;color:#203650;font-size:13px}.nx-setting-row small{display:block;color:#718198;font-size:11px;margin-top:4px;line-height:1.45}
+.nx-setting-row input,.nx-check-row input{width:18px;height:18px;flex:none;accent-color:#2563eb}
+.nx-plan-card ul{padding-left:18px;color:#4e6078;font-size:12px;line-height:2.1;min-height:130px}
+.nx-plan-card> b{font-size:11px;color:#53647a}
+.nx-plan-card.featured{border-color:#6f8fbe;box-shadow:0 8px 24px rgba(22,52,93,.08)}
+.nx-launch-progress{display:flex;align-items:baseline;gap:9px;margin-top:12px;color:#63748a;font-size:12px}
+.nx-launch-progress strong{font-size:23px;color:#1d3658}
+.nx-check-row{justify-content:flex-start;color:#344a65;font-size:12px;line-height:1.5}
+@media(max-width:760px){.nx-provider-grid,.nx-plan-grid{grid-template-columns:1fr}.nx-plan-card ul{min-height:0}.nx-setting-row,.nx-check-row{padding:13px}}
