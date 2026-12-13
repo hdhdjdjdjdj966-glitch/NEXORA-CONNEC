@@ -430,3 +430,7 @@ tbody tr:hover{background:#f5f8fd}
  .sidebar{background:#101d35}
  .topbar{background:#fff}
 }
+
+/* Scheduled monitoring controls */
+.modal .monitor-setting{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f3f7fd;border:1px solid #d7e1ef;border-radius:8px}
+.modal .monitor-setting input{width:17px;height:17px;padding:0;accent-color:#1d58b7;flex:none}
