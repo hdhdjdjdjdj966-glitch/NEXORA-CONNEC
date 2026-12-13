@@ -14,7 +14,7 @@ async function nxFresh(){if(!nxSession)return null;const exp=Number(nxSession.ex
 function nxOpen(){document.getElementById("nxAuthBackdrop").classList.add("open");document.getElementById("nxAuthMessage").textContent="";}
 function nxClose(){document.getElementById("nxAuthBackdrop").classList.remove("open");}
 function nxSetMode(mode){nxMode=mode;document.getElementById("nxAuthTitle").textContent=mode==="signin"?"Sign in to your workspace":"Create your workspace account";document.getElementById("nxAuthSubmit").textContent=mode==="signin"?"Sign in":"Create account";document.getElementById("nxAuthSwitch").textContent=mode==="signin"?"Create account":"I already have an account";document.getElementById("nxPassword").autocomplete=mode==="signin"?"current-password":"new-password";document.getElementById("nxAuthMessage").textContent="";}
-async function nxLoad(){if(!nxSession||!nxSession.access_token)return;await nxFresh();const h=nxHeaders(nxSession.access_token);const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,created_at&order=created_at.desc",{headers:h});const data=await r.json().catch(()=>[]);if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");const body=document.getElementById("integrationRows");body.innerHTML=data.map(x=>{const st=x.status||"unknown";const label=st==="healthy"?"Operational":st==="degraded"?"Degraded":st==="down"?"Down":"Not checked";const cls=st==="healthy"?"ok":st==="degraded"?"warn":"off";return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+String(x.name||"?").slice(0,1).replace(/[&<>]/g,"")+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>Not checked</td><td>0</td><td><span class='row-menu'>—</span></td></tr>";}).join("");document.getElementById("metricTotal").textContent=String(data.length).padStart(2,"0");document.getElementById("metricHealthy").textContent=String(data.filter(x=>x.status==="healthy").length).padStart(2,"0");document.getElementById("metricAlerts").textContent="00";const score=document.querySelector(".health-score strong");if(score)score.textContent="—";const chart=document.querySelector(".chart");if(chart)chart.style.display="none";const panel=document.querySelector(".health-panel");if(panel){const p=panel.querySelector(".panel-heading p");if(p)p.textContent="No monitoring checks have run yet";const score=panel.querySelector(".health-score");if(score)score.innerHTML="<strong>—</strong><span class=\"health-change\">Not measured</span>";}const labels=document.querySelector(".chart-labels");if(labels)labels.style.display="none";const note=document.querySelector(".chart-note");if(note)note.innerHTML="<span>Live checks are not configured yet</span>";const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});const events=eventR.ok?await eventR.json():[];const list=document.getElementById("activityList");list.innerHTML=events.length?events.map(e=>"<div class='activity-item'><span class='activity-icon'>"+(e.severity==="critical"?"!":"✓")+"</span><div class='activity-copy'><b>"+nxEscape(e.event_type)+"</b><p>"+nxEscape(e.message)+"</p></div><span class='activity-time'>"+new Date(e.created_at).toLocaleString()+"</span></div>").join(""):"<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events will appear after monitoring checks are implemented.</p></div></div>";}
+async function nxLoad(){if(!nxSession||!nxSession.access_token)return;await nxFresh();const h=nxHeaders(nxSession.access_token);const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,created_at&order=created_at.desc",{headers:h});const data=await r.json().catch(()=>[]);if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");const body=document.getElementById("integrationRows");body.innerHTML=data.map(x=>{const st=x.status||"unknown";const label=st==="healthy"?"Operational":st==="degraded"?"Degraded":st==="down"?"Down":"Not checked";const cls=st==="healthy"?"ok":st==="degraded"?"warn":"off";return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>Not checked</td><td>0</td><td><button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";}).join("");document.getElementById("metricTotal").textContent=String(data.length).padStart(2,"0");document.getElementById("metricHealthy").textContent=String(data.filter(x=>x.status==="healthy").length).padStart(2,"0");document.getElementById("metricAlerts").textContent="00";const score=document.querySelector(".health-score strong");if(score)score.textContent="—";const chart=document.querySelector(".chart");if(chart)chart.style.display="none";const panel=document.querySelector(".health-panel");if(panel){const p=panel.querySelector(".panel-heading p");if(p)p.textContent="No monitoring checks have run yet";const score=panel.querySelector(".health-score");if(score)score.innerHTML="<strong>—</strong><span class=\"health-change\">Not measured</span>";}const labels=document.querySelector(".chart-labels");if(labels)labels.style.display="none";const note=document.querySelector(".chart-note");if(note)note.innerHTML="<span>Live checks are not configured yet</span>";const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});const events=eventR.ok?await eventR.json():[];const list=document.getElementById("activityList");list.innerHTML=events.length?events.map(e=>"<div class='activity-item'><span class='activity-icon'>"+(e.severity==="critical"?"!":"✓")+"</span><div class='activity-copy'><b>"+nxEscape(e.event_type)+"</b><p>"+nxEscape(e.message)+"</p></div><span class='activity-time'>"+new Date(e.created_at).toLocaleString()+"</span></div>").join(""):"<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events will appear after monitoring checks are implemented.</p></div></div>";}
 function nxEscape(s){return String(s==null?"":s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById("nxSignIn").addEventListener("click",nxOpen);
 document.getElementById("nxAuthClose").addEventListener("click",nxClose);
@@ -37,13 +37,68 @@ async function nxRenderDataPage(page){
       audit:{path:"audit_logs?select=action,resource_type,resource_id,details,created_at&order=created_at.desc&limit=100",title:"Audit records",columns:[["action","Action"],["resource_type","Resource"],["resource_id","Resource ID"],["created_at","Date"]]}
     }[page];
     if(!config)return;
+    let permissionForm="";
+    if(page==="permissions"){
+      const integrationsResponse=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&order=name.asc",{headers:nxHeaders(nxSession.access_token)});
+      const integrations=await integrationsResponse.json().catch(()=>[]);
+      if(!integrationsResponse.ok)throw new Error(integrations.message||"Could not load integrations.");
+      permissionForm=integrations.length
+        ? "<form id='nxPermissionForm' class='nx-permission-form'><h3>Add a permission mapping</h3><label for='nxPermissionIntegration'>Integration</label><select id='nxPermissionIntegration' required>"+integrations.map(x=>"<option value='"+nxEscape(x.id)+"'>"+nxEscape(x.name)+"</option>").join("")+"</select><label for='nxPermissionName'>Permission name</label><input id='nxPermissionName' maxlength='120' required placeholder='e.g. contacts.read'><label for='nxPermissionAccess'>Access level</label><select id='nxPermissionAccess'><option value='read'>Read</option><option value='write'>Write</option><option value='admin'>Admin</option></select><label for='nxPermissionReview'>Review status</label><select id='nxPermissionReview'><option value='unreviewed'>Unreviewed</option><option value='needs_review'>Needs review</option><option value='approved'>Approved</option><option value='blocked'>Blocked</option></select><button class='primary-button' type='submit'>Save permission mapping</button><p class='nx-form-note'>Mappings are entered manually; NEXORA does not discover permissions automatically.</p></form>"
+        : "<div class='nx-form-note'>Add an integration first before recording its permission mappings.</div>";
+    }
     const response=await fetch(NX_URL+"/rest/v1/"+config.path,{headers:nxHeaders(nxSession.access_token)});
     const data=await response.json().catch(()=>[]);
     if(!response.ok)throw new Error(data.message||data.details||"Unable to load these records.");
-    if(!data.length){host.innerHTML="<div class='empty-state'><div class='empty-icon'>⌘</div><h2>No records yet</h2><p>"+config.title+" will appear here when they are added to your workspace. No monitoring is running.</p></div>";return;}
+    if(!data.length){host.innerHTML=permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>No records yet</h2><p>"+config.title+" will appear here when they are added to your workspace. No monitoring is running.</p></div>";if(page==="permissions")nxBindPermissionForm();return;}
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
     const body=data.map(row=>"<tr>"+config.columns.map(c=>"<td>"+nxEscape(c[0]==="created_at"&&row[c[0]]?new Date(row[c[0]]).toLocaleString():typeof row[c[0]]==="object"?JSON.stringify(row[c[0]]):row[c[0]]??"—")+"</td>").join("")+"</tr>").join("");
-    host.innerHTML="<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+"</tr></thead><tbody>"+body+"</tbody></table></div>";
+    host.innerHTML=permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions")nxBindPermissionForm();
   }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
 }
+
+function nxBindPermissionForm(){
+  const form=document.getElementById("nxPermissionForm");
+  if(!form)return;
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=form.querySelector("button[type='submit']");
+    button.disabled=true;
+    try{
+      await nxFresh();
+      const payload={
+        integration_id:document.getElementById("nxPermissionIntegration").value,
+        permission_name:document.getElementById("nxPermissionName").value.trim(),
+        access_level:document.getElementById("nxPermissionAccess").value,
+        review_status:document.getElementById("nxPermissionReview").value
+      };
+      if(!payload.permission_name)throw new Error("Enter a permission name.");
+      const response=await fetch(NX_URL+"/rest/v1/permission_mappings",{
+        method:"POST",
+        headers:{...nxHeaders(nxSession.access_token),Prefer:"return=minimal"},
+        body:JSON.stringify(payload)
+      });
+      if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.details||"Could not save permission mapping.");}
+      await nxRenderDataPage("permissions");
+      nxShow("Permission mapping saved.");
+    }catch(error){nxShow(error.message||"Could not save permission mapping.");button.disabled=false;}
+  });
+}
+document.addEventListener("click",async event=>{
+  const button=event.target.closest(".nx-delete-integration");
+  if(!button)return;
+  const id=button.dataset.id;
+  if(!id||!nxSession)return;
+  if(!confirm("Delete this integration and its linked workspace records? An audit entry will be retained."))return;
+  button.disabled=true;
+  try{
+    await nxFresh();
+    const response=await fetch(NX_URL+"/rest/v1/integrations?id=eq."+encodeURIComponent(id),{
+      method:"DELETE",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=minimal"}
+    });
+    if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.details||"Could not delete this integration.");}
+    await nxLoad();
+    if(document.getElementById("genericTitle").textContent==="Integrations")await nxRenderDataPage("integrations");
+    nxShow("Integration deleted. Its audit record is retained.");
+  }catch(error){nxShow(error.message||"Delete failed.");button.disabled=false;}
+});
 window.nxRenderDataPage=nxRenderDataPage;
