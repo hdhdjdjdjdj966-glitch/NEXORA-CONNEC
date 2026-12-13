@@ -266,7 +266,12 @@ async function nxRenderSecurityReview(host){
         const endpoint=new URL(item.base_url);
         if(endpoint.protocol!=="https:")add("critical","Endpoint does not use HTTPS","Use HTTPS so endpoint traffic is encrypted.");
         if(endpoint.username||endpoint.password)add("critical","Endpoint URL contains embedded credentials","Remove credentials from the URL and rotate any exposed credential.");
-        if(endpoint.search)add("warning","Endpoint URL contains query parameters","Review the URL manually and make sure it does not contain API keys, tokens, or other secrets.");
+        if(endpoint.port&&endpoint.port!=="443")add("critical","Endpoint uses a non-standard HTTPS port","The current health-check service only accepts the standard HTTPS port (443).");
+        const hostname=endpoint.hostname.toLowerCase().replace(/^\[|\]$/g,"");
+        if(hostname==="localhost"||hostname.endsWith(".localhost")||hostname.endsWith(".local")||hostname.endsWith(".internal"))add("critical","Endpoint uses a local or internal hostname","Use a public DNS hostname. Local and internal hostnames are rejected by the health-check service.");
+        if(hostname.includes(":")||/^(?:\d{1,3}\.){3}\d{1,3}$/.test(hostname))add("critical","Endpoint uses an IP address instead of a DNS hostname","The current health-check service accepts public DNS hostnames only; literal IP addresses are rejected.");
+        if(endpoint.search||endpoint.hash)add("warning","Endpoint URL contains query or fragment data","Review the URL manually and remove any API keys, tokens, or other secrets from query parameters or fragments.");
+
       }catch{
         add("warning","Endpoint URL is invalid","Edit the integration and enter a valid public HTTPS health endpoint.");
       }
@@ -276,7 +281,10 @@ async function nxRenderSecurityReview(host){
     if(item.max_latency_ms==null)add("info","Response-time threshold is not configured","Consider setting a maximum response time for this endpoint.");
     const last=latest[item.id];
     if(!last)add("info","No recorded check evidence","No health-check result has been recorded for this integration yet.");
-    else if(Date.now()-new Date(last.checked_at).getTime()>86400000)add("warning","Latest check is older than 24 hours","The most recent recorded check is stale; run a new check before relying on its status.");
+    else{
+      if(last.status!=="healthy")add("warning","Latest recorded check is not healthy","The latest recorded result is "+String(last.status||"unknown")+". Review the API Tests page and confirm the endpoint is responding as expected.");
+      if(Date.now()-new Date(last.checked_at).getTime()>86400000)add("warning","Latest check is older than 24 hours","The most recent recorded check is stale; run a new check before relying on its status.");
+    }
 
     const mapped=permissionGroups[item.id]||[];
     const needsReview=mapped.filter(p=>p.review_status==="unreviewed"||p.review_status==="needs_review");
