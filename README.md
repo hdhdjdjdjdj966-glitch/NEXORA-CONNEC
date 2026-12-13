@@ -7,7 +7,8 @@ NEXORA CONNECT is an early-stage integration reliability workspace.
 - Responsive English-language dashboard.
 - Supabase Auth sign-up, sign-in, session refresh, and sign-out.
 - Authenticated users can create and delete their own integration records in the Supabase database.
-- Users can manually add permission mappings to their saved integrations.
+- Users can manually add permission mappings with principal type, resource scope, data classification, risk level, expiry, review notes, and approval status.
+- A local Schema Lab validates pasted JSON samples against a documented subset of JSON Schema keywords in the browser; sample data is not uploaded or persisted.
 - The dashboard reads the signed-in user's integrations and recent events through the Supabase Data API.
 - Integrations, Events, Permissions, and Audit Log sections load account-scoped records.
 - Database triggers create audit records when an integration is created, updated, or deleted.
@@ -16,9 +17,11 @@ NEXORA CONNECT is an early-stage integration reliability workspace.
 
 ## Current limitations
 
-- No external provider APIs are connected.
+- No external provider APIs or OAuth connections are configured; each provider requires its own credentials and authorization setup.
+- JSON Schema validation currently runs against pasted samples in the browser. It is not yet wired to live API response bodies and does not implement the full JSON Schema specification.
+- No outbound email, Slack, or webhook notification provider is configured; alerts remain in-app.
 - Automated health checks, latency measurements, alerts, and live monitoring are not implemented.
-- Permission mappings can be stored and reviewed, but are not automatically discovered from provider APIs. They are entered manually.
+- Permission governance metadata is manually entered. NEXORA does not discover or enforce permissions at external providers.
 - Audit records currently cover integration lifecycle changes only.
 - Reliability metrics are not live monitoring measurements.
 - Email confirmation behavior depends on Supabase Auth settings. Configure the GitHub Pages URL as the Supabase Site URL and add it to the allowed redirect URLs.
