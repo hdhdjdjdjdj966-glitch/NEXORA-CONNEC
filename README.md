@@ -1,34 +1,29 @@
 # NEXORA CONNECT
 
-NEXORA CONNECT is a control-center prototype for monitoring the reliability of integrations between AI agents and business tools.
+NEXORA CONNECT is an early-stage integration reliability workspace.
 
-## Version actuelle — v0.1
+## Current implementation
 
-This first version is a responsive English-language web interface built with HTML, CSS, and vanilla JavaScript.
+- Responsive English-language dashboard.
+- Supabase Auth sign-up, sign-in, session refresh, and sign-out.
+- Authenticated users can save integrations in the Supabase database.
+- The dashboard loads the signed-in user's integrations and recent events using Row Level Security.
+- Demo mode remains available when signed out.
 
-### Fonctionnalités de démonstration
-- Dashboard with simulated metrics.
-- Integration list with sample statuses.
-- Recent activity and illustrative reliability score.
-- Navigation between the main sections.
-- Form to add a demo integration locally.
-- Mobile-responsive layout.
+## Current limitations
 
-## Important
+- No external provider APIs are connected.
+- Automated health checks, latency measurements, alerts, and live monitoring are not implemented yet.
+- Permission mapping and audit-log screens remain under development.
+- Reliability metrics are not live monitoring measurements.
+- Email confirmation behavior depends on Supabase Auth settings.
 
-**No external APIs are connected.** The preloaded metrics, events, statuses, and integrations are fictional sample data. The form only adds items to the current page: data is not saved to a database or shared between visitors.
+## Security
 
-This version does not yet include authentication, persistent storage, real monitoring, secrets management, or a production audit log.
+- The frontend uses only the Supabase publishable key. Never add service-role keys, secret keys, provider API keys, or passwords to this repository.
+- RLS policies restrict access to authenticated owners.
+- Do not use real customer or business data until the full security and authorization flows have been tested.
 
-## Lancer le prototype
+## Hosting
 
-Open `index.html` in a modern browser. Fonts are loaded from Google Fonts; a system font will be used if they are unavailable.
-
-## Prochaines étapes techniques
-1. Define the data model and user roles.
-2. Add a backend and secure authentication.
-3. Build the first real connector with secure key management.
-4. Implement monitoring checks, alerts, and persistent logs.
-5. Add automated tests and security documentation.
-
-Never place API keys, passwords, or secrets in frontend code or in this repository.
+Static site deployed with GitHub Pages through GitHub Actions.
