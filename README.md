@@ -43,6 +43,8 @@ Applied SQL migrations are tracked under `supabase/migrations/`. The current mig
 
 Static site deployed with GitHub Pages through GitHub Actions.
 
+Current project URL: https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
+
 
 ## External integrations, notifications, and SaaS readiness
 
