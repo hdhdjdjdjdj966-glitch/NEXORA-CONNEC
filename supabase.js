@@ -144,7 +144,7 @@ document.addEventListener("submit",async e=>{
   const url=NX_URL+"/rest/v1/integrations"+(editing?"?id=eq."+encodeURIComponent(id):"");
   const monitorEnabled=document.getElementById("monitorEnabled").checked;
   if(monitorEnabled&&!baseUrl)throw new Error("Add a public HTTPS health endpoint before enabling scheduled monitoring.");
-  const monitorSettings={monitor_enabled:monitorEnabled,monitor_interval_minutes:Number(document.getElementById("monitorInterval").value),alert_after_failures:Number(document.getElementById("monitorAlertThreshold").value),expected_status_code:document.getElementById("expectedStatusCode").value?Number(document.getElementById("expectedStatusCode").value):null,max_latency_ms:document.getElementById("maxLatencyMs").value?Number(document.getElementById("maxLatencyMs").value):null};
+  const monitorSettings={monitor_enabled:monitorEnabled,monitor_interval_minutes:Number(document.getElementById("monitorInterval").value),alert_after_failures:Number(document.getElementById("monitorAlertThreshold").value),expected_status_code:document.getElementById("expectedStatusCode").value?Number(document.getElementById("expectedStatusCode").value):null,expected_content_type:document.getElementById("expectedContentType").value||null,max_latency_ms:document.getElementById("maxLatencyMs").value?Number(document.getElementById("maxLatencyMs").value):null};
   const payload=editing?{name,provider,base_url:baseUrl,...monitorSettings}:{owner_id:nxSession.user.id,name,provider,base_url:baseUrl,environment:"development",status:"unknown",...monitorSettings};
   const r=await fetch(url,{method:editing?"PATCH":"POST",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=representation"},body:JSON.stringify(payload)});
   const d=await r.json().catch(()=>({}));
@@ -208,6 +208,7 @@ async function nxRenderDataPage(page){
     if(page==="security"){await nxRenderSecurityReview(host);return;}
     if(!config)return;
     let permissionForm="";
+    const contractNote=page==="tests"?"<div class='nx-security-intro'><b>Response metadata contract checks</b><p>Checks use HEAD only and compare HTTP status, optional Content-Type, and response time. They do not read response bodies or validate JSON schemas.</p></div>":"";
     let permissionIntegrations=[];
     if(page==="permissions"){
       const integrationsResponse=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&order=name.asc",{headers:nxHeaders(nxSession.access_token)});
@@ -224,10 +225,10 @@ async function nxRenderDataPage(page){
     if(page==="permissions"&&data.length){const permissionNames={};permissionIntegrations.forEach(item=>permissionNames[item.id]=item.name);data.forEach(row=>row.integration_name=permissionNames[row.integration_id]||"Unknown integration");}
     if(page==="alerts"&&data.length){const ir=await fetch(NX_URL+"/rest/v1/integrations?select=id,name",{headers:nxHeaders(nxSession.access_token)});const integrations=ir.ok?await ir.json().catch(()=>[]):[];const names={};integrations.forEach(x=>names[x.id]=x.name);data.forEach(row=>row.integration_name=names[row.integration_id]||"Deleted integration");}
     if(page==="integrations"&&data.length){const checksResponse=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=100",{headers:nxHeaders(nxSession.access_token)});const checkRows=checksResponse.ok?await checksResponse.json().catch(()=>[]):[];const latestChecksById={};for(const check of checkRows){if(!latestChecksById[check.integration_id])latestChecksById[check.integration_id]=check;}data.forEach(row=>{row.status=latestChecksById[row.id]?.status||"not_checked";});}
-    if(!data.length){const emptyTitle=page==="alerts"?"No alerts":page==="tests"?"No API tests yet":"No records yet";const emptyText=page==="alerts"?"No monitoring alerts have been opened. Enable monitoring on an integration to start receiving in-app alerts.":page==="tests"?"Run a check from the Integrations page to create your first API test result.":config.title+" will appear here when they are added to your workspace.";host.innerHTML=permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>"+emptyTitle+"</h2><p>"+emptyText+"</p>"+(page==="tests"?"<button class='secondary-button' type='button' data-go='integrations'>Open integrations</button>":"")+"</div>";if(page==="permissions")nxBindPermissionForm();return;}
+    if(!data.length){const emptyTitle=page==="alerts"?"No alerts":page==="tests"?"No API tests yet":"No records yet";const emptyText=page==="alerts"?"No monitoring alerts have been opened. Enable monitoring on an integration to start receiving in-app alerts.":page==="tests"?"Run a check from the Integrations page to create your first API test result.":config.title+" will appear here when they are added to your workspace.";host.innerHTML=contractNote+permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>"+emptyTitle+"</h2><p>"+emptyText+"</p>"+(page==="tests"?"<button class='secondary-button' type='button' data-go='integrations'>Open integrations</button>":"")+"</div>";if(page==="permissions")nxBindPermissionForm();return;}
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
     const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at"||key==="checked_at")value=value?new Date(value).toLocaleString():"—";else if(key==="latency_ms")value=value==null?"—":String(value)+" ms";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="tests"?"<td><button class='secondary-button nx-rerun-test' type='button' data-id='"+nxEscape(row.integration_id)+"'>Run again</button></td>": "")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
-    host.innerHTML=permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+((page==="permissions"||page==="tests")?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}if(page==="tests")nxBindTestActions();
+    host.innerHTML=contractNote+permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+((page==="permissions"||page==="tests")?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}if(page==="tests")nxBindTestActions();
   }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
 }
 
@@ -235,7 +236,7 @@ async function nxRenderDataPage(page){
 async function nxRenderSecurityReview(host){
   const headers=nxHeaders(nxSession.access_token);
   const [integrationsResponse,permissionsResponse,checksResponse]=await Promise.all([
-    fetch(NX_URL+"/rest/v1/integrations?select=id,name,base_url,monitor_enabled,monitor_interval_minutes,expected_status_code,max_latency_ms&order=created_at.desc",{headers}),
+    fetch(NX_URL+"/rest/v1/integrations?select=id,name,base_url,monitor_enabled,monitor_interval_minutes,expected_status_code,expected_content_type,max_latency_ms&order=created_at.desc",{headers}),
     fetch(NX_URL+"/rest/v1/permission_mappings?select=integration_id,permission_name,access_level,review_status&limit=500",{headers}),
     fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=1000",{headers})
   ]);
@@ -278,6 +279,7 @@ async function nxRenderSecurityReview(host){
     }
     if(!item.monitor_enabled)add("info","Scheduled monitoring is paused","No automatic checks will run for this integration until monitoring is enabled.");
     if(item.expected_status_code==null)add("info","Expected HTTP status is not configured","Consider selecting the exact successful status your health endpoint should return.");
+    if(item.expected_content_type==null)add("info","Response Content-Type is not configured","Consider selecting the expected media type returned by the endpoint HEAD response.");
     if(item.max_latency_ms==null)add("info","Response-time threshold is not configured","Consider setting a maximum response time for this endpoint.");
     const last=latest[item.id];
     if(!last)add("info","No recorded check evidence","No health-check result has been recorded for this integration yet.");
@@ -419,7 +421,7 @@ document.addEventListener("click",async event=>{
  button.disabled=true;
  try{
   await nxFresh();
-  const r=await fetch(NX_URL+"/rest/v1/integrations?id=eq."+encodeURIComponent(button.dataset.editId)+"&select=id,name,provider,base_url,monitor_enabled,monitor_interval_minutes,alert_after_failures,expected_status_code,max_latency_ms",{headers:nxHeaders(nxSession.access_token)});
+  const r=await fetch(NX_URL+"/rest/v1/integrations?id=eq."+encodeURIComponent(button.dataset.editId)+"&select=id,name,provider,base_url,monitor_enabled,monitor_interval_minutes,alert_after_failures,expected_status_code,expected_content_type,max_latency_ms",{headers:nxHeaders(nxSession.access_token)});
   const data=await r.json().catch(()=>[]);
   const item=Array.isArray(data)?data[0]:null;
   if(!r.ok||!item)throw new Error("Could not load this integration.");
@@ -431,6 +433,7 @@ document.addEventListener("click",async event=>{
   document.getElementById("monitorInterval").value=String(item.monitor_interval_minutes||15);
   document.getElementById("monitorAlertThreshold").value=String(item.alert_after_failures||2);
   document.getElementById("expectedStatusCode").value=item.expected_status_code==null?"":String(item.expected_status_code);
+  document.getElementById("expectedContentType").value=item.expected_content_type||"";
   document.getElementById("maxLatencyMs").value=item.max_latency_ms==null?"":String(item.max_latency_ms);
   document.getElementById("modalTitle").textContent="Edit integration";
   document.querySelector("#integrationForm button[type=submit]").textContent="Save changes";
