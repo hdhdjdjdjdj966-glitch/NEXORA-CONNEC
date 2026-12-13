@@ -205,6 +205,7 @@ async function nxRenderDataPage(page){
       permissions:{path:"permission_mappings?select=id,permission_name,access_level,review_status,created_at,integration_id&order=created_at.desc&limit=100",title:"Permission mappings",columns:[["permission_name","Permission"],["integration_name","Integration"],["access_level","Access"],["review_status","Review status"],["created_at","Created"]]},
       audit:{path:"audit_logs?select=action,resource_type,resource_id,details,created_at&order=created_at.desc&limit=100",title:"Audit records",columns:[["action","Action"],["resource_type","Resource"],["resource_id","Resource ID"],["created_at","Date"]]}
     }[page];
+    if(page==="security"){await nxRenderSecurityReview(host);return;}
     if(!config)return;
     let permissionForm="";
     let permissionIntegrations=[];
@@ -228,6 +229,72 @@ async function nxRenderDataPage(page){
     const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at"||key==="checked_at")value=value?new Date(value).toLocaleString():"—";else if(key==="latency_ms")value=value==null?"—":String(value)+" ms";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="tests"?"<td><button class='secondary-button nx-rerun-test' type='button' data-id='"+nxEscape(row.integration_id)+"'>Run again</button></td>": "")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
     host.innerHTML=permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+((page==="permissions"||page==="tests")?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}if(page==="tests")nxBindTestActions();
   }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
+}
+
+
+async function nxRenderSecurityReview(host){
+  const headers=nxHeaders(nxSession.access_token);
+  const [integrationsResponse,permissionsResponse,checksResponse]=await Promise.all([
+    fetch(NX_URL+"/rest/v1/integrations?select=id,name,base_url,monitor_enabled,monitor_interval_minutes,expected_status_code,max_latency_ms&order=created_at.desc",{headers}),
+    fetch(NX_URL+"/rest/v1/permission_mappings?select=integration_id,permission_name,access_level,review_status&limit=500",{headers}),
+    fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=1000",{headers})
+  ]);
+  const integrations=await integrationsResponse.json().catch(()=>[]);
+  const permissions=await permissionsResponse.json().catch(()=>[]);
+  const checks=await checksResponse.json().catch(()=>[]);
+  if(!integrationsResponse.ok)throw new Error(integrations.message||"Could not load integration settings.");
+  if(!permissionsResponse.ok)throw new Error(permissions.message||"Could not load permission mappings.");
+  if(!checksResponse.ok)throw new Error(checks.message||"Could not load check history.");
+
+  const latest={};
+  for(const check of checks){if(!latest[check.integration_id])latest[check.integration_id]=check;}
+  const permissionGroups={};
+  for(const permission of permissions){(permissionGroups[permission.integration_id] ||= []).push(permission);}
+
+  if(!integrations.length){
+    host.innerHTML="<div class='nx-security-intro'><b>Configuration review only</b><p>This review checks saved settings and recorded check history. It does not perform penetration testing or send requests to your endpoints.</p></div><div class='empty-state'><h2>No integrations to review</h2><p>Add an integration to begin reviewing its configuration.</p><button class='secondary-button' type='button' data-go='integrations'>Open integrations</button></div>";
+    return;
+  }
+
+  const cards=integrations.map(item=>{
+    const findings=[];
+    const add=(level,title,detail)=>findings.push({level,title,detail});
+    if(!item.base_url){
+      add("warning","Health endpoint is missing","Add a real endpoint that you own before running checks or enabling monitoring.");
+    }else{
+      try{
+        const endpoint=new URL(item.base_url);
+        if(endpoint.protocol!=="https:")add("critical","Endpoint does not use HTTPS","Use HTTPS so endpoint traffic is encrypted.");
+        if(endpoint.username||endpoint.password)add("critical","Endpoint URL contains embedded credentials","Remove credentials from the URL and rotate any exposed credential.");
+        if(endpoint.search)add("warning","Endpoint URL contains query parameters","Review the URL manually and make sure it does not contain API keys, tokens, or other secrets.");
+      }catch{
+        add("warning","Endpoint URL is invalid","Edit the integration and enter a valid public HTTPS health endpoint.");
+      }
+    }
+    if(!item.monitor_enabled)add("info","Scheduled monitoring is paused","No automatic checks will run for this integration until monitoring is enabled.");
+    if(item.expected_status_code==null)add("info","Expected HTTP status is not configured","Consider selecting the exact successful status your health endpoint should return.");
+    if(item.max_latency_ms==null)add("info","Response-time threshold is not configured","Consider setting a maximum response time for this endpoint.");
+    const last=latest[item.id];
+    if(!last)add("info","No recorded check evidence","No health-check result has been recorded for this integration yet.");
+    else if(Date.now()-new Date(last.checked_at).getTime()>86400000)add("warning","Latest check is older than 24 hours","The most recent recorded check is stale; run a new check before relying on its status.");
+
+    const mapped=permissionGroups[item.id]||[];
+    const needsReview=mapped.filter(p=>p.review_status==="unreviewed"||p.review_status==="needs_review");
+    if(needsReview.length)add("warning","Permission mappings need review",needsReview.length+" manually entered permission mapping(s) are still marked for review.");
+    const unapprovedAdmin=mapped.filter(p=>p.access_level==="admin"&&p.review_status!=="approved");
+    if(unapprovedAdmin.length)add("warning","Admin access is not marked approved",unapprovedAdmin.length+" admin-level mapping(s) are not marked approved. Confirm they are genuinely required.");
+
+    const content=findings.length
+      ? "<ul class='nx-security-findings'>"+findings.map(f=>"<li><span class='nx-security-level "+f.level+"'>"+(f.level==="critical"?"High priority":f.level==="warning"?"Review":"Info")+"</span><div><b>"+nxEscape(f.title)+"</b><p>"+nxEscape(f.detail)+"</p></div></li>").join("")+"</ul>"
+      : "<p class='nx-security-clear'>No configuration flags were found in the fields reviewed. This is not a security certification.</p>";
+    return "<article class='nx-security-card'><div class='nx-security-card-head'><div><h3>"+nxEscape(item.name||"Unnamed integration")+"</h3><p>"+(item.monitor_enabled?"Scheduled monitoring enabled":"Scheduled monitoring paused")+"</p></div><span class='nx-security-count'>"+findings.length+" item(s)</span></div>"+content+"</article>";
+  }).join("");
+
+  const critical=integrations.reduce((n,item)=>{
+    if(!item.base_url)return n;
+    try{const u=new URL(item.base_url);return n+((u.protocol!=="https:"||u.username||u.password)?1:0);}catch{return n+1;}
+  },0);
+  host.innerHTML="<div class='nx-security-intro'><b>Configuration review — not a penetration test</b><p>NEXORA reviews saved endpoint settings, monitoring configuration, recent check timestamps, and manually entered permission mappings. It does not scan external systems, inspect API response bodies, or verify real-world authorization.</p><div class='nx-security-summary'><span><strong>"+integrations.length+"</strong> integration(s) reviewed</span><span><strong>"+critical+"</strong> endpoint configuration issue(s)</span></div></div><div class='nx-security-grid'>"+cards+"</div>";
 }
 
 function nxBindTestActions(){
