@@ -443,3 +443,10 @@ tbody tr:hover{background:#f5f8fd}
 .nx-uptime-day small{font-size:8px;color:#52637b}
 
 .overview-actions{display:flex;align-items:center;gap:9px}.overview-actions .secondary-button{background:#fff;border-color:#cbd6e5;color:#243a59}.overview-actions button:disabled{opacity:.6;cursor:wait}@media(max-width:700px){.overview-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.overview-actions button{width:100%;padding:10px 8px}}
+
+
+/* Permission mapping actions */
+.nx-permission-actions{white-space:nowrap;}
+.nx-permission-actions button{padding:6px 9px;font-size:10px;margin:2px 3px 2px 0;}
+.nx-edit-permission:disabled,.nx-delete-permission:disabled{opacity:.55;cursor:wait;}
+#nxPermissionCancel{grid-column:1/-1;justify-self:start;}
