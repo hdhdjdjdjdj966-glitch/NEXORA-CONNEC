@@ -6,7 +6,8 @@ NEXORA CONNECT is an early-stage integration reliability workspace.
 
 - Responsive English-language dashboard.
 - Supabase Auth sign-up, sign-in, session refresh, and sign-out.
-- Authenticated users can save integrations in the Supabase database.
+- Authenticated users can create and delete their own integration records in the Supabase database.
+- Users can manually add permission mappings to their saved integrations.
 - The dashboard reads the signed-in user's integrations and recent events through the Supabase Data API.
 - Integrations, Events, Permissions, and Audit Log sections load account-scoped records.
 - Database triggers create audit records when an integration is created, updated, or deleted.
@@ -17,7 +18,7 @@ NEXORA CONNECT is an early-stage integration reliability workspace.
 
 - No external provider APIs are connected.
 - Automated health checks, latency measurements, alerts, and live monitoring are not implemented.
-- Permission mappings can be stored and reviewed, but are not automatically discovered from provider APIs.
+- Permission mappings can be stored and reviewed, but are not automatically discovered from provider APIs. They are entered manually.
 - Audit records currently cover integration lifecycle changes only.
 - Reliability metrics are not live monitoring measurements.
 - Email confirmation behavior depends on Supabase Auth settings.
