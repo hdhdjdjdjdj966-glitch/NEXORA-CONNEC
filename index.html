@@ -41,15 +41,15 @@
       </header>
 
       <div class="content">
-        <div class="demo-banner"><span class="demo-dot"></span><div><b>Mode démonstration</b><span>Les données affichées sont fictives. Aucune API externe n'est connectée.</span></div><button id="dismissBanner" aria-label="Close">×</button></div>
+        <div class="demo-banner"><span class="demo-dot"></span><div><b>Monitoring is not active yet</b><span>Integrations are saved in Supabase. External APIs are not connected or monitored yet.</span></div><button id="dismissBanner" aria-label="Close">×</button></div>
 
         <section class="page-section" id="overviewPage">
           <div class="page-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Overview</h1><p class="subtitle">Monitor the health of your AI integrations in one place.</p></div><button class="primary-button" id="addIntegrationBtn"><span>＋</span> Add integration</button></div>
           <div class="metric-grid">
-            <article class="metric-card"><div class="metric-top"><span>Integrations suivies</span><span class="metric-symbol blue">⌘</span></div><div class="metric-value" id="metricTotal">04</div><div class="metric-foot"><span class="neutral-pill">Démo</span><span>Connecteurs configurés</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Operational</span><span class="metric-symbol green">✓</span></div><div class="metric-value" id="metricHealthy">03</div><div class="metric-foot"><span class="positive-pill">75 %</span><span>des intégrations</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Open alerts</span><span class="metric-symbol orange">!</span></div><div class="metric-value" id="metricAlerts">01</div><div class="metric-foot"><span class="warning-pill">Needs review</span><span>In the last 24 hours</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Events aujourd'hui</span><span class="metric-symbol violet">⌁</span></div><div class="metric-value">1 284</div><div class="metric-foot"><span class="positive-pill">+8,2 %</span><span>vs. previous period</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Integrations suivies</span><span class="metric-symbol blue">⌘</span></div><div class="metric-value" id="metricTotal">00</div><div class="metric-foot"><span class="neutral-pill">Démo</span><span>Connecteurs configurés</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Operational</span><span class="metric-symbol green">✓</span></div><div class="metric-value" id="metricHealthy">00</div><div class="metric-foot"><span class="positive-pill">75 %</span><span>des intégrations</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Open alerts</span><span class="metric-symbol orange">!</span></div><div class="metric-value" id="metricAlerts">00</div><div class="metric-foot"><span class="warning-pill">Needs review</span><span>In the last 24 hours</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Events aujourd'hui</span><span class="metric-symbol violet">⌁</span></div><div class="metric-value">—</div><div class="metric-foot"><span class="positive-pill">+8,2 %</span><span>vs. previous period</span></div></article>
           </div>
 
           <div class="section-grid">
@@ -58,8 +58,8 @@
               <div class="table-wrap"><table><thead><tr><th>INTEGRATION</th><th>STATUS</th><th>LAST CHECK</th><th>EVENTS</th><th></th></tr></thead><tbody id="integrationRows"></tbody></table></div>
             </article>
             <article class="panel health-panel">
-              <div class="panel-heading"><div><h2>Overall reliability</h2><p>Simulated score over 7 days</p></div><span class="period-select">Last 7 days⌄</span></div>
-              <div class="health-score"><strong>98,4<span>%</span></strong><span class="health-change">↗ 1,6 %</span></div>
+              <div class="panel-heading"><div><h2>Overall reliability</h2><p>No monitoring checks have run yet</p></div><span class="period-select">Last 7 days⌄</span></div>
+              <div class="health-score"><strong>—</strong><span class="health-change">Not measured</span></div>
               <div class="chart" aria-label="Graphique fictif de fiabilité sur sept jours"><div class="chart-grid"><i></i><i></i><i></i><i></i></div><svg viewBox="0 0 500 150" preserveAspectRatio="none" role="img" aria-label="Reliability trend"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#5688ff" stop-opacity=".25"/><stop offset="100%" stop-color="#5688ff" stop-opacity="0"/></linearGradient></defs><path class="chart-area" d="M0 94 C35 86 45 70 78 77 S130 87 150 62 S205 72 225 53 S280 62 300 45 S355 60 375 32 S430 46 500 18 L500 150 L0 150Z"/><path class="chart-line" d="M0 94 C35 86 45 70 78 77 S130 87 150 62 S205 72 225 53 S280 62 300 45 S355 60 375 32 S430 46 500 18"/></svg></div>
               <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
               <div class="chart-note"><span><i class="legend-dot"></i>Simulated uptime</span><span>Target: 99.5%</span></div>
@@ -67,7 +67,7 @@
           </div>
 
           <div class="bottom-grid">
-            <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Latest events recorded in the demo</p></div><button class="text-button" data-go="events">View events →</button></div><div class="activity-list" id="activityList"></div></article>
+            <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Latest events recorded in your workspace</p></div><button class="text-button" data-go="events">View events →</button></div><div class="activity-list" id="activityList"></div></article>
             <article class="panel checklist-panel"><div class="panel-heading"><div><h2>Setup</h2><p>Next steps for your project</p></div><span class="progress-label">1/4</span></div><div class="progress-track"><span></span></div><div class="check-item done"><span>✓</span><div><b>Workspace created</b><small>Setup initiale terminée</small></div></div><div class="check-item"><span>2</span><div><b>Add your connectors</b><small>Choose the services to monitor</small></div></div><div class="check-item"><span>3</span><div><b>Define monitoring rules</b><small>To be configured later</small></div></div><div class="check-item"><span>4</span><div><b>Enable alerts</b><small>To be configured later</small></div></div></article>
           </div>
           <footer class="footer"><span>© 2026 NEXORA CONNECT</span><span>Demo platform <i></i> Prototype v0.1</span></footer>
@@ -85,8 +85,8 @@
   <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-header"><div><div class="eyebrow">NEW CONNECTION</div><h2 id="modalTitle">Add integration</h2></div><button class="close-modal" id="closeModal" aria-label="Close">×</button></div>
-      <p class="modal-description">Add a sample connector to your demo workspace. No real connection will be made.</p>
-      <form id="integrationForm"><label for="integrationName">Service name</label><input id="integrationName" name="name" placeholder="e.g. Internal CRM" maxlength="32" required><label for="integrationType">Service type</label><select id="integrationType" name="type"><option>Custom API</option><option>AI agent</option><option>CRM</option><option>Automation</option><option>Database</option></select><div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Add to demo</button></div></form>
+      <p class="modal-description">Add a connector record to your workspace. This does not connect to the external service yet.</p>
+      <form id="integrationForm"><label for="integrationName">Service name</label><input id="integrationName" name="name" placeholder="e.g. Internal CRM" maxlength="32" required><label for="integrationType">Service type</label><select id="integrationType" name="type"><option>Custom API</option><option>AI agent</option><option>CRM</option><option>Automation</option><option>Database</option></select><div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Save integration</button></div></form>
     </div>
   </div>
   <div class="nx-auth-backdrop" id="nxAuthBackdrop"><section class="nx-auth-card"><div class="eyebrow">NEXORA CONNECT ACCOUNT</div><h2 id="nxAuthTitle">Sign in to your workspace</h2><p class="nx-auth-intro">Create an account or sign in to save and access your integrations.</p><form id="nxAuthForm"><label for="nxEmail">Email address</label><input id="nxEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"><label for="nxPassword">Password</label><input id="nxPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"><div class="nx-auth-actions"><button class="primary-button" type="submit" id="nxAuthSubmit">Sign in</button><button class="secondary-button" type="button" id="nxAuthSwitch">Create account</button></div></form><p class="nx-auth-message" id="nxAuthMessage" role="status"></p><button class="nx-auth-close" type="button" id="nxAuthClose">Continue in demo mode</button></section></div>
