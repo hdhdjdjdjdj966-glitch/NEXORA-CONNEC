@@ -13,7 +13,7 @@ async function nxAuth(path,body){let r;try{r=await fetch(NX_URL+"/auth/v1/"+path
 async function nxFresh(){if(!nxSession)return null;const exp=Number(nxSession.expires_at||0);if(exp&&exp*1000<Date.now()+60000){try{const d=await nxAuth("token?grant_type=refresh_token",{refresh_token:nxSession.refresh_token});nxSave(d);}catch(e){nxSave(null);throw e;}}return nxSession;}
 function nxOpen(){document.getElementById("nxAuthBackdrop").classList.add("open");document.getElementById("nxAuthMessage").textContent="";}
 function nxClose(){document.getElementById("nxAuthBackdrop").classList.remove("open");}
-function nxSetMode(mode){nxMode=mode;document.getElementById("nxAuthTitle").textContent=mode==="signin"?"Sign in to your workspace":"Create your workspace account";document.getElementById("nxAuthSubmit").textContent=mode==="signin"?"Sign in":"Create account";document.getElementById("nxAuthSwitch").textContent=mode==="signin"?"Create account":"I already have an account";document.getElementById("nxPassword").autocomplete=mode==="signin"?"current-password":"new-password";document.getElementById("nxAuthMessage").textContent="";}
+function nxSetMode(mode){nxMode=mode;const recovery=mode==="recovery";document.getElementById("nxAuthTitle").textContent=recovery?"Set a new password":mode==="signin"?"Sign in to your workspace":"Create your workspace account";document.querySelector("label[for=nxPassword]").textContent=recovery?"New password":"Password";document.getElementById("nxPassword").placeholder=recovery?"Enter your new password":"At least 8 characters";document.getElementById("nxAuthSubmit").textContent=recovery?"Update password":mode==="signin"?"Sign in":"Create account";document.getElementById("nxAuthSwitch").classList.toggle("hidden",recovery);document.getElementById("nxForgotPassword").classList.toggle("hidden",recovery||mode!=="signin");document.getElementById("nxPassword").autocomplete=mode==="signin"?"current-password":"new-password";document.getElementById("nxAuthMessage").textContent="";}
 async function nxLoad(){if(!nxSession||!nxSession.access_token)return;await nxFresh();const h=nxHeaders(nxSession.access_token);const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,created_at&order=created_at.desc",{headers:h});const data=await r.json().catch(()=>[]);if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");const body=document.getElementById("integrationRows");body.innerHTML=data.map(x=>{const st=x.status||"unknown";const label=st==="healthy"?"Operational":st==="degraded"?"Degraded":st==="down"?"Down":"Not checked";const cls=st==="healthy"?"ok":st==="degraded"?"warn":"off";return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>Not checked</td><td>0</td><td><button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";}).join("");document.getElementById("metricTotal").textContent=String(data.length).padStart(2,"0");document.getElementById("metricHealthy").textContent=String(data.filter(x=>x.status==="healthy").length).padStart(2,"0");document.getElementById("metricAlerts").textContent="00";const score=document.querySelector(".health-score strong");if(score)score.textContent="—";const chart=document.querySelector(".chart");if(chart)chart.style.display="none";const panel=document.querySelector(".health-panel");if(panel){const p=panel.querySelector(".panel-heading p");if(p)p.textContent="No monitoring checks have run yet";const score=panel.querySelector(".health-score");if(score)score.innerHTML="<strong>—</strong><span class=\"health-change\">Not measured</span>";}const labels=document.querySelector(".chart-labels");if(labels)labels.style.display="none";const note=document.querySelector(".chart-note");if(note)note.innerHTML="<span>Live checks are not configured yet</span>";const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});const events=eventR.ok?await eventR.json():[];const list=document.getElementById("activityList");list.innerHTML=events.length?events.map(e=>"<div class='activity-item'><span class='activity-icon'>"+(e.severity==="critical"?"!":"✓")+"</span><div class='activity-copy'><b>"+nxEscape(e.event_type)+"</b><p>"+nxEscape(e.message)+"</p></div><span class='activity-time'>"+new Date(e.created_at).toLocaleString()+"</span></div>").join(""):"<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events will appear after monitoring checks are implemented.</p></div></div>";}
 function nxEscape(s){return String(s==null?"":s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById("nxSignIn").addEventListener("click",nxOpen);
@@ -41,7 +41,13 @@ document.getElementById("nxAuthForm").addEventListener("submit",async e=>{
  const msg=document.getElementById("nxAuthMessage");
  btn.disabled=true;msg.textContent="Please wait…";
  try{
-  if(nxMode==="signup"){
+  if(nxMode==="recovery"){
+   if(!nxSession||!nxSession.access_token)throw new Error("The recovery link is missing or expired. Request a new password reset email.");
+   let response;try{response=await fetch(NX_URL+"/auth/v1/user",{method:"PUT",headers:nxHeaders(nxSession.access_token),body:JSON.stringify({password})});}catch(error){throw new Error("Cannot reach Supabase. Check your internet connection and try again.");}
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.msg||result.message||result.error_description||"Could not update your password. Request a new reset link and try again.");
+   document.getElementById("nxPassword").value="";nxSetMode("signin");msg.textContent="Password updated successfully. Sign in with your new password.";return;
+  }else if(nxMode==="signup"){
    const d=await nxAuth("signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email,password});
    if(d.access_token){
     nxSave(d);nxClose();nxShow("Account created. Signed in successfully.");
@@ -64,13 +70,19 @@ async function nxHandleAuthRedirect(){
   const accessToken=params.get("access_token");
   const refreshToken=params.get("refresh_token");
   const type=params.get("type");
-  if(!accessToken||!refreshToken||!["signup","magiclink","email_change"].includes(type||""))return false;
+  if(!accessToken||!refreshToken||!["signup","magiclink","email_change","recovery"].includes(type||""))return false;
   const response=await fetch(NX_URL+"/auth/v1/user",{headers:nxHeaders(accessToken)});
   const user=await response.json().catch(()=>({}));
   if(!response.ok||!user.id)throw new Error(user.message||"Email confirmation could not be completed. Please request a new confirmation email.");
   const expiresIn=Number(params.get("expires_in")||3600);
   nxSave({access_token:accessToken,refresh_token:refreshToken,token_type:params.get("token_type")||"bearer",expires_in:expiresIn,expires_at:Math.floor(Date.now()/1000)+expiresIn,user});
   history.replaceState(null,"",location.pathname+location.search);
+  if(type==="recovery"){
+    nxSetMode("recovery");
+    document.getElementById("nxAuthBackdrop").classList.add("open");
+    document.getElementById("nxAuthMessage").textContent="Recovery link verified. Enter a new password (at least 8 characters).";
+    return true;
+  }
   nxShow(type==="signup"?"Email confirmed. Your account is ready.":"Your sign-in link was verified.");
   await nxLoad();
   return true;
