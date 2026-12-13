@@ -22,7 +22,7 @@
       <button class="workspace-switch"><span class="workspace-avatar">N</span><span><b>Nexora Studio</b><small>Demo plan</small></span><span class="chevron">⌄</span></button>
       <nav class="main-nav" aria-label="Navigation principale">
         <a class="nav-link active" href="#overview" data-page="overview"><span class="nav-icon">◫</span>Overview</a>
-        <a class="nav-link" href="#integrations" data-page="integrations"><span class="nav-icon">⌘</span>Integrations <span class="nav-count">4</span></a>
+        <a class="nav-link" href="#integrations" data-page="integrations"><span class="nav-icon">⌘</span>Integrations</a>
         <a class="nav-link" href="#events" data-page="events"><span class="nav-icon">⌁</span>Events</a>
         <a class="nav-link" href="#permissions" data-page="permissions"><span class="nav-icon">♧</span>Permissions</a>
         <a class="nav-link" href="#audit" data-page="audit"><span class="nav-icon">▤</span>Audit log</a>
@@ -46,10 +46,10 @@
         <section class="page-section" id="overviewPage">
           <div class="page-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Overview</h1><p class="subtitle">Monitor the health of your AI integrations in one place.</p></div><button class="primary-button" id="addIntegrationBtn"><span>＋</span> Add integration</button></div>
           <div class="metric-grid">
-            <article class="metric-card"><div class="metric-top"><span>Integrations suivies</span><span class="metric-symbol blue">⌘</span></div><div class="metric-value" id="metricTotal">00</div><div class="metric-foot"><span class="neutral-pill">Démo</span><span>Connecteurs configurés</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Operational</span><span class="metric-symbol green">✓</span></div><div class="metric-value" id="metricHealthy">00</div><div class="metric-foot"><span class="positive-pill">75 %</span><span>des intégrations</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Open alerts</span><span class="metric-symbol orange">!</span></div><div class="metric-value" id="metricAlerts">00</div><div class="metric-foot"><span class="warning-pill">Needs review</span><span>In the last 24 hours</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Events aujourd'hui</span><span class="metric-symbol violet">⌁</span></div><div class="metric-value">—</div><div class="metric-foot"><span class="positive-pill">+8,2 %</span><span>vs. previous period</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Saved integrations</span><span class="metric-symbol blue">⌘</span></div><div class="metric-value" id="metricTotal">00</div><div class="metric-foot"><span class="neutral-pill">Workspace</span><span>Saved connector records</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Operational</span><span class="metric-symbol green">✓</span></div><div class="metric-value" id="metricHealthy">00</div><div class="metric-foot"><span class="neutral-pill">—</span><span>No checks run</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Open alerts</span><span class="metric-symbol orange">!</span></div><div class="metric-value" id="metricAlerts">00</div><div class="metric-foot"><span class="neutral-pill">Not active</span><span>Monitoring not configured</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Events today</span><span class="metric-symbol violet">⌁</span></div><div class="metric-value">—</div><div class="metric-foot"><span class="neutral-pill">—</span><span>No event data yet</span></div></article>
           </div>
 
           <div class="section-grid">
@@ -60,15 +60,15 @@
             <article class="panel health-panel">
               <div class="panel-heading"><div><h2>Overall reliability</h2><p>No monitoring checks have run yet</p></div><span class="period-select">Last 7 days⌄</span></div>
               <div class="health-score"><strong>—</strong><span class="health-change">Not measured</span></div>
-              <div class="chart" aria-label="Graphique fictif de fiabilité sur sept jours"><div class="chart-grid"><i></i><i></i><i></i><i></i></div><svg viewBox="0 0 500 150" preserveAspectRatio="none" role="img" aria-label="Reliability trend"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#5688ff" stop-opacity=".25"/><stop offset="100%" stop-color="#5688ff" stop-opacity="0"/></linearGradient></defs><path class="chart-area" d="M0 94 C35 86 45 70 78 77 S130 87 150 62 S205 72 225 53 S280 62 300 45 S355 60 375 32 S430 46 500 18 L500 150 L0 150Z"/><path class="chart-line" d="M0 94 C35 86 45 70 78 77 S130 87 150 62 S205 72 225 53 S280 62 300 45 S355 60 375 32 S430 46 500 18"/></svg></div>
-              <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-              <div class="chart-note"><span><i class="legend-dot"></i>Simulated uptime</span><span>Target: 99.5%</span></div>
+              <div class="chart-empty">No monitoring data available yet.</div>
+              
+              <div class="chart-note"><span>Monitoring checks are not configured.</span></div>
             </article>
           </div>
 
           <div class="bottom-grid">
             <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Latest events recorded in your workspace</p></div><button class="text-button" data-go="events">View events →</button></div><div class="activity-list" id="activityList"></div></article>
-            <article class="panel checklist-panel"><div class="panel-heading"><div><h2>Setup</h2><p>Next steps for your project</p></div><span class="progress-label">1/4</span></div><div class="progress-track"><span></span></div><div class="check-item done"><span>✓</span><div><b>Workspace created</b><small>Setup initiale terminée</small></div></div><div class="check-item"><span>2</span><div><b>Add your connectors</b><small>Choose the services to monitor</small></div></div><div class="check-item"><span>3</span><div><b>Define monitoring rules</b><small>To be configured later</small></div></div><div class="check-item"><span>4</span><div><b>Enable alerts</b><small>To be configured later</small></div></div></article>
+            <article class="panel checklist-panel"><div class="panel-heading"><div><h2>Setup</h2><p>Next steps for your project</p></div><span class="progress-label">1/4</span></div><div class="progress-track"><span></span></div><div class="check-item done"><span>✓</span><div><b>Workspace created</b><small>Initial setup completed</small></div></div><div class="check-item"><span>2</span><div><b>Add your connectors</b><small>Choose the services to monitor</small></div></div><div class="check-item"><span>3</span><div><b>Define monitoring rules</b><small>To be configured later</small></div></div><div class="check-item"><span>4</span><div><b>Enable alerts</b><small>To be configured later</small></div></div></article>
           </div>
           <footer class="footer"><span>© 2026 NEXORA CONNECT</span><span>Demo platform <i></i> Prototype v0.1</span></footer>
         </section>
