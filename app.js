@@ -20,7 +20,7 @@ function showPage(page){
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
   document.getElementById("genericPage").classList.toggle("hidden",overview);
   document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===page));
-  const titles={integrations:["Integrations","Manage your saved connector records."],tests:["API Tests","Review HEAD-based response metadata checks and run a check again."],security:["Security review","Review integration configuration and setup risks."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review stored permission mappings. These are not automatically discovered."],audit:["Audit log","Review audit records available to your account."]};
+  const titles={integrations:["Integrations","Manage your saved connector records."],tests:["API Tests","Review HEAD-based response metadata checks and run a check again."],security:["Security review","Review integration configuration and setup risks."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review access scope, data classification, risk, expiry, and approval status."],schema:["Schema Lab","Validate sample JSON responses against a JSON Schema locally in this browser."],audit:["Audit log","Review audit records available to your account."]};
   const info=titles[page]||titles.integrations;
   document.getElementById("genericTitle").textContent=info[0];
   document.getElementById("genericAddBtn").classList.toggle("hidden",page==="alerts"||page==="security");
