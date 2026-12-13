@@ -87,3 +87,13 @@ Read-only database review performed on 2026-12-13:
 - The database review did not change policies or grants.
 
 Remaining known security work: Supabase reports leaked-password protection disabled on the current Free project. The `pg_net` extension-in-public warning also remains under review because the scheduled monitor depends on pg_net. This is a configuration review, not a penetration test or independent security audit.
+
+## Deployment verification
+
+GitHub Pages deployment verification recorded on 2026-12-13:
+
+- GitHub Actions run #98 completed successfully for commit `9438aa99e874528335ac8c815bfe48c69187ef59`.
+- The workflow validates the JavaScript syntax of `app.js` and `supabase.js` before uploading the static site artifact and deploying it to GitHub Pages.
+- A successful Actions run confirms that the configured build and deployment workflow completed. It is not a substitute for a browser-based end-to-end test of sign-in, data access, or every dashboard page.
+
+External provider status remains unchanged: Slack and outbound email notifications are not connected, and the Plans & Billing screen does not process payments.
