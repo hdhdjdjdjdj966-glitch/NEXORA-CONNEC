@@ -20,17 +20,17 @@ NEXORA CONNECT is an early-stage integration reliability workspace.
 - No external provider APIs or OAuth connections are configured; each provider requires its own credentials and authorization setup.
 - JSON Schema validation currently runs against pasted samples in the browser. It is not yet wired to live API response bodies and does not implement the full JSON Schema specification.
 - No outbound email, Slack, or webhook notification provider is configured; alerts remain in-app.
-- Automated health checks, latency measurements, alerts, and live monitoring are not implemented.
+- Automated HEAD-based health checks, latency measurements, scheduled checks, and in-app alerts are implemented. They only test public HTTPS endpoints without credentials and do not inspect response bodies.
 - Permission governance metadata is manually entered. NEXORA does not discover or enforce permissions at external providers.
 - Audit records currently cover integration lifecycle changes only.
-- Reliability metrics are not live monitoring measurements.
+- Reliability metrics are calculated from recorded check history; they remain unmeasured until real checks have run.
 - Email confirmation behavior depends on Supabase Auth settings. Configure the GitHub Pages URL as the Supabase Site URL and add it to the allowed redirect URLs.
 - Leaked-password protection is currently disabled in the Supabase Auth configuration.
 
 ## Security
 
 - The frontend uses only the Supabase publishable key. Never add service-role keys, secret keys, provider API keys, or passwords to this repository.
-- RLS is enabled on all five application tables. Anonymous table access is revoked.
+- RLS is enabled on all six application tables. Anonymous table access is revoked.
 - Authenticated access is limited by owner-scoped policies.
 - Audit rows are written by a database trigger; ordinary authenticated clients have no direct insert permission on the audit table.
 - Do not use real customer or business data until the full authentication, authorization, and provider-integration flows have been tested.
