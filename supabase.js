@@ -201,40 +201,51 @@ async function nxRenderDataPage(page){
       integrations:{path:"integrations?select=id,name,provider,environment,status,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures&order=created_at.desc",title:"Saved integrations",columns:[["name","Name"],["provider","Type"],["environment","Environment"],["status","Latest check"],["monitor_enabled","Monitoring"],["monitor_interval_minutes","Interval"],["alert_after_failures","Alert threshold"],["created_at","Created"]]},
       alerts:{path:"integration_alerts?select=integration_id,severity,status,message,last_status,consecutive_failures,first_triggered_at,resolved_at&order=first_triggered_at.desc&limit=100",title:"Monitoring alerts",columns:[["integration_name","Integration"],["severity","Severity"],["status","Status"],["message","Details"],["consecutive_failures","Failures"],["first_triggered_at","First triggered"],["resolved_at","Resolved at"]]},
       events:{path:"integration_events?select=event_type,message,severity,created_at,integration_id&order=created_at.desc&limit=50",title:"Recorded events",columns:[["event_type","Event"],["message","Details"],["severity","Severity"],["created_at","Date"]]},
-      permissions:{path:"permission_mappings?select=permission_name,access_level,review_status,created_at,integration_id&order=created_at.desc&limit=100",title:"Permission mappings",columns:[["permission_name","Permission"],["access_level","Access"],["review_status","Review status"],["created_at","Created"]]},
+      permissions:{path:"permission_mappings?select=id,permission_name,access_level,review_status,created_at,integration_id&order=created_at.desc&limit=100",title:"Permission mappings",columns:[["permission_name","Permission"],["integration_name","Integration"],["access_level","Access"],["review_status","Review status"],["created_at","Created"]]},
       audit:{path:"audit_logs?select=action,resource_type,resource_id,details,created_at&order=created_at.desc&limit=100",title:"Audit records",columns:[["action","Action"],["resource_type","Resource"],["resource_id","Resource ID"],["created_at","Date"]]}
     }[page];
     if(!config)return;
     let permissionForm="";
+    let permissionIntegrations=[];
     if(page==="permissions"){
       const integrationsResponse=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&order=name.asc",{headers:nxHeaders(nxSession.access_token)});
-      const integrations=await integrationsResponse.json().catch(()=>[]);
-      if(!integrationsResponse.ok)throw new Error(integrations.message||"Could not load integrations.");
-      permissionForm=integrations.length
-        ? "<form id='nxPermissionForm' class='nx-permission-form'><h3>Add a permission mapping</h3><label for='nxPermissionIntegration'>Integration</label><select id='nxPermissionIntegration' required>"+integrations.map(x=>"<option value='"+nxEscape(x.id)+"'>"+nxEscape(x.name)+"</option>").join("")+"</select><label for='nxPermissionName'>Permission name</label><input id='nxPermissionName' maxlength='120' required placeholder='e.g. contacts.read'><label for='nxPermissionAccess'>Access level</label><select id='nxPermissionAccess'><option value='read'>Read</option><option value='write'>Write</option><option value='admin'>Admin</option></select><label for='nxPermissionReview'>Review status</label><select id='nxPermissionReview'><option value='unreviewed'>Unreviewed</option><option value='needs_review'>Needs review</option><option value='approved'>Approved</option><option value='blocked'>Blocked</option></select><button class='primary-button' type='submit'>Save permission mapping</button><p class='nx-form-note'>Mappings are entered manually; NEXORA does not discover permissions automatically.</p></form>"
+      permissionIntegrations=await integrationsResponse.json().catch(()=>[]);
+      if(!integrationsResponse.ok)throw new Error(permissionIntegrations.message||"Could not load integrations.");
+      permissionForm=permissionIntegrations.length
+        ? "<form id='nxPermissionForm' class='nx-permission-form'><input type='hidden' id='nxPermissionId' value=''><h3 id='nxPermissionFormTitle'>Add a permission mapping</h3><label for='nxPermissionIntegration'>Integration</label><select id='nxPermissionIntegration' required>"+permissionIntegrations.map(x=>"<option value='"+nxEscape(x.id)+"'>"+nxEscape(x.name)+"</option>").join("")+"</select><label for='nxPermissionName'>Permission name</label><input id='nxPermissionName' maxlength='120' required placeholder='e.g. contacts.read'><label for='nxPermissionAccess'>Access level</label><select id='nxPermissionAccess'><option value='read'>Read</option><option value='write'>Write</option><option value='admin'>Admin</option></select><label for='nxPermissionReview'>Review status</label><select id='nxPermissionReview'><option value='unreviewed'>Unreviewed</option><option value='needs_review'>Needs review</option><option value='approved'>Approved</option><option value='blocked'>Blocked</option></select><button class='primary-button' type='submit'>Save permission mapping</button><button class='secondary-button hidden' id='nxPermissionCancel' type='button'>Cancel edit</button><p class='nx-form-note'>Mappings are entered manually; NEXORA does not discover permissions automatically. Review status is a manual record, not an automatic security assessment.</p></form>"
         : "<div class='nx-form-note'>Add an integration first before recording its permission mappings.</div>";
     }
     const response=await fetch(NX_URL+"/rest/v1/"+config.path,{headers:nxHeaders(nxSession.access_token)});
     const data=await response.json().catch(()=>[]);
     if(!response.ok)throw new Error(data.message||data.details||"Unable to load these records.");
+    if(page==="permissions"&&data.length){const permissionNames={};permissionIntegrations.forEach(item=>permissionNames[item.id]=item.name);data.forEach(row=>row.integration_name=permissionNames[row.integration_id]||"Unknown integration");}
     if(page==="alerts"&&data.length){const ir=await fetch(NX_URL+"/rest/v1/integrations?select=id,name",{headers:nxHeaders(nxSession.access_token)});const integrations=ir.ok?await ir.json().catch(()=>[]):[];const names={};integrations.forEach(x=>names[x.id]=x.name);data.forEach(row=>row.integration_name=names[row.integration_id]||"Deleted integration");}
     if(page==="integrations"&&data.length){const checksResponse=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=100",{headers:nxHeaders(nxSession.access_token)});const checkRows=checksResponse.ok?await checksResponse.json().catch(()=>[]):[];const latestChecksById={};for(const check of checkRows){if(!latestChecksById[check.integration_id])latestChecksById[check.integration_id]=check;}data.forEach(row=>{row.status=latestChecksById[row.id]?.status||"not_checked";});}
     if(!data.length){const emptyTitle=page==="alerts"?"No alerts":"No records yet";const emptyText=page==="alerts"?"No monitoring alerts have been opened. Enable monitoring on an integration to start receiving in-app alerts.":config.title+" will appear here when they are added to your workspace.";host.innerHTML=permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>"+emptyTitle+"</h2><p>"+emptyText+"</p></div>";if(page==="permissions")nxBindPermissionForm();return;}
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
-    const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at")value=value?new Date(value).toLocaleString():"—";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+"</tr>").join("");
-    host.innerHTML=permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions")nxBindPermissionForm();
+    const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at")value=value?new Date(value).toLocaleString():"—";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
+    host.innerHTML=permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+(page==="permissions"?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}
   }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
 }
 
 function nxBindPermissionForm(){
   const form=document.getElementById("nxPermissionForm");
   if(!form)return;
+  const cancel=document.getElementById("nxPermissionCancel");
+  if(cancel)cancel.addEventListener("click",()=>{
+    form.reset();
+    document.getElementById("nxPermissionId").value="";
+    document.getElementById("nxPermissionFormTitle").textContent="Add a permission mapping";
+    form.querySelector("button[type='submit']").textContent="Save permission mapping";
+    cancel.classList.add("hidden");
+  });
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     const button=form.querySelector("button[type='submit']");
     button.disabled=true;
     try{
       await nxFresh();
+      const id=document.getElementById("nxPermissionId").value;
       const payload={
         integration_id:document.getElementById("nxPermissionIntegration").value,
         permission_name:document.getElementById("nxPermissionName").value.trim(),
@@ -242,15 +253,55 @@ function nxBindPermissionForm(){
         review_status:document.getElementById("nxPermissionReview").value
       };
       if(!payload.permission_name)throw new Error("Enter a permission name.");
-      const response=await fetch(NX_URL+"/rest/v1/permission_mappings",{
-        method:"POST",
+      const response=await fetch(NX_URL+"/rest/v1/permission_mappings"+(id?"?id=eq."+encodeURIComponent(id):""),{
+        method:id?"PATCH":"POST",
         headers:{...nxHeaders(nxSession.access_token),Prefer:"return=minimal"},
         body:JSON.stringify(payload)
       });
-      if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.details||"Could not save permission mapping.");}
+      if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.details||(id?"Could not update permission mapping.":"Could not save permission mapping."));}
       await nxRenderDataPage("permissions");
-      nxShow("Permission mapping saved.");
+      nxShow(id?"Permission mapping updated.":"Permission mapping saved.");
     }catch(error){nxShow(error.message||"Could not save permission mapping.");button.disabled=false;}
+  });
+}
+function nxBindPermissionActions(){
+  const host=document.getElementById("genericContent");
+  if(!host||host.dataset.permissionActionsBound==="true")return;
+  host.dataset.permissionActionsBound="true";
+  host.addEventListener("click",async event=>{
+    const edit=event.target.closest(".nx-edit-permission");
+    const remove=event.target.closest(".nx-delete-permission");
+    const button=edit||remove;
+    if(!button||!nxSession)return;
+    const id=button.dataset.id;
+    if(!id)return;
+    if(remove&&!confirm("Delete this permission mapping? This action cannot be undone."))return;
+    button.disabled=true;
+    try{
+      await nxFresh();
+      if(edit){
+        const response=await fetch(NX_URL+"/rest/v1/permission_mappings?id=eq."+encodeURIComponent(id)+"&select=id,integration_id,permission_name,access_level,review_status",{headers:nxHeaders(nxSession.access_token)});
+        const rows=await response.json().catch(()=>[]);
+        if(!response.ok||!rows[0])throw new Error("Could not load this permission mapping.");
+        const item=rows[0];
+        document.getElementById("nxPermissionId").value=item.id;
+        document.getElementById("nxPermissionIntegration").value=item.integration_id;
+        document.getElementById("nxPermissionName").value=item.permission_name;
+        document.getElementById("nxPermissionAccess").value=item.access_level;
+        document.getElementById("nxPermissionReview").value=item.review_status;
+        document.getElementById("nxPermissionFormTitle").textContent="Edit permission mapping";
+        document.querySelector("#nxPermissionForm button[type='submit']").textContent="Update permission mapping";
+        document.getElementById("nxPermissionCancel").classList.remove("hidden");
+        document.getElementById("nxPermissionForm").scrollIntoView({behavior:"smooth",block:"start"});
+      }else{
+        const response=await fetch(NX_URL+"/rest/v1/permission_mappings?id=eq."+encodeURIComponent(id),{
+          method:"DELETE",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=minimal"}
+        });
+        if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.details||"Could not delete permission mapping.");}
+        await nxRenderDataPage("permissions");
+        nxShow("Permission mapping deleted.");
+      }
+    }catch(error){nxShow(error.message||"Permission action failed.");button.disabled=false;}
   });
 }
 document.addEventListener("click",async event=>{
