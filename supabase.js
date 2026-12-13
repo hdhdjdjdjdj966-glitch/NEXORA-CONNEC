@@ -19,6 +19,19 @@ function nxEscape(s){return String(s==null?"":s).replace(/[&<>\"']/g,c=>({'&':'&
 document.getElementById("nxSignIn").addEventListener("click",nxOpen);
 document.getElementById("nxAuthClose").addEventListener("click",nxClose);
 document.getElementById("nxAuthSwitch").addEventListener("click",()=>nxSetMode(nxMode==="signin"?"signup":"signin"));
+document.getElementById("nxForgotPassword").addEventListener("click",async()=>{
+ const email=document.getElementById("nxEmail").value.trim();
+ const msg=document.getElementById("nxAuthMessage");
+ const button=document.getElementById("nxForgotPassword");
+ if(!email){msg.textContent="Enter your email address first.";document.getElementById("nxEmail").focus();return;}
+ button.disabled=true;msg.textContent="Requesting password reset…";
+ try{
+  await nxAuth("recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email});
+  msg.textContent="If an account exists for this email, Supabase has sent a password recovery link. Check your inbox and spam folder.";
+ }catch(error){msg.textContent=error.message||"Could not request password recovery.";}
+ finally{button.disabled=false;}
+});
+
 document.getElementById("nxSignOut").addEventListener("click",async()=>{try{if(nxSession)await fetch(NX_URL+"/auth/v1/logout",{method:"POST",headers:nxHeaders(nxSession.access_token)});}catch(e){}nxSave(null);location.reload();});
 document.getElementById("nxAuthForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -34,7 +47,7 @@ document.getElementById("nxAuthForm").addEventListener("submit",async e=>{
     nxSave(d);nxClose();nxShow("Account created. Signed in successfully.");
     try{await nxLoad();}catch(loadError){nxShow("Signed in, but workspace data could not load: "+loadError.message);}
    }else{
-    msg.textContent="Account request received. Check your inbox and spam folder to confirm your email, then return here and sign in.";
+    msg.textContent=d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0?"An account already exists for this email. Switch to Sign in or use Forgot password.":"Account request received. Check your inbox and spam folder to confirm your email, then return here and sign in.";
    }
   }else{
    const d=await nxAuth("token?grant_type=password",{email,password});
