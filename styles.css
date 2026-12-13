@@ -17,3 +17,5 @@
 .nx-delete-integration{padding:6px 10px;font-size:11px}
 .nx-delete-integration:disabled,.nx-permission-form button:disabled{opacity:.55;cursor:wait}
 @media(max-width:640px){.nx-permission-form{grid-template-columns:1fr}.nx-permission-form h3,.nx-permission-form .nx-form-note,.nx-permission-form button{grid-column:1}}
+
+.nx-forgot-password{display:block;margin:10px 0 0 auto;padding:5px 0;border:0;background:none;color:#9bbaff;font:10px var(--font);cursor:pointer}.nx-forgot-password:hover{text-decoration:underline}.nx-forgot-password:disabled{opacity:.55;cursor:wait}
