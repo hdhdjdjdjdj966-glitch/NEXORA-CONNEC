@@ -74,3 +74,16 @@ An isolated temporary test integration was used on 2026-12-13 and then removed:
 - The temporary integration, its checks, alert, and events were deleted after verification. The normal public monitor test integration was not modified.
 
 This verifies the in-app alert open/recovery lifecycle in an isolated test. It does not verify delivery to email, Slack, or other external channels.
+
+
+## Security permission review
+
+Read-only database review performed on 2026-12-13:
+
+- RLS is enabled on all six application tables: integrations, integration_checks, integration_events, integration_alerts, permission_mappings, and audit_logs.
+- Each authenticated read/write policy reviewed is scoped to the signed-in owner's records or to records belonging to that owner's integrations.
+- No table grants to the `anon` role were found on the six application tables.
+- The internal `verify_nexora_monitor_token(text)` SECURITY DEFINER function is executable by `service_role` only; checks confirmed that `anon` and `authenticated` cannot execute it.
+- The database review did not change policies or grants.
+
+Remaining known security work: Supabase reports leaked-password protection disabled on the current Free project. The `pg_net` extension-in-public warning also remains under review because the scheduled monitor depends on pg_net. This is a configuration review, not a penetration test or independent security audit.
