@@ -6,7 +6,7 @@ const form=document.getElementById("integrationForm");
 const toast=document.getElementById("toast");
 let toastTimer;
 function renderEmptyState(){
-  rows.innerHTML="<tr><td colspan='5' style='text-align:center;padding:24px;color:#8b9ab0'>No integrations saved yet. Sign in and add your first connector.</td></tr>";
+  rows.innerHTML="<tr><td colspan='6' style='text-align:center;padding:24px;color:#8b9ab0'>No integrations saved yet. Sign in and add your first connector.</td></tr>";
   activityList.innerHTML="<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events will appear after monitoring checks are implemented.</p></div></div>";
   document.getElementById("metricTotal").textContent="00";
   document.getElementById("metricHealthy").textContent="00";
@@ -20,9 +20,10 @@ function showPage(page){
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
   document.getElementById("genericPage").classList.toggle("hidden",overview);
   document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===page));
-  const titles={integrations:["Integrations","Manage your saved connector records."],events:["Events","Review events recorded in your workspace."],permissions:["Permissions","Review stored permission mappings. These are not automatically discovered."],audit:["Audit log","Review audit records available to your account."]};
+  const titles={integrations:["Integrations","Manage your saved connector records."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review stored permission mappings. These are not automatically discovered."],audit:["Audit log","Review audit records available to your account."]};
   const info=titles[page]||titles.integrations;
   document.getElementById("genericTitle").textContent=info[0];
+  document.getElementById("genericAddBtn").classList.toggle("hidden",page==="alerts");
   document.getElementById("genericSubtitle").textContent=info[1];
   document.getElementById("breadcrumbCurrent").textContent=overview?"Overview":info[0];
   document.getElementById("sidebar").classList.remove("open");
@@ -39,5 +40,5 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal()
 form.addEventListener("submit",event=>{event.preventDefault();showToast("Sign in to save an integration.");document.getElementById("nxAuthBackdrop").classList.add("open");});
 document.getElementById("dismissBanner").addEventListener("click",()=>document.querySelector(".demo-banner").classList.add("hidden"));
 document.getElementById("mobileMenu").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
-document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showToast("Sign in, save connector records, then review workspace data. Live monitoring is not active yet.");});
+document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showToast("Sign in, add a public HTTPS health endpoint, then enable scheduled monitoring.");});
 renderEmptyState();
