@@ -63,3 +63,14 @@ Operational verification performed on 2026-12-13:
 - Subsequent runs correctly skipped the same integration while its five-minute check interval had not elapsed. Worker responses reported zero failed items.
 - This verifies the scheduler-to-function path and a successful public-endpoint check at the time recorded. It does not establish long-term uptime, alert-delivery reliability, or production readiness.
 
+
+## Alert lifecycle verification
+
+An isolated temporary test integration was used on 2026-12-13 and then removed:
+
+- Two consecutive failed checks against a public test endpoint returning HTTP 503 opened one critical in-app alert.
+- Switching the temporary test endpoint to HTTP 200 caused the next successful scheduled-worker invocation to resolve that alert.
+- The worker returned HTTP 200 with `alerts_opened: 1` for the failure phase and `alerts_resolved: 1` for the recovery phase; both invocations reported zero worker failures.
+- The temporary integration, its checks, alert, and events were deleted after verification. The normal public monitor test integration was not modified.
+
+This verifies the in-app alert open/recovery lifecycle in an isolated test. It does not verify delivery to email, Slack, or other external channels.
