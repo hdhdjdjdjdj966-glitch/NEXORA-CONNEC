@@ -238,7 +238,7 @@ async function nxRenderSecurityReview(host){
   const headers=nxHeaders(nxSession.access_token);
   const [integrationsResponse,permissionsResponse,checksResponse]=await Promise.all([
     fetch(NX_URL+"/rest/v1/integrations?select=id,name,base_url,monitor_enabled,monitor_interval_minutes,expected_status_code,expected_content_type,max_latency_ms&order=created_at.desc",{headers}),
-    fetch(NX_URL+"/rest/v1/permission_mappings?select=integration_id,permission_name,access_level,review_status&limit=500",{headers}),
+    fetch(NX_URL+"/rest/v1/permission_mappings?select=integration_id,permission_name,access_level,review_status,principal_type,resource_scope,data_classification,risk_level,expires_at,review_notes&limit=500",{headers}),
     fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=1000",{headers})
   ]);
   const integrations=await integrationsResponse.json().catch(()=>[]);
@@ -294,6 +294,10 @@ async function nxRenderSecurityReview(host){
     if(needsReview.length)add("warning","Permission mappings need review",needsReview.length+" manually entered permission mapping(s) are still marked for review.");
     const unapprovedAdmin=mapped.filter(p=>p.access_level==="admin"&&p.review_status!=="approved");
     if(unapprovedAdmin.length)add("warning","Admin access is not marked approved",unapprovedAdmin.length+" admin-level mapping(s) are not marked approved. Confirm they are genuinely required.");
+    const expired=mapped.filter(p=>p.expires_at&&new Date(p.expires_at).getTime()<Date.now());
+    if(expired.length)add("critical","Expired permission mappings",expired.length+" mapping(s) have passed their recorded expiry date. Confirm access has been revoked at the provider; NEXORA does not revoke it automatically.");
+    const highRisk=mapped.filter(p=>["high","critical"].includes(p.risk_level)&&p.review_status!=="approved");
+    if(highRisk.length)add("warning","High-risk permissions need approval",highRisk.length+" high or critical risk mapping(s) are not marked approved.");
 
     const content=findings.length
       ? "<ul class='nx-security-findings'>"+findings.map(f=>"<li><span class='nx-security-level "+f.level+"'>"+(f.level==="critical"?"High priority":f.level==="warning"?"Review":"Info")+"</span><div><b>"+nxEscape(f.title)+"</b><p>"+nxEscape(f.detail)+"</p></div></li>").join("")+"</ul>"
