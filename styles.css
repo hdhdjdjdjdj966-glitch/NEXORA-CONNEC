@@ -480,3 +480,17 @@ tbody tr:hover{background:#f5f8fd}
 .nx-security-level.info{background:rgba(96,165,250,.14);color:#93c5fd}
 .nx-security-clear{margin:0;color:#86efac;font-size:13px}
 @media(max-width:640px){.nx-security-card{padding:14px}.nx-security-card-head{align-items:flex-start}.nx-security-summary{gap:12px}}
+
+/* Schema Lab and permission governance */
+.nx-permission-form textarea,.nx-schema-lab textarea{width:100%;min-height:90px;padding:11px;border:1px solid #cbd6e4;border-radius:9px;background:#f8faff;color:#17243a;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.nx-permission-form{display:grid;gap:9px;margin-bottom:24px;padding:16px;border:1px solid #dce4ef;border-radius:12px;background:#fbfcff}
+.nx-permission-form input,.nx-permission-form select{width:100%;min-height:40px;padding:9px 10px;border:1px solid #cbd6e4;border-radius:8px;background:#fff;color:#17243a}
+.nx-schema-lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.nx-schema-lab section{display:grid;gap:8px;min-width:0}
+.nx-schema-lab label,.nx-permission-form label{font-size:12px;font-weight:700;color:#344966}
+.nx-schema-lab textarea{min-height:260px}
+.nx-schema-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.nx-schema-result{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #cbd6e4;border-radius:10px;background:#f7f9fc;color:#344966;font-size:12px;line-height:1.6}
+.nx-schema-result.is-valid{border-color:#9dd8c2;background:#eefaf5;color:#086c52}
+.nx-schema-result.has-errors{border-color:#efb2bd;background:#fff3f5;color:#a51e37}
+@media(max-width:700px){.nx-schema-lab{grid-template-columns:1fr}.nx-schema-lab textarea{min-height:210px}}
