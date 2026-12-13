@@ -52,3 +52,14 @@ Current project URL: https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
 - Notification preferences and launch checklist acknowledgements are saved in the current browser only. In-app monitoring alerts remain available in the Alerts page; outbound email, Slack, and webhook delivery are not configured.
 - Starter, Pro, and Team are plan concepts only. No checkout, payment collection, recurring billing, or trial activation is implemented.
 - The Security & Launch checklist is a manual readiness tracker, not an automated penetration test or certification.
+
+## Monitoring verification
+
+Operational verification performed on 2026-12-13:
+
+- The `nexora-monitor-integrations-minute` pg_cron job was active with a one-minute schedule.
+- Recent scheduled HTTP requests to the `monitor-integrations` Edge Function returned HTTP 200.
+- The scheduled worker recorded successful endpoint checks for the public test endpoint `https://httpbin.org/status/200` (HTTP 200; recorded latency 332 ms on the latest completed check at verification time).
+- Subsequent runs correctly skipped the same integration while its five-minute check interval had not elapsed. Worker responses reported zero failed items.
+- This verifies the scheduler-to-function path and a successful public-endpoint check at the time recorded. It does not establish long-term uptime, alert-delivery reliability, or production readiness.
+
