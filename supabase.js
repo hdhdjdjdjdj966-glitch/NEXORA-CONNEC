@@ -193,6 +193,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
 });
 async function nxRenderDataPage(page){
   const host=document.getElementById("genericContent");if(!host)return;
+  if(page==="schema"){nxRenderSchemaLab(host);return;}
   if(!nxSession||!nxSession.access_token){host.innerHTML="<div class='empty-state'><div class='empty-icon'>⌘</div><h2>Sign in required</h2><p>Sign in to view your private workspace records.</p><button class='secondary-button' type='button' onclick='document.getElementById(\"nxSignIn\").click()'>Sign in</button></div>";return;}
   host.innerHTML="<p class='generic-loading'>Loading workspace records…</p>";
   try{
@@ -202,7 +203,7 @@ async function nxRenderDataPage(page){
       tests:{path:"integration_checks?select=id,integration_id,status,http_status,checked_at,latency_ms,summary&order=checked_at.desc&limit=100",title:"API test history",columns:[["integration_name","Integration"],["status","Result"],["http_status","HTTP status"],["latency_ms","Response time"],["summary","Details"],["checked_at","Tested at"]]},
       alerts:{path:"integration_alerts?select=integration_id,severity,status,message,last_status,consecutive_failures,first_triggered_at,resolved_at&order=first_triggered_at.desc&limit=100",title:"Monitoring alerts",columns:[["integration_name","Integration"],["severity","Severity"],["status","Status"],["message","Details"],["consecutive_failures","Failures"],["first_triggered_at","First triggered"],["resolved_at","Resolved at"]]},
       events:{path:"integration_events?select=event_type,message,severity,created_at,integration_id&order=created_at.desc&limit=50",title:"Recorded events",columns:[["event_type","Event"],["message","Details"],["severity","Severity"],["created_at","Date"]]},
-      permissions:{path:"permission_mappings?select=id,permission_name,access_level,review_status,created_at,integration_id&order=created_at.desc&limit=100",title:"Permission mappings",columns:[["permission_name","Permission"],["integration_name","Integration"],["access_level","Access"],["review_status","Review status"],["created_at","Created"]]},
+      permissions:{path:"permission_mappings?select=id,permission_name,access_level,review_status,principal_type,resource_scope,data_classification,risk_level,expires_at,review_notes,created_at,integration_id&order=created_at.desc&limit=100",title:"Permission mappings",columns:[["permission_name","Permission"],["integration_name","Integration"],["principal_type","Principal"],["resource_scope","Resource scope"],["access_level","Access"],["data_classification","Data class"],["risk_level","Risk"],["review_status","Review status"],["expires_at","Expires"],["review_notes","Review notes"],["created_at","Created"]]},
       audit:{path:"audit_logs?select=action,resource_type,resource_id,details,created_at&order=created_at.desc&limit=100",title:"Audit records",columns:[["action","Action"],["resource_type","Resource"],["resource_id","Resource ID"],["created_at","Date"]]}
     }[page];
     if(page==="security"){await nxRenderSecurityReview(host);return;}
@@ -215,7 +216,7 @@ async function nxRenderDataPage(page){
       permissionIntegrations=await integrationsResponse.json().catch(()=>[]);
       if(!integrationsResponse.ok)throw new Error(permissionIntegrations.message||"Could not load integrations.");
       permissionForm=permissionIntegrations.length
-        ? "<form id='nxPermissionForm' class='nx-permission-form'><input type='hidden' id='nxPermissionId' value=''><h3 id='nxPermissionFormTitle'>Add a permission mapping</h3><label for='nxPermissionIntegration'>Integration</label><select id='nxPermissionIntegration' required>"+permissionIntegrations.map(x=>"<option value='"+nxEscape(x.id)+"'>"+nxEscape(x.name)+"</option>").join("")+"</select><label for='nxPermissionName'>Permission name</label><input id='nxPermissionName' maxlength='120' required placeholder='e.g. contacts.read'><label for='nxPermissionAccess'>Access level</label><select id='nxPermissionAccess'><option value='read'>Read</option><option value='write'>Write</option><option value='admin'>Admin</option></select><label for='nxPermissionReview'>Review status</label><select id='nxPermissionReview'><option value='unreviewed'>Unreviewed</option><option value='needs_review'>Needs review</option><option value='approved'>Approved</option><option value='blocked'>Blocked</option></select><button class='primary-button' type='submit'>Save permission mapping</button><button class='secondary-button hidden' id='nxPermissionCancel' type='button'>Cancel edit</button><p class='nx-form-note'>Mappings are entered manually; NEXORA does not discover permissions automatically. Review status is a manual record, not an automatic security assessment.</p></form>"
+        ? "<form id='nxPermissionForm' class='nx-permission-form'><input type='hidden' id='nxPermissionId' value=''><h3 id='nxPermissionFormTitle'>Add a permission mapping</h3><label for='nxPermissionIntegration'>Integration</label><select id='nxPermissionIntegration' required>"+permissionIntegrations.map(x=>"<option value='"+nxEscape(x.id)+"'>"+nxEscape(x.name)+"</option>").join("")+"</select><label for='nxPermissionName'>Permission name</label><input id='nxPermissionName' maxlength='120' required placeholder='e.g. contacts.read'><label for='nxPermissionPrincipal'>Principal type</label><select id='nxPermissionPrincipal'><option value='user'>User</option><option value='service'>Service</option><option value='agent'>AI agent</option><option value='team'>Team</option></select><label for='nxPermissionScope'>Resource scope</label><input id='nxPermissionScope' maxlength='500' placeholder='e.g. contacts:read or tenant/project/*'><label for='nxPermissionAccess'>Access level</label><select id='nxPermissionAccess'><option value='read'>Read</option><option value='write'>Write</option><option value='admin'>Admin</option></select><label for='nxPermissionDataClass'>Data classification</label><select id='nxPermissionDataClass'><option value='public'>Public</option><option value='internal' selected>Internal</option><option value='confidential'>Confidential</option><option value='restricted'>Restricted</option></select><label for='nxPermissionRisk'>Risk level</label><select id='nxPermissionRisk'><option value='low'>Low</option><option value='medium' selected>Medium</option><option value='high'>High</option><option value='critical'>Critical</option></select><label for='nxPermissionExpiry'>Access expiry (optional)</label><input id='nxPermissionExpiry' type='datetime-local'><label for='nxPermissionReview'>Review status</label><select id='nxPermissionReview'><option value='unreviewed'>Unreviewed</option><option value='needs_review'>Needs review</option><option value='approved'>Approved</option><option value='blocked'>Blocked</option></select><label for='nxPermissionNotes'>Review notes</label><textarea id='nxPermissionNotes' maxlength='2000' rows='3' placeholder='Reason, owner, approval reference, or review notes'></textarea><button class='primary-button' type='submit'>Save permission mapping</button><button class='secondary-button hidden' id='nxPermissionCancel' type='button'>Cancel edit</button><p class='nx-form-note'>Mappings are entered manually; NEXORA does not discover provider permissions or enforce them at the external service. These fields support governance review only.</p></form>"
         : "<div class='nx-form-note'>Add an integration first before recording its permission mappings.</div>";
     }
     const response=await fetch(NX_URL+"/rest/v1/"+config.path,{headers:nxHeaders(nxSession.access_token)});
@@ -227,7 +228,7 @@ async function nxRenderDataPage(page){
     if(page==="integrations"&&data.length){const checksResponse=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=100",{headers:nxHeaders(nxSession.access_token)});const checkRows=checksResponse.ok?await checksResponse.json().catch(()=>[]):[];const latestChecksById={};for(const check of checkRows){if(!latestChecksById[check.integration_id])latestChecksById[check.integration_id]=check;}data.forEach(row=>{row.status=latestChecksById[row.id]?.status||"not_checked";});}
     if(!data.length){const emptyTitle=page==="alerts"?"No alerts":page==="tests"?"No API tests yet":"No records yet";const emptyText=page==="alerts"?"No monitoring alerts have been opened. Enable monitoring on an integration to start receiving in-app alerts.":page==="tests"?"Run a check from the Integrations page to create your first API test result.":config.title+" will appear here when they are added to your workspace.";host.innerHTML=contractNote+permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>"+emptyTitle+"</h2><p>"+emptyText+"</p>"+(page==="tests"?"<button class='secondary-button' type='button' data-go='integrations'>Open integrations</button>":"")+"</div>";if(page==="permissions")nxBindPermissionForm();return;}
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
-    const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at"||key==="checked_at")value=value?new Date(value).toLocaleString():"—";else if(key==="latency_ms")value=value==null?"—":String(value)+" ms";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="tests"?"<td><button class='secondary-button nx-rerun-test' type='button' data-id='"+nxEscape(row.integration_id)+"'>Run again</button></td>": "")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
+    const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at"||key==="checked_at"||key==="expires_at")value=value?new Date(value).toLocaleString():"—";else if(key==="latency_ms")value=value==null?"—":String(value)+" ms";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="tests"?"<td><button class='secondary-button nx-rerun-test' type='button' data-id='"+nxEscape(row.integration_id)+"'>Run again</button></td>": "")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
     host.innerHTML=contractNote+permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+((page==="permissions"||page==="tests")?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}if(page==="tests")nxBindTestActions();
   }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
 }
@@ -334,11 +335,18 @@ function nxBindPermissionForm(){
     try{
       await nxFresh();
       const id=document.getElementById("nxPermissionId").value;
+      const expiryValue=document.getElementById("nxPermissionExpiry").value;
       const payload={
         integration_id:document.getElementById("nxPermissionIntegration").value,
         permission_name:document.getElementById("nxPermissionName").value.trim(),
+        principal_type:document.getElementById("nxPermissionPrincipal").value,
+        resource_scope:document.getElementById("nxPermissionScope").value.trim()||null,
         access_level:document.getElementById("nxPermissionAccess").value,
-        review_status:document.getElementById("nxPermissionReview").value
+        data_classification:document.getElementById("nxPermissionDataClass").value,
+        risk_level:document.getElementById("nxPermissionRisk").value,
+        expires_at:expiryValue?new Date(expiryValue).toISOString():null,
+        review_status:document.getElementById("nxPermissionReview").value,
+        review_notes:document.getElementById("nxPermissionNotes").value.trim()||null
       };
       if(!payload.permission_name)throw new Error("Enter a permission name.");
       const response=await fetch(NX_URL+"/rest/v1/permission_mappings"+(id?"?id=eq."+encodeURIComponent(id):""),{
@@ -368,15 +376,21 @@ function nxBindPermissionActions(){
     try{
       await nxFresh();
       if(edit){
-        const response=await fetch(NX_URL+"/rest/v1/permission_mappings?id=eq."+encodeURIComponent(id)+"&select=id,integration_id,permission_name,access_level,review_status",{headers:nxHeaders(nxSession.access_token)});
+        const response=await fetch(NX_URL+"/rest/v1/permission_mappings?id=eq."+encodeURIComponent(id)+"&select=id,integration_id,permission_name,access_level,review_status,principal_type,resource_scope,data_classification,risk_level,expires_at,review_notes",{headers:nxHeaders(nxSession.access_token)});
         const rows=await response.json().catch(()=>[]);
         if(!response.ok||!rows[0])throw new Error("Could not load this permission mapping.");
         const item=rows[0];
         document.getElementById("nxPermissionId").value=item.id;
         document.getElementById("nxPermissionIntegration").value=item.integration_id;
         document.getElementById("nxPermissionName").value=item.permission_name;
+        document.getElementById("nxPermissionPrincipal").value=item.principal_type||"user";
+        document.getElementById("nxPermissionScope").value=item.resource_scope||"";
         document.getElementById("nxPermissionAccess").value=item.access_level;
+        document.getElementById("nxPermissionDataClass").value=item.data_classification||"internal";
+        document.getElementById("nxPermissionRisk").value=item.risk_level||"medium";
+        document.getElementById("nxPermissionExpiry").value=item.expires_at?new Date(item.expires_at).toISOString().slice(0,16):"";
         document.getElementById("nxPermissionReview").value=item.review_status;
+        document.getElementById("nxPermissionNotes").value=item.review_notes||"";
         document.getElementById("nxPermissionFormTitle").textContent="Edit permission mapping";
         document.querySelector("#nxPermissionForm button[type='submit']").textContent="Update permission mapping";
         document.getElementById("nxPermissionCancel").classList.remove("hidden");
@@ -410,6 +424,54 @@ document.addEventListener("click",async event=>{
     nxShow("Integration deleted. Its audit record is retained.");
   }catch(error){nxShow(error.message||"Delete failed.");button.disabled=false;}
 });
+
+function nxSchemaTypeMatches(value,type){
+  if(type==="null")return value===null;
+  if(type==="object")return value!==null&&typeof value==="object"&&!Array.isArray(value);
+  if(type==="array")return Array.isArray(value);
+  if(type==="string")return typeof value==="string";
+  if(type==="number")return typeof value==="number"&&Number.isFinite(value);
+  if(type==="integer")return typeof value==="number"&&Number.isInteger(value);
+  if(type==="boolean")return typeof value==="boolean";
+  return true;
+}
+function nxValidateSchema(value,schema,path="$",errors=[],depth=0){
+  if(depth>20){errors.push(path+": maximum schema depth exceeded");return errors;}
+  if(!schema||typeof schema!=="object"||Array.isArray(schema)){errors.push(path+": schema must be a JSON object");return errors;}
+  if(schema.type){const types=Array.isArray(schema.type)?schema.type:[schema.type];if(!types.some(type=>nxSchemaTypeMatches(value,type))){errors.push(path+": expected "+types.join(" or "));return errors;}}
+  if(Object.prototype.hasOwnProperty.call(schema,"const")&&JSON.stringify(value)!==JSON.stringify(schema.const))errors.push(path+": value does not match const");
+  if(Array.isArray(schema.enum)&&!schema.enum.some(item=>JSON.stringify(item)===JSON.stringify(value)))errors.push(path+": value is not in enum");
+  if(typeof value==="string"){
+    if(Number.isInteger(schema.minLength)&&value.length<schema.minLength)errors.push(path+": shorter than minLength "+schema.minLength);
+    if(Number.isInteger(schema.maxLength)&&value.length>schema.maxLength)errors.push(path+": longer than maxLength "+schema.maxLength);
+    if(typeof schema.pattern==="string"){try{if(!(new RegExp(schema.pattern)).test(value))errors.push(path+": does not match pattern");}catch{errors.push(path+": schema pattern is invalid");}}
+  }
+  if(typeof value==="number"){
+    if(typeof schema.minimum==="number"&&value<schema.minimum)errors.push(path+": below minimum "+schema.minimum);
+    if(typeof schema.maximum==="number"&&value>schema.maximum)errors.push(path+": above maximum "+schema.maximum);
+  }
+  if(Array.isArray(value)){
+    if(Number.isInteger(schema.minItems)&&value.length<schema.minItems)errors.push(path+": fewer than minItems "+schema.minItems);
+    if(Number.isInteger(schema.maxItems)&&value.length>schema.maxItems)errors.push(path+": more than maxItems "+schema.maxItems);
+    if(schema.items&&typeof schema.items==="object")value.forEach((item,index)=>nxValidateSchema(item,schema.items,path+"["+index+"]",errors,depth+1));
+  }
+  if(value!==null&&typeof value==="object"&&!Array.isArray(value)){
+    if(Array.isArray(schema.required))schema.required.forEach(key=>{if(!Object.prototype.hasOwnProperty.call(value,key))errors.push(path+": missing required property '"+key+"'");});
+    if(schema.properties&&typeof schema.properties==="object")Object.keys(schema.properties).forEach(key=>{if(Object.prototype.hasOwnProperty.call(value,key))nxValidateSchema(value[key],schema.properties[key],path+"."+key,errors,depth+1);});
+    if(schema.additionalProperties===false&&schema.properties&&typeof schema.properties==="object")Object.keys(value).filter(key=>!Object.prototype.hasOwnProperty.call(schema.properties,key)).forEach(key=>errors.push(path+": unexpected property '"+key+"'"));
+  }
+  return errors;
+}
+function nxRenderSchemaLab(host){
+  host.innerHTML="<div class='nx-security-intro'><b>Local JSON Schema validation</b><p>Paste a sample API response and a schema. Validation runs in this browser only; content is not sent to NEXORA or saved. Supported common keywords: type, required, properties, additionalProperties, items, enum, const, string/number/array limits, and pattern. This is a subset of JSON Schema and does not call an external API.</p></div><div class='nx-schema-lab'><section><label for='nxSchemaSample'>Sample JSON response</label><textarea id='nxSchemaSample' rows='12' spellcheck='false'>{\n  \"id\": 42,\n  \"name\": \"NEXORA\",\n  \"active\": true,\n  \"tags\": [\"api\", \"monitoring\"]\n}</textarea></section><section><label for='nxSchemaDefinition'>JSON Schema</label><textarea id='nxSchemaDefinition' rows='12' spellcheck='false'>{\n  \"type\": \"object\",\n  \"required\": [\"id\", \"name\", \"active\"],\n  \"properties\": {\n    \"id\": { \"type\": \"integer\", \"minimum\": 1 },\n    \"name\": { \"type\": \"string\", \"minLength\": 1 },\n    \"active\": { \"type\": \"boolean\" },\n    \"tags\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }\n  },\n  \"additionalProperties\": false\n}</textarea></section><div class='nx-schema-actions'><button class='primary-button' id='nxRunSchemaValidation' type='button'>Validate JSON</button><button class='secondary-button' id='nxResetSchemaSample' type='button'>Reset example</button></div><div class='nx-schema-result' id='nxSchemaResult' role='status'>Ready to validate. No API request will be sent.</div></div>";
+  const sample=document.getElementById("nxSchemaSample"),definition=document.getElementById("nxSchemaDefinition"),result=document.getElementById("nxSchemaResult");
+  document.getElementById("nxRunSchemaValidation").addEventListener("click",()=>{
+    try{const data=JSON.parse(sample.value),schema=JSON.parse(definition.value),errors=nxValidateSchema(data,schema);result.className="nx-schema-result "+(errors.length?"has-errors":"is-valid");result.textContent=errors.length?"Validation failed — "+errors.length+" issue(s):\n"+errors.slice(0,50).map((e,i)=>(i+1)+". "+e).join("\n"):"Validation passed. The sample JSON matches the supported schema rules.";}
+    catch(error){result.className="nx-schema-result has-errors";result.textContent="Invalid JSON: "+error.message;}
+  });
+  document.getElementById("nxResetSchemaSample").addEventListener("click",()=>{sample.value='{\n  "id": 42,\n  "name": "NEXORA",\n  "active": true,\n  "tags": ["api", "monitoring"]\n}';definition.value='{\n  "type": "object",\n  "required": ["id", "name", "active"],\n  "properties": {\n    "id": { "type": "integer", "minimum": 1 },\n    "name": { "type": "string", "minLength": 1 },\n    "active": { "type": "boolean" },\n    "tags": { "type": "array", "items": { "type": "string" } }\n  },\n  "additionalProperties": false\n}';result.className="nx-schema-result";result.textContent="Example restored. Ready to validate.";});
+}
+
 window.nxRenderDataPage=nxRenderDataPage;
 
 async function nxRunCheck(id,button){if(!nxSession)return;if(button)button.disabled=true;nxShow("Running endpoint check…");try{await nxFresh();const response=await fetch(NX_URL+"/functions/v1/run-integration-check",{method:"POST",headers:nxHeaders(nxSession.access_token),body:JSON.stringify({integration_id:id})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Endpoint check failed.");await nxLoad();if(document.getElementById("genericTitle").textContent==="Integrations")await nxRenderDataPage("integrations");nxShow("Check "+result.status+" · "+result.latency_ms+" ms");}catch(error){nxShow(error.message||"Could not run endpoint check.");}finally{if(button)button.disabled=false;}}
