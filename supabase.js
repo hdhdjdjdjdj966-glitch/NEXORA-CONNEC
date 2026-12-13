@@ -24,3 +24,26 @@ document.getElementById("nxAuthForm").addEventListener("submit",async e=>{e.prev
 // Intercept the existing demo form before its local-only handler so signed-in saves go to Supabase.
 document.addEventListener("submit",async e=>{if(e.target.id!=="integrationForm")return;e.preventDefault();e.stopImmediatePropagation();if(!nxSession){nxShow("Sign in first to save an integration.");nxOpen();return;}const name=document.getElementById("integrationName").value.trim();const provider=document.getElementById("integrationType").value;if(!name)return;try{await nxFresh();const r=await fetch(NX_URL+"/rest/v1/integrations",{method:"POST",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=representation"},body:JSON.stringify({owner_id:nxSession.user.id,name:name,provider:provider,environment:"development",status:"unknown"})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.details||"Could not save integration.");document.getElementById("modalBackdrop").classList.add("hidden");e.target.reset();await nxLoad();nxShow("Integration saved in your Supabase database.");}catch(err){nxShow(err.message||"Save failed.");}},true);
 document.addEventListener("DOMContentLoaded",async()=>{try{nxSession=JSON.parse(localStorage.getItem(NX_SESSION_KEY)||"null");if(nxSession){await nxFresh();nxUpdateUI();await nxLoad();}else{nxUpdateUI();}}catch(err){nxSave(null);nxShow(err.message||"Could not restore session.");}});
+async function nxRenderDataPage(page){
+  const host=document.getElementById("genericContent");if(!host)return;
+  if(!nxSession||!nxSession.access_token){host.innerHTML="<div class='empty-state'><div class='empty-icon'>⌘</div><h2>Sign in required</h2><p>Sign in to view your private workspace records.</p><button class='secondary-button' type='button' onclick='document.getElementById(\"nxSignIn\").click()'>Sign in</button></div>";return;}
+  host.innerHTML="<p class='generic-loading'>Loading workspace records…</p>";
+  try{
+    await nxFresh();
+    const config={
+      integrations:{path:"integrations?select=id,name,provider,environment,status,created_at&order=created_at.desc",title:"Saved integrations",columns:[["name","Name"],["provider","Type"],["environment","Environment"],["status","Status"],["created_at","Created"]]},
+      events:{path:"integration_events?select=event_type,message,severity,created_at,integration_id&order=created_at.desc&limit=50",title:"Recorded events",columns:[["event_type","Event"],["message","Details"],["severity","Severity"],["created_at","Date"]]},
+      permissions:{path:"permission_mappings?select=permission_name,access_level,review_status,created_at,integration_id&order=created_at.desc&limit=100",title:"Permission mappings",columns:[["permission_name","Permission"],["access_level","Access"],["review_status","Review status"],["created_at","Created"]]},
+      audit:{path:"audit_logs?select=action,resource_type,resource_id,details,created_at&order=created_at.desc&limit=100",title:"Audit records",columns:[["action","Action"],["resource_type","Resource"],["resource_id","Resource ID"],["created_at","Date"]]}
+    }[page];
+    if(!config)return;
+    const response=await fetch(NX_URL+"/rest/v1/"+config.path,{headers:nxHeaders(nxSession.access_token)});
+    const data=await response.json().catch(()=>[]);
+    if(!response.ok)throw new Error(data.message||data.details||"Unable to load these records.");
+    if(!data.length){host.innerHTML="<div class='empty-state'><div class='empty-icon'>⌘</div><h2>No records yet</h2><p>"+config.title+" will appear here when they are added to your workspace. No monitoring is running.</p></div>";return;}
+    const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
+    const body=data.map(row=>"<tr>"+config.columns.map(c=>"<td>"+nxEscape(c[0]==="created_at"&&row[c[0]]?new Date(row[c[0]]).toLocaleString():typeof row[c[0]]==="object"?JSON.stringify(row[c[0]]):row[c[0]]??"—")+"</td>").join("")+"</tr>").join("");
+    host.innerHTML="<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+"</tr></thead><tbody>"+body+"</tbody></table></div>";
+  }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
+}
+window.nxRenderDataPage=nxRenderDataPage;
