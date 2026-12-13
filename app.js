@@ -14,7 +14,7 @@ function renderEmptyState(){
 }
 function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
 function openModal(){modal.classList.remove("hidden");setTimeout(()=>document.getElementById("integrationName").focus(),50);}
-function closeModal(){modal.classList.add("hidden");form.reset();}
+function closeModal(){modal.classList.add("hidden");form.reset();document.getElementById("integrationId").value="";document.getElementById("modalTitle").textContent="Add integration";document.querySelector("#integrationForm button[type=submit]").textContent="Save integration";}
 function showPage(page){
   const overview=page==="overview";
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
