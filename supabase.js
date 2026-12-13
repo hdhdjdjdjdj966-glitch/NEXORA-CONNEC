@@ -299,3 +299,5 @@ document.addEventListener("click",async event=>{
  }catch(error){nxShow(error.message||"Could not edit integration.");}
  finally{button.disabled=false;}
 });
+
+window.nxRefreshDashboard=async function(){if(!nxSession||!nxSession.access_token)throw new Error("Sign in to refresh workspace data.");await nxLoad();const page=document.getElementById("genericTitle")?.textContent;if(page==="Integrations")await nxRenderDataPage("integrations");if(page==="Alerts")await nxRenderDataPage("alerts");};
