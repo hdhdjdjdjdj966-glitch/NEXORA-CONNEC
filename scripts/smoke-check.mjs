@@ -10,18 +10,18 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 
 const staticIds = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 const duplicates = staticIds.filter((id, index) => staticIds.indexOf(id) !== index);
-check(duplicates.length === 0, `Duplicate HTML ids: ${[...new Set(duplicates)].join(", ")}`);
+check(duplicates.length === 0, \`Duplicate HTML ids: \${[...new Set(duplicates)].join(", ")}\`);
 
 const allMarkup = html + "\n" + app + "\n" + supabase;
 const markupIds = new Set([...allMarkup.matchAll(/\bid=['"]([^'"]+)['"]/g)].map((match) => match[1]));
 const referencedIds = [...(app + "\n" + supabase).matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((match) => match[1]);
 const missingIds = [...new Set(referencedIds.filter((id) => !markupIds.has(id)))];
-check(missingIds.length === 0, `getElementById references without matching markup: ${missingIds.join(", ")}`);
+check(missingIds.length === 0, \`getElementById references without matching markup: \${missingIds.join(", ")}\`);
 
 for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
   const resource = match[1].split("?")[0];
   if (resource.startsWith("https://") || resource.startsWith("http://") || resource.startsWith("#") || resource.startsWith("//")) continue;
-  check(existsSync(resolve(process.cwd(), resource)), `Missing local HTML resource: ${resource}`);
+  check(existsSync(resolve(process.cwd(), resource)), \`Missing local HTML resource: \${resource}\`);
 }
 
 check(/<html\b[^>]*lang=["']en["']/i.test(html), "Document language should be declared as English.");
@@ -34,8 +34,8 @@ check(/AbortSignal\.timeout\(7000\)/.test(supabase), "Health-check requests shou
 
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
-  for (const failure of failures) console.error(`- ${failure}`);
+  for (const failure of failures) console.error(\`- \${failure}\`);
   process.exitCode = 1;
 } else {
-  console.log(`NEXORA static integrity checks passed: ${staticIds.length} static IDs, ${referencedIds.length} DOM references, local assets present.`);
+  console.log(\`NEXORA static integrity checks passed: \${staticIds.length} static IDs, \${referencedIds.length} DOM references, local assets present.\`);
 }
