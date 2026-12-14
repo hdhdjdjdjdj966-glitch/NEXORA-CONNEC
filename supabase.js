@@ -173,8 +173,9 @@ function nxValidateEndpoint(value){
  if(endpoint.username||endpoint.password)throw new Error("Do not put usernames or passwords in endpoint URLs.");
  if(endpoint.port&&endpoint.port!=="443")throw new Error("Endpoint must use the standard HTTPS port (443).");
  if(endpoint.search||endpoint.hash)throw new Error("Remove query parameters and fragments; they may expose API keys or other secrets.");
- const hostname=endpoint.hostname.toLowerCase().replace(/^\\[|\\]$/g,"");
- const ipv4=/^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(hostname);
+ const hostname=endpoint.hostname.toLowerCase();
+ const octets=hostname.split(".");
+ const ipv4=octets.length===4&&octets.every(part=>part!==""&&Number.isInteger(Number(part))&&Number(part)>=0&&Number(part)<=255);
  if(hostname.includes(":")||ipv4)throw new Error("Use a public DNS hostname, not a literal IP address.");
  if(hostname==="localhost"||hostname.endsWith(".localhost")||hostname.endsWith(".local")||hostname.endsWith(".internal")||!hostname.includes("."))throw new Error("Use a public DNS hostname, not a local or internal address.");
  return endpoint.href;
