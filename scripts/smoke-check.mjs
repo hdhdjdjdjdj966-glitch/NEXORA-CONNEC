@@ -5,6 +5,7 @@ const read = (path) => readFileSync(resolve(process.cwd(), path), "utf8");
 const html = read("index.html");
 const app = read("app.js");
 const supabase = read("supabase.js");
+const css = read("styles.css");
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -46,6 +47,13 @@ check(/document\.addEventListener\("submit",async e=>\{[\s\S]*?e\.target\.id!=="
 check(/if\(!nxSession\)\{nxShow\("Sign in first to save an integration\."\);nxOpen\(\);return;\}/.test(supabase), "Integration submission must require an authenticated session before writing.");
 check(/event\.key==="Escape"/.test(supabase) && /event\.key!=="Tab"/.test(supabase), "Authentication dialog must support Escape and keyboard focus containment.");
 
+
+check(/No recurring charge is active/.test(app), "Billing center must clearly state that no paid subscription is active.");
+check(/Plan preview only/.test(app) && /nx_billing_plan_preview/.test(app), "Plan selection must remain a local preview and must not activate billing.");
+check(/No invoices yet/.test(app) && /no paid transactions/i.test(app), "Billing history must not fabricate invoices or payment records.");
+check(/Checkout is not configured/.test(app) && /Payment collection is disabled/.test(app), "Live checkout and payment collection must remain disabled in the prototype.");
+check(!/<input[^>]*(?:card|cvc|cvv|iban)/i.test(html + app), "The frontend must not collect raw payment card or bank details.");
+check(/nx-billing-plan-grid/.test(css) && /nx-billing-stat-grid/.test(css), "Billing center responsive layout styles are missing.");
 
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");

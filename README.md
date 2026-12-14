@@ -49,7 +49,7 @@ Current project URL: https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
 
 - An External Connections page lists provider setup requirements. No live provider OAuth connection is enabled; each requires a backend authorization flow and server-side token storage.
 - Notification preferences and launch checklist acknowledgements are saved in the current browser only. In-app monitoring alerts remain available in the Alerts page; outbound email, Slack, and webhook delivery are not configured.
-- Starter, Pro, and Team are plan concepts only. No checkout, payment collection, recurring billing, or trial activation is implemented.
+- The Plans & Billing page now provides a plan comparison, device-local plan preview, subscription status, payment configuration status, and an honest empty invoice history. The preview is not a subscription; no checkout, payment collection, recurring billing, or trial activation is implemented.
 - The Security & Launch checklist is a manual readiness tracker, not an automated penetration test or certification.
 
 ## Monitoring verification
@@ -111,3 +111,12 @@ This was a focused source review, not a complete code audit, browser-based end-t
 - [User guide](docs/USER_GUIDE.md) — account access, integration setup, monitoring, and current feature limitations.
 - [Release test checklist](docs/RELEASE_TEST_CHECKLIST.md) — manual checks to complete before a wider beta.
 - [Production readiness plan](docs/PRODUCTION_READINESS.md) — verified scope, open findings, and launch gates.
+
+
+## Billing center scope
+
+- The billing screen is a non-transactional prototype: Free is the current workspace tier; Pro and Team remain planned tiers with pricing not yet configured.
+- Plan previews are stored only in the current browser. They do not change account entitlements, create a subscription, start a trial, or charge money.
+- Invoice history is empty until verified payment records exist; the interface never invents invoices or receipts.
+- No payment card, bank, or billing credential fields are present. Checkout and payment collection remain disabled.
+- The live-payment implementation is intentionally gated on an authorized adult/business owner establishing the merchant account, legal/tax/refund terms, and provider credentials, followed by a server-side integration and sandbox verification.
