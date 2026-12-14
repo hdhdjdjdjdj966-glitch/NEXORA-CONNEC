@@ -4,7 +4,8 @@ This document records the verified prototype scope and the work required before 
 
 ## Current verified capabilities
 
-- GitHub Pages deployment succeeds through the repository's build and deploy workflow.
+- GitHub Pages deployment succeeds through the repository's build and deploy workflow. Deployment run #128 completed successfully on 2026-12-14 for commit `e435e4707c45c8b0b65f2d88967d163ebdb1bdb9`.
+- PR #13 validation passed before merge. The merged change improves keyboard focus when the integration edit dialog opens; the static regression test checks opener-focus capture and initial field focus.
 - Six public workspace tables have Row Level Security enabled.
 - Owner-scoped policies exist for integrations, checks, events, permission mappings, alerts, and audit-log reads.
 - The six workspace tables do not grant SELECT or INSERT to the anon role. Authenticated access is filtered by RLS; audit-log writes are performed by the database trigger.
