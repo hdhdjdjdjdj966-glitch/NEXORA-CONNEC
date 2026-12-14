@@ -1,0 +1,58 @@
+# NEXORA CONNECT — Release Test Checklist
+
+Use this checklist before inviting anyone to try the workspace. It is a manual browser checklist; checking a box here does not run a test automatically.
+
+## 1. Public site and navigation
+
+- [ ] Open https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/ in a fresh browser tab.
+- [ ] Confirm the page loads over HTTPS without a browser error.
+- [ ] Navigate through Dashboard, Integrations, Events, Permissions, Alerts, Audit Log, External Connections, Schema Lab, Security Review, and Plans & Billing.
+- [ ] Check the layout at a narrow mobile width and confirm controls remain readable and usable.
+- [ ] Refresh a page and confirm it returns to the app rather than a GitHub Pages 404.
+
+## 2. Authentication and account boundaries
+
+- [ ] Create a test account using an address you control and a unique test password.
+- [ ] Complete any email confirmation step required by the current Supabase Auth settings.
+- [ ] Sign out, then sign in again.
+- [ ] Use the password-reset flow and confirm the recovery link returns to the published HTTPS site.
+- [ ] Sign out and confirm account-only workspace data is not shown as if it belonged to a signed-out user.
+- [ ] If testing with two accounts, verify each account sees only its own records.
+
+Do not use a real customer's account or business data for this test. Never paste passwords, access tokens, service-role keys, or provider secrets into issues, chat, or repository files.
+
+## 3. Integration records and monitoring
+
+- [ ] Sign in and add a public HTTPS health endpoint that you own or are authorized to test.
+- [ ] Confirm the integration record appears in the workspace.
+- [ ] Run a manual check and confirm the resulting status and latency are displayed.
+- [ ] Confirm a scheduled check appears when the configured interval becomes due.
+- [ ] Confirm an in-app alert appears after the configured consecutive-failure threshold.
+- [ ] Restore the endpoint and confirm the alert resolves after a successful check.
+- [ ] Delete the test integration and confirm it is removed from the workspace.
+
+Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It does not inspect response bodies, validate live JSON schemas, or connect to third-party provider APIs.
+
+## 4. Other workspace features
+
+- [ ] Add a permission-mapping record and confirm it appears in the Permissions section.
+- [ ] Confirm integration lifecycle actions appear in the Audit Log.
+- [ ] Open Schema Lab and test a valid JSON sample and an invalid sample locally.
+- [ ] Confirm notification preference changes persist only in the current browser.
+- [ ] Confirm the External Connections and Plans & Billing pages clearly indicate that provider OAuth and payment checkout are not active.
+
+## 5. Known launch blockers and limitations
+
+- External Slack, email, and webhook delivery are not configured.
+- Provider OAuth connections are not configured.
+- Plans are informational concepts; no checkout, subscription, or payment processing exists.
+- Permission mappings are governance notes and are not enforced at external providers.
+- The Security Review page is a manual checklist, not a penetration test or certification.
+- Supabase leaked-password protection is disabled on the current Free project.
+- A successful GitHub Actions deployment validates the configured build workflow, not the complete user experience.
+
+## 6. Record test results
+
+For each test session, record the date, browser/device, test account label (never its password), steps attempted, expected result, actual result, and any error message with personal data and tokens removed.
+
+Do not describe the project as production-ready until authentication, account isolation, monitoring, recovery, and mobile browser flows have been tested end to end and the remaining security limitations have been reviewed.
