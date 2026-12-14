@@ -26,6 +26,8 @@ jobs:
         run: |
           node --check app.js
           node --check supabase.js
+      - name: Run static application integrity checks
+        run: node scripts/smoke-check.mjs
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
