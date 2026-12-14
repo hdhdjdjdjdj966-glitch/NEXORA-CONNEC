@@ -81,3 +81,8 @@ NEXORA CONNECT is a prototype and is not presented as production-ready:
 - Security Review is informational and is not a penetration test or certification.
 
 Before using real customer or business data, complete the release test checklist and arrange a broader security and privacy review.
+
+
+## 7. Production readiness
+
+The current prototype scope, verified security controls, open security findings, provider-connection requirements, and billing prerequisites are documented in [Production Readiness](PRODUCTION_READINESS.md). OAuth, outbound notifications, and payment checkout are not active. Do not enter provider secrets or payment details into the browser app.
