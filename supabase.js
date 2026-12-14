@@ -188,10 +188,10 @@ document.addEventListener("submit",async e=>{
  const name=document.getElementById("integrationName").value.trim();
  const provider=document.getElementById("integrationType").value;
  const endpointInput=document.getElementById("integrationEndpoint").value.trim();
- const baseUrl=nxValidateEndpoint(endpointInput);
  const id=document.getElementById("integrationId").value.trim();
  if(!name)return;
  try{
+  const baseUrl=nxValidateEndpoint(endpointInput);
   await nxFresh();
   const editing=!!id;
   const url=NX_URL+"/rest/v1/integrations"+(editing?"?id=eq."+encodeURIComponent(id):"");
