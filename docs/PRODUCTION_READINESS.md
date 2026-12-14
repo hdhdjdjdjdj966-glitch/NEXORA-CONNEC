@@ -114,3 +114,28 @@ The current build is a working prototype with real account-scoped storage and en
 - `docs/BILLING_SECURITY_TEST_MATRIX.md` defines the original future sandbox checks. Every case remains **NOT RUN** because no sandbox payment backend/provider is connected.
 - `docs/BILLING_SECURITY_TEST_PLAN.md` expands the future test coverage. It is a plan only; none of its cases have passing execution evidence.
 - PR #23 merged the design blueprint. The corresponding GitHub Pages deployment run #49234903165 completed successfully. This confirms deployment of the documentation update only; it does not verify checkout, webhooks, database billing policies, or payment lifecycle behavior.
+
+
+## Latest security regression review — 2026-12-14
+
+PR #32 added static checks for the absence of `eval()`, `new Function()`, and `document.write()` in browser assets, plus assertions that database-backed generic table values and integration identifiers pass through the HTML escaping helper. The PR validation workflow passed. The change was merged as commit `0cc385f56ea84c98e8eadcfa30ce8ab9193ce480`, and GitHub Pages deployment run #49398288946 completed successfully:
+https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49398288946
+
+### Current project issue snapshot
+
+The latest Supabase issue scan reported two security warnings:
+- Leaked-password protection is disabled.
+- `pg_net` is installed in the `public` schema. The active scheduled monitor depends on `pg_net`; do not relocate it until the cron dependency and extension support have been safely validated.
+
+Three unused-index notices were informational only. Do not drop indexes without query-plan and workload evidence.
+
+### Explicitly unresolved security boundaries
+
+- Auth sessions remain in browser `localStorage`; they are accessible to JavaScript and are not protected by HttpOnly cookies. A proper change requires a trusted server-side session layer, not a cosmetic frontend patch.
+- The monitor's DNS resolution validation followed by native `fetch` does not pin the connection to the validated IP. DNS rebinding/TOCTOU remains unresolved. Use a controlled outbound proxy or a transport with verified DNS pinning and correct TLS hostname validation before treating arbitrary user-supplied endpoints as production-safe.
+- No complete browser E2E suite, independent penetration test, or third-party security audit has been completed.
+- The new checks are static regression guards. A passing CI run confirms only that those source assertions passed; it does not certify the application as secure.
+
+### Latest deployment
+
+Commit `0cc385f56ea84c98e8eadcfa30ce8ab9193ce480` passed the build/static-integrity job and the GitHub Pages deployment job in run #49398288946. This confirms the deployment workflow completed, not manual testing of every route or authentication flow.
