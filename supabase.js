@@ -17,9 +17,9 @@ function nxValidateEndpoint(value){
  if(url.protocol!=="https:")throw new Error("Health endpoints must use HTTPS.");
  if(url.username||url.password)throw new Error("Remove embedded username or password from the endpoint URL.");
  if(url.port&&url.port!=="443")throw new Error("Use the standard HTTPS port (443).");
- const host=url.hostname.toLowerCase().replace(/^\\[|\\]$/g,"");
+ const host=url.hostname.toLowerCase().replace(/^\[|\]$/g,"");
  if(host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal")||host.endsWith(".test")||host.endsWith(".invalid"))throw new Error("Local and reserved hostnames cannot be monitored.");
- if(host.includes(":")||/^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(host))throw new Error("Use a public DNS hostname instead of a literal IP address.");
+ if(host.includes(":")||/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host))throw new Error("Use a public DNS hostname instead of a literal IP address.");
  if(url.search||url.hash)throw new Error("Remove query strings and fragments; do not put secrets in endpoint URLs.");
  return url;
 }
