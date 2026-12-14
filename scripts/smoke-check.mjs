@@ -15,10 +15,10 @@ check(duplicates.length === 0, "Duplicate HTML ids: " + [...new Set(duplicates)]
 
 const allMarkup = html + "\n" + app + "\n" + supabase;
 const browserSource = html + "\n" + app + "\n" + supabase;
-check(!/\\beval\\s*\\(|\\bnew\\s+Function\\s*\\(/.test(browserSource), "Browser code must not use eval() or the Function constructor.");
-check(!/\\bdocument\\.write\\s*\\(/.test(browserSource), "Browser code must not use document.write().");
-check(/return "<td>"+nxEscape\\(value==null\\?"—":typeof value==="object"\\?JSON\\.stringify\\(value\\):value\\)+"<\\/td>"/.test(supabase), "Database values in generic workspace tables must be escaped at the HTML sink.");
-check(/nxEscape\\(x\\.name\\)/.test(supabase) && /nxEscape\\(x\\.id\\)/.test(supabase), "Database integration names and identifiers must be escaped before HTML insertion.");
+check(!/\beval\s*\(|\bnew\s+Function\s*\(/.test(browserSource), "Browser code must not use eval() or the Function constructor.");
+check(!/\bdocument\.write\s*\(/.test(browserSource), "Browser code must not use document.write().");
+check(/return "<td>"+nxEscape\(value==null\?"—":typeof value==="object"\?JSON\.stringify\(value\):value\)+"<\/td>"/.test(supabase), "Database values in generic workspace tables must be escaped at the HTML sink.");
+check(/nxEscape\(x\.name\)/.test(supabase) && /nxEscape\(x\.id\)/.test(supabase), "Database integration names and identifiers must be escaped before HTML insertion.");
 const markupIds = new Set([...allMarkup.matchAll(/\bid=['"]([^'"]+)['"]/g)].map((match) => match[1]));
 const referencedIds = [...(app + "\n" + supabase).matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((match) => match[1]);
 const missingIds = [...new Set(referencedIds.filter((id) => !markupIds.has(id)))];
