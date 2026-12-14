@@ -41,6 +41,18 @@ check(/event.key!==["\']Tab["\']/.test(supabase) && /nxAuthReturnFocus/.test(sup
 check(/let nxRefreshPromise = null/.test(supabase) && /if\(nxRefreshPromise\)return nxRefreshPromise/.test(supabase), "Authentication refresh requests are not deduplicated.");
 check(/nxSession\.refresh_token!==refreshToken/.test(supabase), "Session refresh does not guard against overwriting a newer or signed-out session.");
 check(/sb_publishable_[A-Za-z0-9_-]+/.test(supabase), "Expected a Supabase publishable browser key.");
+const navPages = [...html.matchAll(/data-page=["']([^"']+)["']/g)].map((match) => match[1]);
+const duplicateNavPages = navPages.filter((page, index) => navPages.indexOf(page) !== index);
+check(duplicateNavPages.length === 0, "Navigation contains duplicate page routes: " + [...new Set(duplicateNavPages)].join(", "));
+const titleMap = app.match(/const titles=\{([\s\S]*?)\};/);
+const titleKeys = titleMap ? [...titleMap[1].matchAll(/(?:^|,)\s*([a-zA-Z][a-zA-Z0-9]*):\[/g)].map((match) => match[1]) : [];
+const knownPages = new Set(["overview", ...titleKeys]);
+const missingNavPages = [...new Set(navPages.filter((page) => !knownPages.has(page)))];
+check(missingNavPages.length === 0, "Navigation routes without a page title: " + missingNavPages.join(", "));
+const actionPages = [...app.matchAll(/data-go=["']([^"']+)["']/g)].map((match) => match[1]);
+const missingActionPages = [...new Set(actionPages.filter((page) => !knownPages.has(page)))];
+check(missingActionPages.length === 0, "In-app navigation actions target unknown pages: " + missingActionPages.join(", "));
+check(navPages.includes("overview"), "Navigation must include the Overview route.");
 const browserFiles = [["index.html", html], ["app.js", app], ["supabase.js", supabase], ["styles.css", css]];
 const secretPatterns = [
   ["Supabase secret key", new RegExp("sb_secret_[A-Za-z0-9_-]{12,}", "i")],
