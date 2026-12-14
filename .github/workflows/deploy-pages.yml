@@ -23,6 +23,8 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Validate JavaScript syntax
+      - name: Run static application integrity checks
+        run: node scripts/smoke-check.mjs
         run: |
           node --check app.js
           node --check supabase.js
