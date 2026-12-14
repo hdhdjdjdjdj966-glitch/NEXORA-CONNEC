@@ -87,11 +87,12 @@ Remaining known security work: Supabase reports leaked-password protection disab
 
 ## Deployment verification
 
-GitHub Actions deployment run #128 completed successfully on 2026-12-14 for commit `e435e4707c45c8b0b65f2d88967d163ebdb1bdb9`, after PR #13 was merged. The PR validation workflow also completed successfully before merge.
+GitHub Actions deployment run #130 completed successfully on 2026-12-14 for commit `0b3a0b5d17bf63fd034868edce62b6470d47466f`, after PR #15 was merged. The deployment build passed JavaScript syntax validation and all static application integrity checks before publishing.
 
-- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49190502307
-- PR #13: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/pull/13
-- The change improves keyboard focus when the integration edit dialog opens and restores focus to its opener when closed.
+- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49191016818
+- PR #15: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/pull/15
+- PR #15 adds static regression assertions for HTML output escaping, dynamic action identifiers, authenticated integration submission, and authentication-dialog keyboard behavior.
+- The PR validation workflow completed successfully before merge.
 - This confirms the configured GitHub Actions deployment completed. It does not replace manual browser testing of the published site or certify every user flow.
 
 ## Frontend implementation review
