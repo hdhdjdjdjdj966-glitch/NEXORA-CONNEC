@@ -4,7 +4,7 @@ This document records the verified prototype scope and the work required before 
 
 ## Current verified capabilities
 
-- GitHub Pages deployment run #132 completed successfully on 2026-12-14 for commit `2026a6882f8db3f77f51044f79394853a4244185`. The deployment build passed JavaScript syntax validation, static application integrity checks, artifact upload, and the deploy job.
+- GitHub Pages deployment run #133 completed successfully on 2026-12-14 for commit `65bbb67b5efbbd0794189074d76a56cf30144a23`. The deployment build passed JavaScript syntax validation, static application integrity checks, artifact upload, and the deploy job.
 - PR #17 updated this readiness record and the README to point to deployment #132. Its validation workflow completed successfully before merge.
 - PR #15 validation passed before merge. It adds static regression assertions for HTML output escaping, dynamic action identifiers, authenticated integration submission, and authentication-dialog keyboard behavior.
 - Earlier PR #13 improved keyboard focus when the integration edit dialog opens; its static regression test checks opener-focus capture and initial field focus.
