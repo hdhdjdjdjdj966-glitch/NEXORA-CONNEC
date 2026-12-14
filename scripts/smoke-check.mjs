@@ -26,6 +26,11 @@ for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"'
 
 check(/<html\b[^>]*lang=["']en["']/i.test(html), "Document language should be declared as English.");
 check(/name=["']viewport["']/i.test(html), "Mobile viewport metadata is missing.");
+check(/id=["\']modalBackdrop["\'][^>]*role=["\']dialog["\'][^>]*aria-modal=["\']true["\'][^>]*aria-labelledby=["\']modalTitle["\']/.test(html), "Integration dialog is missing accessible dialog semantics.");
+check(/id=["\']nxAuthBackdrop["\'][^>]*>\s*<section[^>]*role=["\']dialog["\'][^>]*aria-modal=["\']true["\'][^>]*aria-labelledby=["\']nxAuthTitle["\']/.test(html), "Authentication dialog is missing accessible dialog semantics.");
+check(/id=["\']mobileMenu["\'][^>]*aria-controls=["\']sidebar["\'][^>]*aria-expanded=["\']false["\']/.test(html), "Mobile navigation toggle is missing its initial expanded state and controlled region.");
+check(/event.key===["\']Tab["\']/.test(app) && /modalReturnFocus/.test(app), "Integration dialog keyboard focus handling is missing.");
+check(/event.key!==["\']Tab["\']/.test(supabase) && /nxAuthReturnFocus/.test(supabase), "Authentication dialog keyboard focus handling is missing.");
 check(/sb_publishable_[A-Za-z0-9_-]+/.test(supabase), "Expected a Supabase publishable browser key.");
 check(!/sb_secret_[A-Za-z0-9_-]{12,}/.test(supabase), "A Supabase secret key pattern was found in browser code.");
 check(!/service_role\s*[:=]\s*["'][^"']{12,}/i.test(supabase), "A service-role credential assignment was found in browser code.");
