@@ -120,3 +120,10 @@ This was a focused source review, not a complete code audit, browser-based end-t
 - Invoice history is empty until verified payment records exist; the interface never invents invoices or receipts.
 - No payment card, bank, or billing credential fields are present. Checkout and payment collection remain disabled.
 - The live-payment implementation is intentionally gated on an authorized adult/business owner establishing the merchant account, legal/tax/refund terms, and provider credentials, followed by a server-side integration and sandbox verification.
+
+
+## Billing security design and verification plan
+
+- [Billing data model blueprint](docs/BILLING_DATA_MODEL_BLUEPRINT.md) describes a proposed schema and trusted-server architecture; it is design-only and has not been applied to the database.
+- [Billing security test matrix](docs/BILLING_SECURITY_TEST_MATRIX.md) lists the future sandbox checks. All cases are explicitly marked NOT RUN until a sandbox payment backend exists.
+- PR #23 merged the billing data-model blueprint. Deployment run #49234903165 completed successfully for the merged update: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49234903165
