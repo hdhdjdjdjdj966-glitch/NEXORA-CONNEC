@@ -64,7 +64,14 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - Supabase leaked-password protection is disabled on the current Free project.
 - A successful GitHub Actions deployment validates the configured build workflow, not the complete user experience.
 
-## 7. Record test results
+## 7. Billing security test plan
+
+- [ ] Review [Billing Security Test Plan](BILLING_SECURITY_TEST_PLAN.md) before any billing backend is implemented.
+- [ ] Keep all DB, checkout, webhook, subscription, and invoice cases marked NOT RUN until a real isolated sandbox backend exists.
+- [ ] Record test evidence only from synthetic accounts and provider sandbox events; never include payment credentials, secrets, or personal financial data.
+- [ ] Do not enable payment collection based on static CI success or documentation completion.
+
+## 8. Record test results
 
 For each test session, record the date, browser/device, test account label (never its password), steps attempted, expected result, actual result, and any error message with personal data and tokens removed.
 
