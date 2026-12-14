@@ -73,12 +73,13 @@ check(/window\.matchMedia\(["']\(max-width: 700px\)["']\)/.test(app) && /aria-ex
 check(/@media[^{}]*max-width\s*:\s*700px/i.test(css), "Styles must include a narrow-screen layout breakpoint.");
 
 
-check(/function nxValidateEndpoint\\(value\\)/.test(supabase), "Integration endpoint validation must run before saving.");
-check(/endpoint\\.protocol!==["']https:["']/.test(supabase) && /endpoint\\.username\\|\\|endpoint\\.password/.test(supabase), "Endpoint validation must require HTTPS and reject embedded credentials.");
-check(/endpoint\\.search\\|\\|endpoint\\.hash/.test(supabase), "Endpoint validation must reject query strings and fragments that can contain secrets.");
-check(/endpoint\\.port\\&\\&endpoint\\.port!==["']443["']/.test(supabase), "Endpoint validation must reject non-standard ports.");
-check(/hostname==="localhost"/.test(supabase) && /hostname\\.endsWith\\(["']\\.internal["']\\)/.test(supabase), "Endpoint validation must reject local and internal hostnames.");
-check(/nxValidateEndpoint\\(endpointInput\\)/.test(supabase), "The integration form must validate the endpoint before sending its save request.");
+check(supabase.includes("function nxValidateEndpoint(value)"), "Integration endpoint validation must run before saving.");
+check(supabase.includes('endpoint.protocol!=="https:"') && supabase.includes("endpoint.username||endpoint.password"), "Endpoint validation must require HTTPS and reject embedded credentials.");
+check(supabase.includes("endpoint.search||endpoint.hash"), "Endpoint validation must reject query strings and fragments that can contain secrets.");
+check(supabase.includes('endpoint.port!=="443"'), "Endpoint validation must reject non-standard ports.");
+check(supabase.includes('hostname==="localhost"') && supabase.includes('hostname.endsWith(".internal")'), "Endpoint validation must reject local and internal hostnames.");
+check(supabase.includes("nxValidateEndpoint(endpointInput)"), "The integration form must validate the endpoint before sending its save request.");
+check(/try\{\s*const baseUrl=nxValidateEndpoint\(endpointInput\)/.test(supabase), "Invalid endpoint errors must be caught by the integration form handler.");
 
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
