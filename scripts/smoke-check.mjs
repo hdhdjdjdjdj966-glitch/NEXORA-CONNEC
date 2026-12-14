@@ -30,6 +30,7 @@ check(/id=["\']modalBackdrop["\'][^>]*role=["\']dialog["\'][^>]*aria-modal=["\']
 check(/id=["\']nxAuthBackdrop["\'][^>]*>\s*<section[^>]*role=["\']dialog["\'][^>]*aria-modal=["\']true["\'][^>]*aria-labelledby=["\']nxAuthTitle["\']/.test(html), "Authentication dialog is missing accessible dialog semantics.");
 check(/id=["\']mobileMenu["\'][^>]*aria-controls=["\']sidebar["\'][^>]*aria-expanded=["\']false["\']/.test(html), "Mobile navigation toggle is missing its initial expanded state and controlled region.");
 check(/event.key===["\']Tab["\']/.test(app) && /modalReturnFocus/.test(app), "Integration dialog keyboard focus handling is missing.");
+check(/modalReturnFocus=document\.activeElement/.test(supabase) && /getElementById\(["\']integrationName["\']\)\.focus\(\)/.test(supabase), "Editing an integration should preserve the opener focus and focus the integration name field.");
 check(/event.key!==["\']Tab["\']/.test(supabase) && /nxAuthReturnFocus/.test(supabase), "Authentication dialog keyboard focus handling is missing.");
 check(/let nxRefreshPromise = null/.test(supabase) && /if\(nxRefreshPromise\)return nxRefreshPromise/.test(supabase), "Authentication refresh requests are not deduplicated.");
 check(/nxSession\.refresh_token!==refreshToken/.test(supabase), "Session refresh does not guard against overwriting a newer or signed-out session.");
