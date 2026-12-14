@@ -20,16 +20,16 @@ async function nxLoad(){
  await nxFresh();
  const h=nxHeaders(nxSession.access_token);
  const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,base_url,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures,monitor_last_run_at&order=created_at.desc",{headers:h});
- const data=await r.json().catch(()=>[]);
- if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");
+ if(!r.ok){const error=await r.json().catch(()=>({}));throw new Error(error.message||"Could not load saved integrations. Check Data API grants and RLS.");}
+ const data=await nxReadArray(r,"Saved integrations");
  const since=new Date(Date.now()-7*86400000).toISOString();
  const cr=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at,latency_ms&checked_at=gte."+encodeURIComponent(since)+"&order=checked_at.desc&limit=1000",{headers:h});
  if(!cr.ok){const error=await cr.json().catch(()=>({}));throw new Error(error.message||"Could not load the last 7 days of API checks.");}
- const checks=await cr.json().catch(()=>[]);
+ const checks=await nxReadArray(cr,"Recent API checks");
  const latest={};for(const c of checks){if(!latest[c.integration_id])latest[c.integration_id]=c;}
  const evr=await fetch(NX_URL+"/rest/v1/integration_events?select=integration_id,created_at&created_at=gte."+encodeURIComponent(since)+"&order=created_at.desc&limit=1000",{headers:h});
  if(!evr.ok){const error=await evr.json().catch(()=>({}));throw new Error(error.message||"Could not load recent integration events.");}
- const eventRows=await evr.json().catch(()=>[]);
+ const eventRows=await nxReadArray(evr,"Recent integration events");
  const eventCounts={};for(const e of eventRows)eventCounts[e.integration_id]=(eventCounts[e.integration_id]||0)+1;
  const ar=await fetch(NX_URL+"/rest/v1/integration_alerts?select=id&status=eq.open",{headers:{...h,Prefer:"count=exact",Range:"0-0"}});
  if(!ar.ok){const error=await ar.json().catch(()=>({}));throw new Error(error.message||"Could not load open alerts.");}
@@ -85,10 +85,11 @@ async function nxLoad(){
  }
  const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});
  if(!eventR.ok){const error=await eventR.json().catch(()=>({}));throw new Error(error.message||"Could not load recent activity.");}
- const events=await eventR.json();
+ const events=await nxReadArray(eventR,"Recent activity");
  const list=document.getElementById("activityList");
  list.innerHTML=events.length?events.map(e=>"<div class='activity-item'><span class='activity-icon'>"+(e.severity==="critical"?"!":e.severity==="warning"?"⚠":"✓")+"</span><div class='activity-copy'><b>"+nxEscape(e.event_type)+"</b><p>"+nxEscape(e.message)+"</p></div><span class='activity-time'>"+new Date(e.created_at).toLocaleString()+"</span></div>").join(""):"<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events appear when a scheduled alert opens or resolves.</p></div></div>";
 }
+async function nxReadArray(response,label){let value;try{value=await response.json();}catch(error){throw new Error(label+" returned an invalid response. Please retry.");}if(!Array.isArray(value))throw new Error(label+" returned an unexpected data format. Please retry.");return value;}
 function nxEscape(s){return String(s==null?"":s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById("nxSignIn").addEventListener("click",nxOpen);
 document.getElementById("nxAuthClose").addEventListener("click",nxClose);
