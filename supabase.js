@@ -540,7 +540,9 @@ document.addEventListener("click",async event=>{
   document.getElementById("maxLatencyMs").value=item.max_latency_ms==null?"":String(item.max_latency_ms);
   document.getElementById("modalTitle").textContent="Edit integration";
   document.querySelector("#integrationForm button[type=submit]").textContent="Save changes";
+  modalReturnFocus=document.activeElement;
   document.getElementById("modalBackdrop").classList.remove("hidden");
+  document.getElementById("integrationName").focus();
  }catch(error){nxShow(error.message||"Could not edit integration.");}
  finally{button.disabled=false;}
 });
