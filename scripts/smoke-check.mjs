@@ -62,6 +62,16 @@ check(/id='nxBillingFeedback' role='status' aria-live='polite'/.test(app), "Bill
 check(/if\(plans\.some\(plan=>plan\.id===saved\)\)preview=saved/.test(app), "Unrecognized local plan-preview values must never be trusted.");
 check(!/stripe\.com|paddle\.com|checkout\.sessions|payment_intent|createSubscription/i.test(app), "The static billing prototype must not initiate real payment flows.");
 
+
+check(/const endpoint=new URL\\(item\\.base_url\\)/.test(supabase), "Security review must parse saved endpoint URLs before evaluating them.");
+check(/endpoint\\.protocol!==["']https:["']/.test(supabase), "Security review must flag endpoints that do not use HTTPS.");
+check(/endpoint\\.username\\|\\|endpoint\\.password/.test(supabase), "Security review must flag embedded endpoint credentials.");
+check(/hostname===["']localhost["']/.test(supabase) && /endsWith\\(["']\\.internal["']\\)/.test(supabase), "Security review must flag local and internal hostnames.");
+check(/hostname\\.includes\\(["']:["']\\)/.test(supabase) && /IPv4|IP address/.test(supabase), "Security review must identify literal IP-address endpoints.");
+check(/owner_id:nxSession\\.user\\.id/.test(supabase) && /Authorization:["']Bearer /.test(supabase), "New integration records must be scoped to the signed-in user and sent with the session bearer token.");
+check(/window\\.matchMedia\\(["']\\(max-width: 700px\\)["']\\)/.test(app) && /aria-expanded/.test(app), "Mobile navigation must expose and update its expanded state.");
+check(/@media[^{}]*max-width\\s*:\\s*700px/i.test(css), "Styles must include a narrow-screen layout breakpoint.");
+
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
   for (const failure of failures) console.error("- " + failure);
