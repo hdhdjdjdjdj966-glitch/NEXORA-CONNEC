@@ -110,3 +110,8 @@ A read-only source review was performed on 2026-12-14:
 - The deployment workflow checks JavaScript syntax with `node --check` before publishing.
 
 This was a focused source review, not a complete code audit, browser-based end-to-end test, or penetration test. Manual testing on the published site and broader abuse/load testing remain necessary.
+
+## Documentation
+
+- [User guide](docs/USER_GUIDE.md) — account access, integration setup, monitoring, and current feature limitations.
+- [Release test checklist](docs/RELEASE_TEST_CHECKLIST.md) — manual checks to complete before a wider beta.
