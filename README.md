@@ -135,3 +135,14 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - [Billing security test matrix](docs/BILLING_SECURITY_TEST_MATRIX.md) lists the original future sandbox checks. All cases are explicitly marked NOT RUN until a sandbox payment backend exists.
 - [Billing security test plan](docs/BILLING_SECURITY_TEST_PLAN.md) adds detailed workspace-isolation, checkout, webhook, subscription-lifecycle, privacy, and operational test cases. These are planned tests, not passing test evidence.
 - PR #23 merged the billing data-model blueprint. Deployment run #49234903165 completed successfully for the merged update: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49234903165
+
+
+## Latest security regression review — 2026-12-14
+
+- PR #32 added static regression checks for browser use of `eval()`, `new Function()`, and `document.write()`, and assertions that database-backed table values and integration identifiers are escaped before HTML insertion.
+- PR #32 validation passed and the change was merged as commit `0cc385f56ea84c98e8eadcfa30ce8ab9193ce480`.
+- GitHub Pages deployment run #49398288946 completed successfully for that commit: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49398288946
+- These are static source checks only. They do not prove that all runtime injection paths are safe and do not replace browser E2E tests or an independent security assessment.
+- The browser still stores the Supabase Auth session in `localStorage`. This is an acknowledged XSS exposure; changing to HttpOnly cookies requires a server-side session architecture and is not solved by static-site JavaScript alone.
+- Current Supabase project issues include leaked-password protection disabled and `pg_net` installed in `public`. The `pg_net` warning must not be "fixed" by moving the extension without first validating the active scheduled-monitor dependency.
+- The scheduled monitor's DNS validation/fetch sequence still has a DNS-rebinding/TOCTOU limitation. A reliable fix requires an outbound proxy or an HTTP transport that pins the resolved address while preserving TLS hostname verification; ordinary hostname validation followed by native `fetch` is not sufficient.
