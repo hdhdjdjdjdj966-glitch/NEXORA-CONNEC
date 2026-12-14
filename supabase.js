@@ -31,9 +31,10 @@ async function nxLoad(){
  if(!evr.ok){const error=await evr.json().catch(()=>({}));throw new Error(error.message||"Could not load recent integration events.");}
  const eventRows=await evr.json().catch(()=>[]);
  const eventCounts={};for(const e of eventRows)eventCounts[e.integration_id]=(eventCounts[e.integration_id]||0)+1;
- const ar=await fetch(NX_URL+"/rest/v1/integration_alerts?select=id&status=eq.open",{headers:h});
+ const ar=await fetch(NX_URL+"/rest/v1/integration_alerts?select=id&status=eq.open",{headers:{...h,Prefer:"count=exact",Range:"0-0"}});
  if(!ar.ok){const error=await ar.json().catch(()=>({}));throw new Error(error.message||"Could not load open alerts.");}
- const openAlerts=await ar.json().catch(()=>[]);
+ const alertRange=ar.headers.get("content-range")||"";
+ const alertCount=alertRange.includes("/")?Number(alertRange.split("/").pop()):0;
  const body=document.getElementById("integrationRows");
  body.innerHTML=data.map(x=>{
   const c=latest[x.id],st=c?.status||"unknown";
@@ -48,7 +49,7 @@ async function nxLoad(){
  const latestChecks=Object.values(latest);
  const healthyCount=latestChecks.filter(c=>c.status==="healthy").length;
  document.getElementById("metricHealthy").textContent=String(healthyCount).padStart(2,"0");
- document.getElementById("metricAlerts").textContent=String(openAlerts.length).padStart(2,"0");
+ document.getElementById("metricAlerts").textContent=String(alertCount).padStart(2,"0");
  const healthyFoot=document.querySelector("#metricHealthy")?.parentElement?.querySelector(".metric-foot span:last-child");
  if(healthyFoot)healthyFoot.textContent=checks.length?"Latest status from real checks":"No checks run";
  const alertFoot=document.querySelector("#metricAlerts")?.parentElement?.querySelector(".metric-foot span:last-child");
