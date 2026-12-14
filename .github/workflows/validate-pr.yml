@@ -20,10 +20,10 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-      - name: Run static application integrity checks
-        run: node scripts/smoke-check.mjs
         run: |
           node --check app.js
           node --check supabase.js
+      - name: Run static application integrity checks
+        run: node scripts/smoke-check.mjs
       - name: Check patch whitespace
         run: git diff --check origin/main...HEAD
