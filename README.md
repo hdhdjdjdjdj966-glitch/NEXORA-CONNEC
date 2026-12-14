@@ -97,3 +97,16 @@ GitHub Pages deployment verification recorded on 2026-12-13:
 - A successful Actions run confirms that the configured build and deployment workflow completed. It is not a substitute for a browser-based end-to-end test of sign-in, data access, or every dashboard page.
 
 External provider status remains unchanged: Slack and outbound email notifications are not connected, and the Plans & Billing screen does not process payments.
+
+
+## Frontend implementation review
+
+A read-only source review was performed on 2026-12-14:
+
+- The GitHub Pages frontend uses the Supabase public publishable key; no service-role key was found in the reviewed browser configuration.
+- The reviewed workspace rendering paths escape user-controlled values before inserting them into HTML, and the JSON Schema Lab validates pasted samples locally in the browser.
+- Notification switches store local preferences only. They do not deliver email, Slack, or webhook messages.
+- Provider connection cards and plan tiers remain setup blueprints; no external OAuth provider or billing checkout is active.
+- The deployment workflow checks JavaScript syntax with `node --check` before publishing.
+
+This was a focused source review, not a complete code audit, browser-based end-to-end test, or penetration test. Manual testing on the published site and broader abuse/load testing remain necessary.
