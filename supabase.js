@@ -47,6 +47,30 @@ async function nxLoad(){
   const monitoring=x.monitor_enabled?"<span class='status ok'>Active · "+Number(x.monitor_interval_minutes||15)+"m</span>":"<span class='status off'>Paused</span>";
   return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>"+nxEscape(last)+"</td><td>"+(eventCounts[x.id]||0)+"</td><td>"+monitoring+"</td><td>"+action+" <button class='secondary-button nx-edit-integration' type='button' data-edit-id='"+nxEscape(x.id)+"'>Edit</button> <button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";
  }).join("")||"<tr><td colspan='6' style='text-align:center;padding:24px;color:#8795aa'>No integrations saved yet. Add your first connector.</td></tr>";
+ const setupPanel=document.querySelector(".checklist-panel");
+ if(setupPanel){
+  const hasIntegrations=data.length>0;
+  const hasMonitoring=data.some(item=>item.monitor_enabled);
+  const hasAlerts=hasMonitoring&&data.some(item=>item.monitor_enabled&&Number(item.alert_after_failures||0)>0);
+  const steps=[["Workspace account","Your account is signed in",true],["Add your connectors",hasIntegrations?"At least one integration saved":"Save your first integration",hasIntegrations],["Configure monitoring",hasMonitoring?"Scheduled monitoring enabled":"Enable monitoring for an integration",hasMonitoring],["Set alert rules",hasAlerts?"Failure threshold configured":"Choose an alert threshold",hasAlerts]];
+  const completed=steps.filter(step=>step[2]).length;
+  const progress=setupPanel.querySelector(".progress-label");
+  const track=setupPanel.querySelector(".progress-track span");
+  if(progress)progress.textContent=completed+"/4";
+  if(track)track.style.width=(completed/4*100)+"%";
+  const heading=setupPanel.querySelector(".panel-heading p");
+  if(heading)heading.textContent="Live workspace setup progress";
+  setupPanel.querySelectorAll(".check-item").forEach((item,index)=>{
+   const step=steps[index];if(!step)return;
+   item.classList.toggle("done",step[2]);
+   const marker=item.querySelector("span");
+   const title=item.querySelector("b");
+   const detail=item.querySelector("small");
+   if(marker)marker.textContent=step[2]?"✓":String(index+1);
+   if(title)title.textContent=step[0];
+   if(detail)detail.textContent=step[1];
+  });
+ }
  document.getElementById("metricTotal").textContent=String(data.length).padStart(2,"0");
  const latestChecks=Object.values(latest);
  const healthyCount=latestChecks.filter(c=>c.status==="healthy").length;
