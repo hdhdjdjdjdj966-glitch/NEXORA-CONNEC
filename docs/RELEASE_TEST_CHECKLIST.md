@@ -26,6 +26,8 @@ Use this checklist before inviting anyone to try the workspace. It is a manual b
 - [ ] Complete any email confirmation step required by the current Supabase Auth settings.
 - [ ] Sign out, then sign in again.
 - [ ] Use the password-reset flow and confirm the recovery link returns to the published HTTPS site.
+- [ ] Test a session close to expiry while several workspace requests happen together; confirm it refreshes once and does not unexpectedly sign the account out.
+- [ ] Sign out while a refresh is pending, then confirm the old refresh response cannot restore the signed-out session.
 - [ ] Sign out and confirm account-only workspace data is not shown as if it belonged to a signed-out user.
 - [ ] If testing with two accounts, verify each account sees only its own records.
 
@@ -50,6 +52,7 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - [ ] Open Schema Lab and test a valid JSON sample and an invalid sample locally.
 - [ ] Confirm notification preference changes persist only in the current browser.
 - [ ] Confirm the External Connections and Plans & Billing pages clearly indicate that provider OAuth and payment checkout are not active.
+- [ ] Review [Production Readiness](PRODUCTION_READINESS.md) with the authorized project owner before any provider credentials, live integrations, or billing setup is considered.
 
 ## 6. Known launch blockers and limitations
 
