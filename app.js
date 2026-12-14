@@ -31,7 +31,7 @@ function showPage(page){
   else if(!overview&&window.nxRenderDataPage)window.nxRenderDataPage(page);
 }
 document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();showPage(link.dataset.page);}));
-document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.go)));
+document.addEventListener("click",event=>{const button=event.target.closest("[data-go]");if(button){event.preventDefault();showPage(button.dataset.go);}});
 document.getElementById("addIntegrationBtn").addEventListener("click",openModal);
 document.getElementById("refreshDashboardBtn").addEventListener("click",async()=>{const button=document.getElementById("refreshDashboardBtn");button.disabled=true;button.textContent="Refreshing…";try{if(window.nxRefreshDashboard)await window.nxRefreshDashboard();showToast("Dashboard data refreshed.");}catch(error){showToast(error.message||"Refresh failed.");}finally{button.disabled=false;button.textContent="↻ Refresh data";}});
 document.getElementById("genericAddBtn").addEventListener("click",openModal);
