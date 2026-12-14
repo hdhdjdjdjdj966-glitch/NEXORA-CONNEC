@@ -14,6 +14,11 @@ const duplicates = staticIds.filter((id, index) => staticIds.indexOf(id) !== ind
 check(duplicates.length === 0, "Duplicate HTML ids: " + [...new Set(duplicates)].join(", "));
 
 const allMarkup = html + "\n" + app + "\n" + supabase;
+const browserSource = html + "\n" + app + "\n" + supabase;
+check(!/\beval\s*\(|\bnew\s+Function\s*\(/.test(browserSource), "Browser code must not use eval() or the Function constructor.");
+check(!/\bdocument\.write\s*\(/.test(browserSource), "Browser code must not use document.write().");
+check(supabase.includes('return "<td>"+nxEscape(value==null?') && supabase.includes('):value)+"</td>"'), "Database values in generic workspace tables must be escaped at the HTML sink.");
+check(/nxEscape\(x\.name\)/.test(supabase) && /nxEscape\(x\.id\)/.test(supabase), "Database integration names and identifiers must be escaped before HTML insertion.");
 const markupIds = new Set([...allMarkup.matchAll(/\bid=['"]([^'"]+)['"]/g)].map((match) => match[1]));
 const referencedIds = [...(app + "\n" + supabase).matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((match) => match[1]);
 const missingIds = [...new Set(referencedIds.filter((id) => !markupIds.has(id)))];
