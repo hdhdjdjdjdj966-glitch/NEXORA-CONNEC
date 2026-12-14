@@ -84,6 +84,19 @@ Before any real billing is considered, the authorized adult/business owner must:
 
 Do not enable live payments or collect customer financial details until the owner has completed the legal, security, and provider reviews.
 
+
+## Billing center implementation and remaining payment gates
+
+The Plans & Billing page now contains a non-transactional billing center:
+- Current workspace status is explicitly shown as Free prototype access with no paid subscription or recurring charge.
+- Free, Pro, and Team plans are compared. Pro and Team remain planned tiers; pricing and commercial terms are deliberately unset.
+- Plan preview selection is stored in browser local storage only. It does not update server entitlements, activate a subscription, start a trial, or create a charge.
+- Payment-provider status is shown as not connected; no card or bank details are collected or stored.
+- Invoice history shows an honest empty state. No sample invoice, receipt, tax document, or payment event is fabricated.
+- Static regression checks assert that the checkout remains disabled and that raw payment details are not collected.
+
+This is a completed billing UI/plan-preview milestone, not a completed payment processor. Before any real transaction is enabled, an authorized adult/business owner must complete merchant onboarding, provider selection, legal entity and tax review, pricing and refund/cancellation terms, and provider account verification. The backend must then implement server-created checkout sessions, signed webhook verification, idempotent event processing, immutable payment/invoice records, subscription lifecycle handling (trial, active, past-due, canceled, refunded), server-enforced entitlements, customer portal access, audit trails, reconciliation, and sandbox tests for success, failure, duplicate webhook, refund, cancellation, and renewal. Raw card data must remain with the payment provider and never enter NEXORA.
+
 ## Release decision
 
 The current build is a working prototype with real account-scoped storage and endpoint monitoring, but it is **not yet production-ready for paying customers**. Release should remain gated on the manual verification and the open items above.
