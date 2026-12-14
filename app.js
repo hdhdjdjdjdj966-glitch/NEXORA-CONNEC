@@ -26,7 +26,7 @@ function showPage(page){
   document.getElementById("genericAddBtn").classList.toggle("hidden",page==="alerts"||page==="security"||page==="schema"||["connections","notifications","plans","launch"].includes(page));
   document.getElementById("genericSubtitle").textContent=info[1];
   document.getElementById("breadcrumbCurrent").textContent=overview?"Overview":info[0];
-  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebar").classList.remove("open");document.getElementById("mobileMenu").setAttribute("aria-expanded","false");
   if(!overview&&["guide","connections","notifications","plans","launch"].includes(page)){renderBusinessPage(page);}
   else if(!overview&&window.nxRenderDataPage)window.nxRenderDataPage(page);
 }
