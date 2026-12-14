@@ -5,6 +5,7 @@ const modal=document.getElementById("modalBackdrop");
 const form=document.getElementById("integrationForm");
 const toast=document.getElementById("toast");
 let toastTimer;
+let modalReturnFocus=null;
 function renderEmptyState(){
   rows.innerHTML="<tr><td colspan='6' style='text-align:center;padding:24px;color:#8b9ab0'>No integrations saved yet. Sign in and add your first connector.</td></tr>";
   activityList.innerHTML="<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Sign in to view activity recorded in your workspace.</p></div></div>";
@@ -13,8 +14,8 @@ function renderEmptyState(){
   document.getElementById("metricAlerts").textContent="00";
 }
 function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
-function openModal(){modal.classList.remove("hidden");setTimeout(()=>document.getElementById("integrationName").focus(),50);}
-function closeModal(){modal.classList.add("hidden");form.reset();document.getElementById("integrationId").value="";document.getElementById("modalTitle").textContent="Add integration";document.querySelector("#integrationForm button[type=submit]").textContent="Save integration";}
+function openModal(){modalReturnFocus=document.activeElement;modal.classList.remove("hidden");setTimeout(()=>document.getElementById("integrationName").focus(),50);}
+function closeModal(){if(modal.classList.contains("hidden"))return;modal.classList.add("hidden");form.reset();document.getElementById("integrationId").value="";document.getElementById("modalTitle").textContent="Add integration";document.querySelector("#integrationForm button[type=submit]").textContent="Save integration";if(modalReturnFocus&&typeof modalReturnFocus.focus==="function")modalReturnFocus.focus();modalReturnFocus=null;}
 function showPage(page){
   const overview=page==="overview";
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
@@ -38,7 +39,7 @@ document.getElementById("genericAddBtn").addEventListener("click",openModal);
 document.getElementById("closeModal").addEventListener("click",closeModal);
 document.getElementById("cancelModal").addEventListener("click",closeModal);
 modal.addEventListener("click",event=>{if(event.target===modal)closeModal();});
-document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeModal();const sidebar=document.getElementById("sidebar");sidebar.classList.remove("open");document.getElementById("mobileMenu").setAttribute("aria-expanded","false");}});
+document.addEventListener("keydown",event=>{if(!modal.classList.contains("hidden")&&event.key==="Tab"){const focusable=[...modal.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}}if(event.key==="Escape"){closeModal();const sidebar=document.getElementById("sidebar");sidebar.classList.remove("open");document.getElementById("mobileMenu").setAttribute("aria-expanded","false");}});
 form.addEventListener("submit",event=>{event.preventDefault();showToast("Sign in to save an integration.");document.getElementById("nxAuthBackdrop").classList.add("open");});
 document.getElementById("dismissBanner").addEventListener("click",()=>{try{localStorage.setItem("nx_monitor_banner_dismissed","1");}catch(e){}document.querySelector(".demo-banner").classList.add("hidden");});
 document.getElementById("mobileMenu").addEventListener("click",()=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");const open=sidebar.classList.toggle("open");button.setAttribute("aria-expanded",String(open));});
