@@ -165,6 +165,21 @@ document.getElementById("nxAuthForm").addEventListener("submit",async e=>{
  }catch(err){msg.textContent=err.message||"Authentication failed.";}
  finally{btn.disabled=false;}
 });
+function nxValidateEndpoint(value){
+ if(!value)return null;
+ let endpoint;
+ try{endpoint=new URL(value);}catch(error){throw new Error("Enter a valid endpoint URL.");}
+ if(endpoint.protocol!=="https:")throw new Error("Endpoint must use HTTPS.");
+ if(endpoint.username||endpoint.password)throw new Error("Do not put usernames or passwords in endpoint URLs.");
+ if(endpoint.port&&endpoint.port!=="443")throw new Error("Endpoint must use the standard HTTPS port (443).");
+ if(endpoint.search||endpoint.hash)throw new Error("Remove query parameters and fragments; they may expose API keys or other secrets.");
+ const hostname=endpoint.hostname.toLowerCase().replace(/^\\[|\\]$/g,"");
+ const ipv4=/^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(hostname);
+ if(hostname.includes(":")||ipv4)throw new Error("Use a public DNS hostname, not a literal IP address.");
+ if(hostname==="localhost"||hostname.endsWith(".localhost")||hostname.endsWith(".local")||hostname.endsWith(".internal")||!hostname.includes("."))throw new Error("Use a public DNS hostname, not a local or internal address.");
+ return endpoint.href;
+}
+
 // Intercept the existing demo form before its local-only handler so signed-in saves go to Supabase.
 document.addEventListener("submit",async e=>{
  if(e.target.id!=="integrationForm")return;
@@ -172,7 +187,8 @@ document.addEventListener("submit",async e=>{
  if(!nxSession){nxShow("Sign in first to save an integration.");nxOpen();return;}
  const name=document.getElementById("integrationName").value.trim();
  const provider=document.getElementById("integrationType").value;
- const baseUrl=document.getElementById("integrationEndpoint").value.trim()||null;
+ const endpointInput=document.getElementById("integrationEndpoint").value.trim();
+ const baseUrl=nxValidateEndpoint(endpointInput);
  const id=document.getElementById("integrationId").value.trim();
  if(!name)return;
  try{
