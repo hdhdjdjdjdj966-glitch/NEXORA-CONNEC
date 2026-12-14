@@ -1,0 +1,86 @@
+# NEXORA CONNECT — Production Readiness Plan
+
+This document records the verified prototype scope and the work required before a real commercial launch. It is not a security certification or legal advice.
+
+## Current verified capabilities
+
+- GitHub Pages deployment succeeds through the repository's build and deploy workflow.
+- Six public workspace tables have Row Level Security enabled.
+- Owner-scoped policies exist for integrations, checks, events, permission mappings, alerts, and audit-log reads.
+- The six workspace tables do not grant SELECT or INSERT to the anon role. Authenticated access is filtered by RLS; audit-log writes are performed by the database trigger.
+- The monitor token verification function is executable by service_role only. The audit trigger function is not directly executable by anon or authenticated.
+- Scheduled monitoring is active through pg_cron and reads its bearer token from Supabase Vault.
+- The two Edge Functions are active. The manual check function verifies the signed-in user and integration ownership; the scheduled monitor uses its own token validation.
+- Current monitoring sends HEAD requests to public HTTPS endpoints. It records status and latency; it does not validate response bodies or run full third-party workflows.
+
+## Track A — Core product functionality
+
+### Implemented in the current prototype
+- Account registration, sign-in, sign-out, and password recovery.
+- Account-scoped integration records with create, edit, delete, and manual check actions.
+- Scheduled endpoint monitoring, consecutive-failure alerts, and recovery resolution.
+- Events, audit history, permission-mapping metadata, and local JSON Schema sample validation.
+- Dashboard refresh, mobile navigation, keyboard-accessible dialogs, and automated static integrity checks.
+
+### Required before a public beta
+- Complete the manual Android browser checklist in RELEASE_TEST_CHECKLIST.md.
+- Test two separate accounts and confirm that neither can access the other's records.
+- Test expired sessions, refresh-token rotation, recovery links, and network interruptions.
+- Test monitor behavior against an endpoint the owner controls, including failure and recovery.
+- Add browser-level end-to-end tests once a supported browser test environment is available.
+- Define and enforce product limits server-side; UI-only limits are not access control.
+
+## Track B — Security and operational verification
+
+### Verified controls
+- RLS is enabled on all six workspace tables.
+- Current owner policies scope data to auth.uid() through the integration owner relationship.
+- No anon SELECT/INSERT grants were found on the six workspace tables.
+- Public frontend code uses a Supabase publishable key; no service-role or secret key is included.
+- The scheduled monitor token is stored in Vault, not source code.
+- Integration endpoint validation rejects non-public destinations and unsafe URL patterns.
+
+### Findings still open
+1. **Leaked-password protection:** Supabase reports this disabled. The current Free plan does not provide the setting; an authorized project owner must review plan availability before enabling it.
+2. **pg_net in public:** Supabase reports the extension in the public schema. Do not move it casually: the active cron job currently calls net.http_post. Any migration must first verify extension relocation support, update the cron dependency safely, and test scheduled monitoring after the change.
+3. **Browser token storage:** the static frontend persists an Auth session in browser localStorage. This is accessible to JavaScript and is not equivalent to an HttpOnly cookie. For a production app handling sensitive customer data, move auth/session handling behind a maintained server-side backend using Secure, HttpOnly, SameSite cookies and add an appropriate Content Security Policy.
+4. **Manual verification:** run account-isolation, keyboard, screen-reader, mobile, rate-limit, abuse, backup-restore, and incident-response tests. Static CI checks are not penetration tests.
+5. **Data lifecycle:** document retention, deletion, backup retention, and user data export before onboarding external users.
+
+### Informational performance findings
+Unused indexes are not automatically unsafe. Review query plans and real workload evidence before removing or retaining them; do not drop indexes solely because an advisor says they have not yet been used.
+
+## Track C — External providers and notifications
+
+No third-party OAuth connection or outbound notification delivery is currently active. The connection centre is a readiness catalogue only.
+
+For each provider, a production implementation needs:
+- A maintained backend endpoint; never put OAuth client secrets or provider access tokens in GitHub Pages JavaScript.
+- A registered provider application, verified redirect URI, state validation, PKCE where supported, and strict callback allowlists.
+- Least-privilege scopes, encrypted server-side token storage, token refresh, revocation/disconnect, and audit events.
+- Owner-scoped connection records, error handling, provider rate limits, retries, and monitoring.
+- A test workspace and documented consent before connecting a real account.
+
+For outbound email, Slack, or webhooks:
+- A verified delivery provider and server-side worker.
+- Signed webhook payloads, timestamp validation, replay protection, retries, idempotency, delivery logs, and secret rotation.
+- A clear opt-in/opt-out path and notification preference handling.
+- Never accept arbitrary webhook destinations without SSRF protection and ownership validation.
+
+## Track D — Plans and billing
+
+Plans are informational placeholders. There is no checkout, payment collection, subscription, or recurring billing enabled.
+
+Before any real billing is considered, the authorized adult/business owner must:
+- Establish the legal business/merchant account and verify provider eligibility.
+- Review local tax, invoicing, consumer-protection, privacy, refund, cancellation, and support obligations with qualified professionals.
+- Choose a payment provider and configure sandbox credentials only in a secure server-side environment.
+- Implement signed payment-webhook verification, idempotent event processing, subscription state transitions, entitlement checks on the server, cancellation, failed-payment handling, and audit records.
+- Test the complete purchase/refund/cancel lifecycle in sandbox before a separate decision to go live.
+- Never collect or store raw card details in this application.
+
+Do not enable live payments or collect customer financial details until the owner has completed the legal, security, and provider reviews.
+
+## Release decision
+
+The current build is a working prototype with real account-scoped storage and endpoint monitoring, but it is **not yet production-ready for paying customers**. Release should remain gated on the manual verification and the open items above.
