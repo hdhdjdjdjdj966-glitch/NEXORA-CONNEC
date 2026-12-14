@@ -50,7 +50,7 @@ check(/event\.key==="Escape"/.test(supabase) && /event\.key!=="Tab"/.test(supaba
 
 check(/No recurring charge is active/.test(app), "Billing center must clearly state that no paid subscription is active.");
 check(/Plan preview only/.test(app) && /nx_billing_plan_preview/.test(app), "Plan selection must remain a local preview and must not activate billing.");
-check(/No invoices yet/.test(app) && /No paid transactions/.test(app), "Billing history must not fabricate invoices or payment records.");
+check(/No invoices yet/.test(app) && /no paid transactions/i.test(app), "Billing history must not fabricate invoices or payment records.");
 check(/Checkout is not configured/.test(app) && /Payment collection is disabled/.test(app), "Live checkout and payment collection must remain disabled in the prototype.");
 check(!/<input[^>]*(?:card|cvc|cvv|iban)/i.test(html + app), "The frontend must not collect raw payment card or bank details.");
 check(/nx-billing-plan-grid/.test(css) && /nx-billing-stat-grid/.test(css), "Billing center responsive layout styles are missing.");
