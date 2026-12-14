@@ -5,6 +5,7 @@ const read = (path) => readFileSync(resolve(process.cwd(), path), "utf8");
 const html = read("index.html");
 const app = read("app.js");
 const supabase = read("supabase.js");
+const css = read("styles.css");
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
