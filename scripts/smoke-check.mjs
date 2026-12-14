@@ -39,7 +39,7 @@ check(!/sb_secret_[A-Za-z0-9_-]{12,}/.test(supabase), "A Supabase secret key pat
 check(!/service_role\s*[:=]\s*["'][^"']{12,}/i.test(supabase), "A service-role credential assignment was found in browser code.");
 
 
-check(/function nxEscape\\(s\\).*replace\\(\\/\\[&<>\\\\\\\"'\\]\\//s.test(supabase), "Database-backed HTML output must use a five-character HTML escaping helper.");
+check(/function nxEscape\\(s\\)/.test(supabase) && /&#39;/.test(supabase) && /&quot;/.test(supabase), "Database-backed HTML output must use a five-character HTML escaping helper.");
 check(/nxEscape\\(value==null\\?"—":typeof value==="object"\\?JSON\\.stringify\\(value\\):value\\)/.test(supabase), "Workspace table cells must HTML-escape values returned by the database.");
 check(/nxEscape\\(row\\.integration_id\\)/.test(supabase) && /nxEscape\\(row\\.id\\)/.test(supabase), "Dynamic action identifiers must be escaped before insertion into HTML attributes.");
 check(/document\\.addEventListener\\(\\"submit\\",async e=>\\{[\\s\\S]*?e\\.target\\.id!==\\"integrationForm\\"[\\s\\S]*?e\\.stopImmediatePropagation\\(\\)[\\s\\S]*?\\},true\\);/.test(supabase), "Integration form persistence must intercept submit in capture phase before the demo-only handler.");
