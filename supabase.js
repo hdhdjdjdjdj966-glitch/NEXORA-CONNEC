@@ -24,13 +24,16 @@ async function nxLoad(){
  if(!r.ok)throw new Error(data.message||"Could not load saved integrations. Check Data API grants and RLS.");
  const since=new Date(Date.now()-7*86400000).toISOString();
  const cr=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at,latency_ms&checked_at=gte."+encodeURIComponent(since)+"&order=checked_at.desc&limit=1000",{headers:h});
- const checks=cr.ok?await cr.json().catch(()=>[]):[];
+ if(!cr.ok){const error=await cr.json().catch(()=>({}));throw new Error(error.message||"Could not load the last 7 days of API checks.");}
+ const checks=await cr.json().catch(()=>[]);
  const latest={};for(const c of checks){if(!latest[c.integration_id])latest[c.integration_id]=c;}
  const evr=await fetch(NX_URL+"/rest/v1/integration_events?select=integration_id,created_at&created_at=gte."+encodeURIComponent(since)+"&order=created_at.desc&limit=1000",{headers:h});
- const eventRows=evr.ok?await evr.json().catch(()=>[]):[];
+ if(!evr.ok){const error=await evr.json().catch(()=>({}));throw new Error(error.message||"Could not load recent integration events.");}
+ const eventRows=await evr.json().catch(()=>[]);
  const eventCounts={};for(const e of eventRows)eventCounts[e.integration_id]=(eventCounts[e.integration_id]||0)+1;
  const ar=await fetch(NX_URL+"/rest/v1/integration_alerts?select=id&status=eq.open",{headers:h});
- const openAlerts=ar.ok?await ar.json().catch(()=>[]):[];
+ if(!ar.ok){const error=await ar.json().catch(()=>({}));throw new Error(error.message||"Could not load open alerts.");}
+ const openAlerts=await ar.json().catch(()=>[]);
  const body=document.getElementById("integrationRows");
  body.innerHTML=data.map(x=>{
   const c=latest[x.id],st=c?.status||"unknown";
@@ -73,10 +76,11 @@ async function nxLoad(){
     chart.innerHTML=days.map(d=>"<div class='nx-uptime-day' title='"+d.label+": "+(d.count?d.rate+"% healthy across "+d.count+" checks":"No checks")+"'><div class='nx-uptime-track'><span style='height:"+(d.count?Math.max(6,d.rate):3)+"%'></span></div><small>"+d.label+"</small></div>").join("");
    }
   }
-  const note=panel.querySelector(".chart-note");if(note)note.innerHTML="<span>Based on recorded checks in the last 7 days. No synthetic data.</span>";
+  const note=panel.querySelector(".chart-note");if(note)note.innerHTML="<span>"+(checks.length>=1000?"Based on the latest 1,000 recorded checks in the last 7 days; older checks may be omitted. ":"Based on recorded checks in the last 7 days. ")+"No synthetic data.</span>";
  }
  const eventR=await fetch(NX_URL+"/rest/v1/integration_events?select=event_type,message,created_at,severity&order=created_at.desc&limit=6",{headers:h});
- const events=eventR.ok?await eventR.json():[];
+ if(!eventR.ok){const error=await eventR.json().catch(()=>({}));throw new Error(error.message||"Could not load recent activity.");}
+ const events=await eventR.json();
  const list=document.getElementById("activityList");
  list.innerHTML=events.length?events.map(e=>"<div class='activity-item'><span class='activity-icon'>"+(e.severity==="critical"?"!":e.severity==="warning"?"⚠":"✓")+"</span><div class='activity-copy'><b>"+nxEscape(e.event_type)+"</b><p>"+nxEscape(e.message)+"</p></div><span class='activity-time'>"+new Date(e.created_at).toLocaleString()+"</span></div>").join(""):"<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Events appear when a scheduled alert opens or resolves.</p></div></div>";
 }
