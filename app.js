@@ -38,10 +38,11 @@ document.getElementById("genericAddBtn").addEventListener("click",openModal);
 document.getElementById("closeModal").addEventListener("click",closeModal);
 document.getElementById("cancelModal").addEventListener("click",closeModal);
 modal.addEventListener("click",event=>{if(event.target===modal)closeModal();});
-document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeModal();const sidebar=document.getElementById("sidebar");sidebar.classList.remove("open");document.getElementById("mobileMenu").setAttribute("aria-expanded","false");}});
 form.addEventListener("submit",event=>{event.preventDefault();showToast("Sign in to save an integration.");document.getElementById("nxAuthBackdrop").classList.add("open");});
 document.getElementById("dismissBanner").addEventListener("click",()=>document.querySelector(".demo-banner").classList.add("hidden"));
-document.getElementById("mobileMenu").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
+document.getElementById("mobileMenu").addEventListener("click",()=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");const open=sidebar.classList.toggle("open");button.setAttribute("aria-expanded",String(open));});
+document.addEventListener("click",event=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");if(window.matchMedia("(max-width: 700px)").matches&&sidebar.classList.contains("open")&&!sidebar.contains(event.target)&&!button.contains(event.target)){sidebar.classList.remove("open");button.setAttribute("aria-expanded","false");}});
 document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showPage("guide");});
 renderEmptyState();
 
