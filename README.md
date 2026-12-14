@@ -106,6 +106,13 @@ A read-only source review was performed on 2026-12-14:
 
 This was a focused source review, not a complete code audit, browser-based end-to-end test, or penetration test. Manual testing on the published site and broader abuse/load testing remain necessary.
 
+## Latest deployment verification
+
+GitHub Actions deployment run #140 completed successfully on 2026-12-14 for commit `cf586793abb7b03fcfe0f4ff23a81879e2e56585`. The build passed JavaScript syntax validation, static application integrity checks, artifact upload, and the GitHub Pages deploy job.
+
+- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49289009510
+- PR #25 added `docs/BILLING_SECURITY_TEST_PLAN.md`; it is a test plan only. Its cases have not been executed because no billing backend or payment provider is connected.
+
 ## Documentation
 
 - [User guide](docs/USER_GUIDE.md) — account access, integration setup, monitoring, and current feature limitations.
@@ -125,5 +132,6 @@ This was a focused source review, not a complete code audit, browser-based end-t
 ## Billing security design and verification plan
 
 - [Billing data model blueprint](docs/BILLING_DATA_MODEL_BLUEPRINT.md) describes a proposed schema and trusted-server architecture; it is design-only and has not been applied to the database.
-- [Billing security test matrix](docs/BILLING_SECURITY_TEST_MATRIX.md) lists the future sandbox checks. All cases are explicitly marked NOT RUN until a sandbox payment backend exists.
+- [Billing security test matrix](docs/BILLING_SECURITY_TEST_MATRIX.md) lists the original future sandbox checks. All cases are explicitly marked NOT RUN until a sandbox payment backend exists.
+- [Billing security test plan](docs/BILLING_SECURITY_TEST_PLAN.md) adds detailed workspace-isolation, checkout, webhook, subscription-lifecycle, privacy, and operational test cases. These are planned tests, not passing test evidence.
 - PR #23 merged the billing data-model blueprint. Deployment run #49234903165 completed successfully for the merged update: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49234903165
