@@ -53,6 +53,7 @@ const actionPages = [...app.matchAll(/data-go=["']([^"']+)["']/g)].map((match) =
 const missingActionPages = [...new Set(actionPages.filter((page) => !knownPages.has(page)))];
 check(missingActionPages.length === 0, "In-app navigation actions target unknown pages: " + missingActionPages.join(", "));
 check(navPages.includes("overview"), "Navigation must include the Overview route.");
+check(/link\.setAttribute\("aria-current","page"\)/.test(app) && /link\.removeAttribute\("aria-current"\)/.test(app), "Navigation must expose exactly the active page to assistive technology.");
 const browserFiles = [["index.html", html], ["app.js", app], ["supabase.js", supabase], ["styles.css", css]];
 const secretPatterns = [
   ["Supabase secret key", new RegExp("sb_secret_[A-Za-z0-9_-]{12,}", "i")],
