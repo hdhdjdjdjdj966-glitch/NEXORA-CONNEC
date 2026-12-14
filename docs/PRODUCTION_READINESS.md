@@ -97,6 +97,12 @@ The Plans & Billing page now contains a non-transactional billing center:
 
 This is a completed billing UI/plan-preview milestone, not a completed payment processor. Before any real transaction is enabled, an authorized adult/business owner must complete merchant onboarding, provider selection, legal entity and tax review, pricing and refund/cancellation terms, and provider account verification. The backend must then implement server-created checkout sessions, signed webhook verification, idempotent event processing, immutable payment/invoice records, subscription lifecycle handling (trial, active, past-due, canceled, refunded), server-enforced entitlements, customer portal access, audit trails, reconciliation, and sandbox tests for success, failure, duplicate webhook, refund, cancellation, and renewal. Raw card data must remain with the payment provider and never enter NEXORA.
 
+## Latest documentation and deployment verification
+
+- PR #25 added `BILLING_SECURITY_TEST_PLAN.md` as a documentation-only test plan. The document defines expected results and evidence requirements; no billing security test has been executed because no billing backend or provider exists.
+- GitHub Actions deployment run #140 completed successfully on 2026-12-14 for commit `cf586793abb7b03fcfe0f4ff23a81879e2e56585`. Build syntax checks, static application integrity checks, artifact upload, and Pages deployment all succeeded.
+- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49289009510
+
 ## Release decision
 
 The current build is a working prototype with real account-scoped storage and endpoint monitoring, but it is **not yet production-ready for paying customers**. Release should remain gated on the manual verification and the open items above.
@@ -105,5 +111,6 @@ The current build is a working prototype with real account-scoped storage and en
 ## Billing security design artifacts
 
 - `docs/BILLING_DATA_MODEL_BLUEPRINT.md` is a proposed design only; it has not been applied as a database migration.
-- `docs/BILLING_SECURITY_TEST_MATRIX.md` defines future sandbox checks. Every case remains **NOT RUN** because no sandbox payment backend/provider is connected.
+- `docs/BILLING_SECURITY_TEST_MATRIX.md` defines the original future sandbox checks. Every case remains **NOT RUN** because no sandbox payment backend/provider is connected.
+- `docs/BILLING_SECURITY_TEST_PLAN.md` expands the future test coverage. It is a plan only; none of its cases have passing execution evidence.
 - PR #23 merged the design blueprint. The corresponding GitHub Pages deployment run #49234903165 completed successfully. This confirms deployment of the documentation update only; it does not verify checkout, webhooks, database billing policies, or payment lifecycle behavior.
