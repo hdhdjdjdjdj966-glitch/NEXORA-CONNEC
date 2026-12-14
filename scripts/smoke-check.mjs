@@ -72,6 +72,13 @@ check(/owner_id:nxSession\.user\.id/.test(supabase) && /Authorization:["']Bearer
 check(/window\.matchMedia\(["']\(max-width: 700px\)["']\)/.test(app) && /aria-expanded/.test(app), "Mobile navigation must expose and update its expanded state.");
 check(/@media[^{}]*max-width\s*:\s*700px/i.test(css), "Styles must include a narrow-screen layout breakpoint.");
 
+
+check(/function nxValidateEndpoint\\(value\\)/.test(supabase), "Integration form must validate endpoint URLs before saving.");
+check(/url\\.protocol!==["']https:["']/.test(supabase) && /url\\.username\\|\\|url\\.password/.test(supabase), "Endpoint input validation must require HTTPS and reject embedded credentials.");
+check(/url\\.port&&url\\.port!==["']443["']/.test(supabase) && /host\\.includes\\(["']:["']\\)/.test(supabase), "Endpoint input validation must reject non-standard ports and literal IP addresses.");
+check(/host\\.endsWith\\(["']\\.internal["']\\)/.test(supabase) && /url\\.search\\|\\|url\\.hash/.test(supabase), "Endpoint input validation must reject internal hostnames and URL query/fragment secrets.");
+check(/if\\(baseUrl\\)nxValidateEndpoint\\(baseUrl\\)/.test(supabase), "Integration submission must invoke endpoint validation before saving.");
+
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
   for (const failure of failures) console.error("- " + failure);
