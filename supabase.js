@@ -9,20 +9,6 @@ let nxMode = "signin";
 let nxAuthReturnFocus = null;
 let nxRefreshPromise = null;
 function nxHeaders(token){return {apikey:NX_KEY,Authorization:"Bearer "+(token||NX_KEY),"Content-Type":"application/json"};}
-function nxValidateEndpoint(value){
- const raw=String(value||"").trim();
- if(!raw)return;
- let url;
- try{url=new URL(raw);}catch{throw new Error("Enter a valid public HTTPS health endpoint.");}
- if(url.protocol!=="https:")throw new Error("Health endpoints must use HTTPS.");
- if(url.username||url.password)throw new Error("Remove embedded username or password from the endpoint URL.");
- if(url.port&&url.port!=="443")throw new Error("Use the standard HTTPS port (443).");
- const host=url.hostname.toLowerCase().replace(/^\[|\]$/g,"");
- if(host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal")||host.endsWith(".test")||host.endsWith(".invalid"))throw new Error("Local and reserved hostnames cannot be monitored.");
- if(host.includes(":")||/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host))throw new Error("Use a public DNS hostname instead of a literal IP address.");
- if(url.search||url.hash)throw new Error("Remove query strings and fragments; do not put secrets in endpoint URLs.");
- return url;
-}
 function nxShow(message){const t=document.getElementById("toast");if(!t)return;t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200);}
 function nxSave(session){if(session&&!session.expires_at&&session.expires_in)session.expires_at=Math.floor(Date.now()/1000)+Number(session.expires_in);nxSession=session;try{if(session)localStorage.setItem(NX_SESSION_KEY,JSON.stringify(session));else localStorage.removeItem(NX_SESSION_KEY);}catch(error){console.warn("NEXORA: browser storage is unavailable; the session will not persist after reload.",error);}nxUpdateUI();}
 function nxUpdateUI(){const signed=!!(nxSession&&nxSession.access_token);document.getElementById("nxAuthUser").textContent=signed?(nxSession.user.email||"Signed in"):"Demo mode";document.getElementById("nxSignIn").classList.toggle("hidden",signed);document.getElementById("nxSignOut").classList.toggle("hidden",!signed);if(signed){document.querySelector(".profile-row b").textContent=nxSession.user.email||"Workspace member";document.querySelector(".profile-row small").textContent="Authenticated account";document.querySelector(".environment").innerHTML="<i></i> CONNECTED TO SUPABASE";document.querySelector(".demo-banner").classList.remove("hidden");}else{document.querySelector(".profile-row b").textContent="Nexora Studio";document.querySelector(".profile-row small").textContent="Demo administrator";document.querySelector(".environment").innerHTML="<i></i> DEMO ENVIRONMENT";}const banner=document.querySelector(".demo-banner");if(banner){let dismissed=false;try{dismissed=localStorage.getItem("nx_monitor_banner_dismissed")==="1";}catch(e){}banner.classList.toggle("hidden",!signed||dismissed);}}
@@ -179,6 +165,22 @@ document.getElementById("nxAuthForm").addEventListener("submit",async e=>{
  }catch(err){msg.textContent=err.message||"Authentication failed.";}
  finally{btn.disabled=false;}
 });
+function nxValidateEndpoint(value){
+ if(!value)return null;
+ let endpoint;
+ try{endpoint=new URL(value);}catch(error){throw new Error("Enter a valid endpoint URL.");}
+ if(endpoint.protocol!=="https:")throw new Error("Endpoint must use HTTPS.");
+ if(endpoint.username||endpoint.password)throw new Error("Do not put usernames or passwords in endpoint URLs.");
+ if(endpoint.port&&endpoint.port!=="443")throw new Error("Endpoint must use the standard HTTPS port (443).");
+ if(endpoint.search||endpoint.hash)throw new Error("Remove query parameters and fragments; they may expose API keys or other secrets.");
+ const hostname=endpoint.hostname.toLowerCase();
+ const octets=hostname.split(".");
+ const ipv4=octets.length===4&&octets.every(part=>part!==""&&Number.isInteger(Number(part))&&Number(part)>=0&&Number(part)<=255);
+ if(hostname.includes(":")||ipv4)throw new Error("Use a public DNS hostname, not a literal IP address.");
+ if(hostname==="localhost"||hostname.endsWith(".localhost")||hostname.endsWith(".local")||hostname.endsWith(".internal")||!hostname.includes("."))throw new Error("Use a public DNS hostname, not a local or internal address.");
+ return endpoint.href;
+}
+
 // Intercept the existing demo form before its local-only handler so signed-in saves go to Supabase.
 document.addEventListener("submit",async e=>{
  if(e.target.id!=="integrationForm")return;
@@ -186,11 +188,11 @@ document.addEventListener("submit",async e=>{
  if(!nxSession){nxShow("Sign in first to save an integration.");nxOpen();return;}
  const name=document.getElementById("integrationName").value.trim();
  const provider=document.getElementById("integrationType").value;
- const baseUrl=document.getElementById("integrationEndpoint").value.trim()||null;
- if(baseUrl)nxValidateEndpoint(baseUrl);
+ const endpointInput=document.getElementById("integrationEndpoint").value.trim();
  const id=document.getElementById("integrationId").value.trim();
  if(!name)return;
  try{
+  const baseUrl=nxValidateEndpoint(endpointInput);
   await nxFresh();
   const editing=!!id;
   const url=NX_URL+"/rest/v1/integrations"+(editing?"?id=eq."+encodeURIComponent(id):"");
