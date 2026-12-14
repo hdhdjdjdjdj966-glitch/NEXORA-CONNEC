@@ -55,6 +55,13 @@ check(/Checkout is not configured/.test(app) && /Payment collection is disabled/
 check(!/<input[^>]*(?:card|cvc|cvv|iban)/i.test(html + app), "The frontend must not collect raw payment card or bank details.");
 check(/nx-billing-plan-grid/.test(css) && /nx-billing-stat-grid/.test(css), "Billing center responsive layout styles are missing.");
 
+
+check(/data-plan-preview=[^>]*aria-pressed=/.test(app), "Plan preview controls must expose their selected state to assistive technology.");
+check(/setAttribute\("aria-pressed",active\?"true":"false"\)/.test(app), "Plan preview selected state must update accessibly after interaction.");
+check(/id='nxBillingFeedback' role='status' aria-live='polite'/.test(app), "Billing preview feedback must be announced politely to assistive technology.");
+check(/if\(plans\.some\(plan=>plan\.id===saved\)\)preview=saved/.test(app), "Unrecognized local plan-preview values must never be trusted.");
+check(!/stripe\.com|paddle\.com|checkout\.sessions|payment_intent|createSubscription/i.test(app), "The static billing prototype must not initiate real payment flows.");
+
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
   for (const failure of failures) console.error("- " + failure);
