@@ -36,8 +36,19 @@ check(/event.key!==["\']Tab["\']/.test(supabase) && /nxAuthReturnFocus/.test(sup
 check(/let nxRefreshPromise = null/.test(supabase) && /if\(nxRefreshPromise\)return nxRefreshPromise/.test(supabase), "Authentication refresh requests are not deduplicated.");
 check(/nxSession\.refresh_token!==refreshToken/.test(supabase), "Session refresh does not guard against overwriting a newer or signed-out session.");
 check(/sb_publishable_[A-Za-z0-9_-]+/.test(supabase), "Expected a Supabase publishable browser key.");
-check(!/sb_secret_[A-Za-z0-9_-]{12,}/.test(supabase), "A Supabase secret key pattern was found in browser code.");
-check(!/service_role\s*[:=]\s*["'][^"']{12,}/i.test(supabase), "A service-role credential assignment was found in browser code.");
+const browserFiles = [["index.html", html], ["app.js", app], ["supabase.js", supabase], ["styles.css", css]];
+const secretPatterns = [
+  ["Supabase secret key", new RegExp("sb_secret_[A-Za-z0-9_-]{12,}", "i")],
+  ["service-role credential assignment", new RegExp("service_role\\s*[:=]\\s*[\\\"][^\\\"]{12,}[\\\"]", "i")],
+  ["Stripe live/test secret key", new RegExp("\\bsk_(?:live|test)_[A-Za-z0-9]{16,}\\b", "i")],
+  ["Stripe webhook signing secret", new RegExp("\\bwhsec_[A-Za-z0-9]{16,}\\b", "i")],
+  ["GitHub personal access token", new RegExp("\\bgh[pousr]_[A-Za-z0-9_]{30,}\\b", "i")],
+  ["AWS access key ID", new RegExp("\\bAKIA[0-9A-Z]{16}\\b")],
+];
+for (const [path, content] of browserFiles) {
+  for (const [label, pattern] of secretPatterns) check(!pattern.test(content), label + " pattern found in browser file: " + path);
+}
+check(/const NX_KEY = ["\']sb_publishable_[A-Za-z0-9_-]+["\']/.test(supabase), "Browser Supabase configuration must use a publishable key, not a privileged secret.");
 
 
 check(/function nxEscape\(s\)/.test(supabase) && /&#39;/.test(supabase) && /&quot;/.test(supabase), "Database-backed HTML output must use a five-character HTML escaping helper.");
