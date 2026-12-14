@@ -100,3 +100,10 @@ This is a completed billing UI/plan-preview milestone, not a completed payment p
 ## Release decision
 
 The current build is a working prototype with real account-scoped storage and endpoint monitoring, but it is **not yet production-ready for paying customers**. Release should remain gated on the manual verification and the open items above.
+
+
+## Billing security design artifacts
+
+- `docs/BILLING_DATA_MODEL_BLUEPRINT.md` is a proposed design only; it has not been applied as a database migration.
+- `docs/BILLING_SECURITY_TEST_MATRIX.md` defines future sandbox checks. Every case remains **NOT RUN** because no sandbox payment backend/provider is connected.
+- PR #23 merged the design blueprint. The corresponding GitHub Pages deployment run #49234903165 completed successfully. This confirms deployment of the documentation update only; it does not verify checkout, webhooks, database billing policies, or payment lifecycle behavior.
