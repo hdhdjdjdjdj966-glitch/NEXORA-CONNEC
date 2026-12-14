@@ -10,7 +10,17 @@ Use this checklist before inviting anyone to try the workspace. It is a manual b
 - [ ] Check the layout at a narrow mobile width and confirm controls remain readable and usable.
 - [ ] Refresh a page and confirm it returns to the app rather than a GitHub Pages 404.
 
-## 2. Authentication and account boundaries
+## 2. Keyboard and dialog accessibility
+
+- [ ] Open the authentication dialog and confirm focus moves to the email or password field.
+- [ ] Use Tab and Shift+Tab repeatedly and confirm focus stays inside the authentication dialog.
+- [ ] Press Escape and confirm the authentication dialog closes and focus returns to the control that opened it.
+- [ ] Open the Add integration dialog from the overview and another workspace page; confirm focus stays inside while open and returns to the opener when closed.
+- [ ] Test dialog close, cancel, Escape, and backdrop-click behavior.
+- [ ] Open the mobile navigation and confirm its expanded state is announced and it closes after navigation, outside click, or Escape.
+- [ ] Where available, review the dialogs and navigation with a screen reader; confirm each control has a useful accessible name.
+
+## 3. Authentication and account boundaries
 
 - [ ] Create a test account using an address you control and a unique test password.
 - [ ] Complete any email confirmation step required by the current Supabase Auth settings.
@@ -21,7 +31,7 @@ Use this checklist before inviting anyone to try the workspace. It is a manual b
 
 Do not use a real customer's account or business data for this test. Never paste passwords, access tokens, service-role keys, or provider secrets into issues, chat, or repository files.
 
-## 3. Integration records and monitoring
+## 4. Integration records and monitoring
 
 - [ ] Sign in and add a public HTTPS health endpoint that you own or are authorized to test.
 - [ ] Confirm the integration record appears in the workspace.
@@ -33,7 +43,7 @@ Do not use a real customer's account or business data for this test. Never paste
 
 Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It does not inspect response bodies, validate live JSON schemas, or connect to third-party provider APIs.
 
-## 4. Other workspace features
+## 5. Other workspace features
 
 - [ ] Add a permission-mapping record and confirm it appears in the Permissions section.
 - [ ] Confirm integration lifecycle actions appear in the Audit Log.
@@ -41,7 +51,7 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - [ ] Confirm notification preference changes persist only in the current browser.
 - [ ] Confirm the External Connections and Plans & Billing pages clearly indicate that provider OAuth and payment checkout are not active.
 
-## 5. Known launch blockers and limitations
+## 6. Known launch blockers and limitations
 
 - External Slack, email, and webhook delivery are not configured.
 - Provider OAuth connections are not configured.
@@ -51,7 +61,7 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - Supabase leaked-password protection is disabled on the current Free project.
 - A successful GitHub Actions deployment validates the configured build workflow, not the complete user experience.
 
-## 6. Record test results
+## 7. Record test results
 
 For each test session, record the date, browser/device, test account label (never its password), steps attempted, expected result, actual result, and any error message with personal data and tokens removed.
 
