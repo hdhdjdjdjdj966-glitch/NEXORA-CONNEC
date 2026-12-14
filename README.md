@@ -45,7 +45,6 @@ Static site deployed with GitHub Pages through GitHub Actions.
 
 Current project URL: https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
 
-
 ## External integrations, notifications, and SaaS readiness
 
 - An External Connections page lists provider setup requirements. No live provider OAuth connection is enabled; each requires a backend authorization flow and server-side token storage.
@@ -63,7 +62,6 @@ Operational verification performed on 2026-12-13:
 - Subsequent runs correctly skipped the same integration while its five-minute check interval had not elapsed. Worker responses reported zero failed items.
 - This verifies the scheduler-to-function path and a successful public-endpoint check at the time recorded. It does not establish long-term uptime, alert-delivery reliability, or production readiness.
 
-
 ## Alert lifecycle verification
 
 An isolated temporary test integration was used on 2026-12-13 and then removed:
@@ -74,7 +72,6 @@ An isolated temporary test integration was used on 2026-12-13 and then removed:
 - The temporary integration, its checks, alert, and events were deleted after verification. The normal public monitor test integration was not modified.
 
 This verifies the in-app alert open/recovery lifecycle in an isolated test. It does not verify delivery to email, Slack, or other external channels.
-
 
 ## Security permission review
 
@@ -90,14 +87,12 @@ Remaining known security work: Supabase reports leaked-password protection disab
 
 ## Deployment verification
 
-GitHub Pages deployment verification recorded on 2026-12-13:
+GitHub Actions deployment run #128 completed successfully on 2026-12-14 for commit `e435e4707c45c8b0b65f2d88967d163ebdb1bdb9`, after PR #13 was merged. The PR validation workflow also completed successfully before merge.
 
-- GitHub Actions run #98 completed successfully for commit `9438aa99e874528335ac8c815bfe48c69187ef59`.
-- The workflow validates the JavaScript syntax of `app.js` and `supabase.js` before uploading the static site artifact and deploying it to GitHub Pages.
-- A successful Actions run confirms that the configured build and deployment workflow completed. It is not a substitute for a browser-based end-to-end test of sign-in, data access, or every dashboard page.
-
-External provider status remains unchanged: Slack and outbound email notifications are not connected, and the Plans & Billing screen does not process payments.
-
+- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49190502307
+- PR #13: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/pull/13
+- The change improves keyboard focus when the integration edit dialog opens and restores focus to its opener when closed.
+- This confirms the configured GitHub Actions deployment completed. It does not replace manual browser testing of the published site or certify every user flow.
 
 ## Frontend implementation review
 
@@ -115,3 +110,4 @@ This was a focused source review, not a complete code audit, browser-based end-t
 
 - [User guide](docs/USER_GUIDE.md) — account access, integration setup, monitoring, and current feature limitations.
 - [Release test checklist](docs/RELEASE_TEST_CHECKLIST.md) — manual checks to complete before a wider beta.
+- [Production readiness plan](docs/PRODUCTION_READINESS.md) — verified scope, open findings, and launch gates.
