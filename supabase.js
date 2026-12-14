@@ -34,7 +34,9 @@ async function nxLoad(){
  const ar=await fetch(NX_URL+"/rest/v1/integration_alerts?select=id&status=eq.open",{headers:{...h,Prefer:"count=exact",Range:"0-0"}});
  if(!ar.ok){const error=await ar.json().catch(()=>({}));throw new Error(error.message||"Could not load open alerts.");}
  const alertRange=ar.headers.get("content-range")||"";
- const alertCount=alertRange.includes("/")?Number(alertRange.split("/").pop()):0;
+ const alertCountMatch=alertRange.match(/\/(\d+)$/);
+ if(!alertCountMatch||!Number.isSafeInteger(Number(alertCountMatch[1])))throw new Error("Could not verify the exact open alert count.");
+ const alertCount=Number(alertCountMatch[1]);
  const body=document.getElementById("integrationRows");
  body.innerHTML=data.map(x=>{
   const c=latest[x.id],st=c?.status||"unknown";
@@ -57,9 +59,11 @@ async function nxLoad(){
  const todayStart=new Date();todayStart.setHours(0,0,0,0);
  const todayResponse=await fetch(NX_URL+"/rest/v1/integration_events?select=id&created_at=gte."+encodeURIComponent(todayStart.toISOString()),{headers:{...h,Prefer:"count=exact",Range:"0-0"}});
  const contentRange=todayResponse.headers.get("content-range")||"";
- const todayCount=contentRange.includes("/")?Number(contentRange.split("/").pop()):0;
+ const todayCountMatch=contentRange.match(/\/(\d+)$/);
+ const todayCount=todayCountMatch?Number(todayCountMatch[1]):null;
+ const todayCountAvailable=todayResponse.ok&&Number.isSafeInteger(todayCount);
  const eventMetric=document.querySelectorAll(".metric-card")[3];
- if(eventMetric){const value=eventMetric.querySelector(".metric-value");if(value)value.textContent=todayResponse.ok?String(todayCount).padStart(2,"0"):"—";const foot=eventMetric.querySelector(".metric-foot span:last-child");if(foot)foot.textContent=todayResponse.ok?"Recorded events today":"Could not load event count";}
+ if(eventMetric){const value=eventMetric.querySelector(".metric-value");if(value)value.textContent=todayCountAvailable?String(todayCount).padStart(2,"0"):"—";const foot=eventMetric.querySelector(".metric-foot span:last-child");if(foot)foot.textContent=todayCountAvailable?"Recorded events today":"Exact event count unavailable";}
  const panel=document.querySelector(".health-panel");
  if(panel){
   const active=data.filter(x=>x.monitor_enabled).length;
