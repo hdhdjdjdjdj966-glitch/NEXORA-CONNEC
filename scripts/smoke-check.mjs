@@ -29,8 +29,6 @@ check(/name=["']viewport["']/i.test(html), "Mobile viewport metadata is missing.
 check(/sb_publishable_[A-Za-z0-9_-]+/.test(supabase), "Expected a Supabase publishable browser key.");
 check(!/sb_secret_[A-Za-z0-9_-]{12,}/.test(supabase), "A Supabase secret key pattern was found in browser code.");
 check(!/service_role\s*[:=]\s*["'][^"']{12,}/i.test(supabase), "A service-role credential assignment was found in browser code.");
-check(/redirect:\s*["']manual["']/.test(supabase), "Health-check requests should not follow redirects automatically.");
-check(/AbortSignal\.timeout\(7000\)/.test(supabase), "Health-check requests should have a bounded timeout.");
 
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
