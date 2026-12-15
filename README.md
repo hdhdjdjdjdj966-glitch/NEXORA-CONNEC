@@ -43,7 +43,7 @@ Applied SQL migrations are tracked under `supabase/migrations/`. The current mig
 
 Static site deployed with GitHub Pages through GitHub Actions.
 
-Current project URL: https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
+Current project URL: https://rhvx13.github.io/NEXORA-CONNECT/
 
 ## External integrations, notifications, and SaaS readiness
 
@@ -89,7 +89,7 @@ Remaining known security work: Supabase reports leaked-password protection disab
 
 GitHub Actions deployment run #133 completed successfully on 2026-12-14 for commit `65bbb67b5efbbd0794189074d76a56cf30144a23`, after the deployment documentation update was merged. The deployment build passed JavaScript syntax validation and all static application integrity checks before publishing.
 
-- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49192859602
+- Deployment run: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49192859602
 - PR #16: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/pull/16 (deployment/readiness documentation update)
 - The build completed syntax validation, static integrity checks, artifact upload, and the deploy job successfully.
 - This confirms the configured GitHub Actions deployment completed. It does not replace manual browser testing of the published site or certify every user flow.
@@ -110,7 +110,7 @@ This was a focused source review, not a complete code audit, browser-based end-t
 
 GitHub Actions deployment run #140 completed successfully on 2026-12-14 for commit `cf586793abb7b03fcfe0f4ff23a81879e2e56585`. The build passed JavaScript syntax validation, static application integrity checks, artifact upload, and the GitHub Pages deploy job.
 
-- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49289009510
+- Deployment run: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49289009510
 - PR #25 added `docs/BILLING_SECURITY_TEST_PLAN.md`; it is a test plan only. Its cases have not been executed because no billing backend or payment provider is connected.
 
 ## Documentation
@@ -134,14 +134,14 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - [Billing data model blueprint](docs/BILLING_DATA_MODEL_BLUEPRINT.md) describes a proposed schema and trusted-server architecture; it is design-only and has not been applied to the database.
 - [Billing security test matrix](docs/BILLING_SECURITY_TEST_MATRIX.md) lists the original future sandbox checks. All cases are explicitly marked NOT RUN until a sandbox payment backend exists.
 - [Billing security test plan](docs/BILLING_SECURITY_TEST_PLAN.md) adds detailed workspace-isolation, checkout, webhook, subscription-lifecycle, privacy, and operational test cases. These are planned tests, not passing test evidence.
-- PR #23 merged the billing data-model blueprint. Deployment run #49234903165 completed successfully for the merged update: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49234903165
+- PR #23 merged the billing data-model blueprint. Deployment run #49234903165 completed successfully for the merged update: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49234903165
 
 
 ## Latest security regression review — 2026-12-14
 
 - PR #32 added static regression checks for browser use of `eval()`, `new Function()`, and `document.write()`, and assertions that database-backed table values and integration identifiers are escaped before HTML insertion.
 - PR #32 validation passed and the change was merged as commit `0cc385f56ea84c98e8eadcfa30ce8ab9193ce480`.
-- GitHub Pages deployment run #49398288946 completed successfully for that commit: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49398288946
+- GitHub Pages deployment run #49398288946 completed successfully for that commit: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49398288946
 - These are static source checks only. They do not prove that all runtime injection paths are safe and do not replace browser E2E tests or an independent security assessment.
 - The browser still stores the Supabase Auth session in `localStorage`. This is an acknowledged XSS exposure; changing to HttpOnly cookies requires a server-side session architecture and is not solved by static-site JavaScript alone.
 - Current Supabase project issues include leaked-password protection disabled and `pg_net` installed in `public`. The `pg_net` warning must not be "fixed" by moving the extension without first validating the active scheduled-monitor dependency.
