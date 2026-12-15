@@ -73,9 +73,16 @@ test("external connections and notification pages state their real setup status"
   await openRoute(page, "connections", isMobile);
   await expect(page.getByText("Provider connection centre")).toBeVisible();
   await expect(page.getByText(/sign in required/i)).toBeVisible();
+  await page.locator("#nxConnectionsSignIn").click();
+  await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
+  await page.getByRole("button", { name: "Continue in demo mode" }).click();
+
   await openRoute(page, "notifications", isMobile);
   await expect(page.getByText("External notification centre")).toBeVisible();
   await expect(page.getByText(/sign in required/i)).toBeVisible();
+  await page.locator("#nxNotificationsSignIn").click();
+  await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
+  await page.getByRole("button", { name: "Continue in demo mode" }).click();
 });
 
 test("mobile navigation opens and closes after route selection", async ({ page, isMobile }) => {
