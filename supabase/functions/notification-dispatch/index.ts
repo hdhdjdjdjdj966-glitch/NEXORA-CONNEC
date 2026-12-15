@@ -1,7 +1,7 @@
 const BASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://hdhdjdjdjdj966-glitch.github.io",
+  "Access-Control-Allow-Origin": "https://rhvx13.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -42,26 +42,42 @@ async function userFromRequest(req: Request) {
   return user;
 }
 function escapeText(value: string) { return value.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!)); }
-async function retrySend(send: () => Promise<void>) {
-  let last = "Delivery failed.";
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try { await send(); return { status: "sent", attempts: attempt, error: null }; }
-    catch (error) {
-      last = error instanceof Error ? error.message : "Delivery failed.";
-      if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 600));
-    }
+async function attemptSend(send: () => Promise<void>) {
+  // A provider timeout can mean the remote service accepted the message but
+  // its response was lost. Do not retry an ambiguous send automatically:
+  // that can create duplicate emails or Slack messages.
+  try {
+    await send();
+    return { status: "sent", attempts: 1, error: null };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Delivery failed.";
+    return { status: "failed", attempts: 1, error: message.slice(0, 500) };
   }
-  return { status: "failed", attempts: 3, error: last.slice(0, 500) };
 }
-async function sendEmail(preferences: any, subject: string, message: string) {
+async function verifiedAccountEmail(ownerId: string) {
+  if (!BASE_URL || !SERVICE_KEY) throw new Error("Server configuration is unavailable.");
+  const response = await fetch(BASE_URL + "/auth/v1/admin/users/" + encodeURIComponent(ownerId), {
+    headers: { apikey: SERVICE_KEY, Authorization: "Bearer " + SERVICE_KEY },
+  });
+  const data = await response.json().catch(() => ({}));
+  const user = data?.user ?? data;
+  if (!response.ok || user?.id !== ownerId) throw new Error("Could not verify the workspace account email.");
+  if (typeof user.email !== "string" || !user.email_confirmed_at) throw new Error("Confirm your workspace account email before enabling email notifications.");
+  return user.email;
+}
+async function sendEmail(ownerId: string, preferences: any, subject: string, message: string) {
   const key = Deno.env.get("RESEND_API_KEY") ?? "";
   const from = Deno.env.get("NEXORA_FROM_EMAIL") ?? "";
   if (!key || !from) throw new Error("Email delivery is not configured by the project owner.");
-  if (typeof preferences.email_address !== "string" || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(preferences.email_address)) throw new Error("Add a valid notification email address.");
+  if (typeof preferences.email_address !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(preferences.email_address)) throw new Error("Add a valid notification email address.");
+  const verifiedEmail = await verifiedAccountEmail(ownerId);
+  if (preferences.email_address.trim().toLowerCase() !== verifiedEmail.trim().toLowerCase()) {
+    throw new Error("Email notifications can only be sent to the verified email on this workspace account.");
+  }
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [preferences.email_address], subject, text: message }),
+    body: JSON.stringify({ from, to: [verifiedEmail], subject, text: message }),
   });
   if (!response.ok) throw new Error("Email provider rejected the delivery (HTTP " + response.status + ").");
 }
@@ -111,13 +127,37 @@ async function sendSlack(ownerId: string, preferences: any, message: string) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.ok !== true) throw new Error("Slack rejected the notification. Check the selected channel and bot membership.");
 }
-async function record(ownerId: string, alertId: string | null, channel: string, eventType: string, result: any) {
-  await rest("notification_deliveries", {
-    method: "POST", headers: { Prefer: "return=minimal" },
+async function logicalDeliveryId(ownerId: string, alertId: string | null, channel: string, eventType: string) {
+  // Alert notifications use a stable key so concurrent/repeated dispatches collide on the table's UUID primary key.
+  // User-requested test sends are intentionally unique per click.
+  if (eventType === "test") return crypto.randomUUID();
+  if (!alertId) throw new Error("Alert ID is required for an alert notification.");
+  const material = new TextEncoder().encode("nexora-notification-v1:" + ownerId + ":" + alertId + ":" + channel + ":" + eventType);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", material));
+  digest[6] = (digest[6] & 0x0f) | 0x80; // RFC 9562 UUIDv8: application-defined SHA-256 key
+  digest[8] = (digest[8] & 0x3f) | 0x80;
+  const hex = Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("");
+  return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+}
+async function reserveDelivery(ownerId: string, alertId: string | null, channel: string, eventType: string) {
+  const id = await logicalDeliveryId(ownerId, alertId, channel, eventType);
+  const inserted = await rest("notification_deliveries?on_conflict=id", {
+    method: "POST",
+    headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify({
-      owner_id: ownerId, alert_id: alertId, channel, event_type: eventType,
-      status: result.status, attempts: result.attempts,
-      last_error: result.error, sent_at: result.status === "sent" ? new Date().toISOString() : null,
+      id, owner_id: ownerId, alert_id: alertId, channel, event_type: eventType,
+      status: "failed", attempts: 0,
+      last_error: "Dispatch reservation created; final delivery outcome is pending.",
+    }),
+  });
+  return { id, claimed: Array.isArray(inserted) && inserted.some((row: any) => row.id === id) };
+}
+async function finalizeDelivery(ownerId: string, id: string, result: any) {
+  await rest("notification_deliveries?id=eq." + encodeURIComponent(id) + "&owner_id=eq." + encodeURIComponent(ownerId), {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      status: result.status, attempts: result.attempts, last_error: result.error,
+      sent_at: result.status === "sent" ? new Date().toISOString() : null,
     }),
   });
 }
@@ -125,20 +165,53 @@ async function deliver(ownerId: string, preferences: any, alertId: string | null
   const channels: string[] = [];
   if (preferences.email_enabled) channels.push("email");
   if (preferences.slack_enabled) channels.push("slack");
-  if (preferences.critical_only && severity !== "critical" && eventType !== "test") {
-    for (const channel of channels) await record(ownerId, alertId, channel, eventType, { status: "skipped", attempts: 0, error: "Critical-only preference." });
-    return { skipped: channels.length, results: [] };
-  }
   const results: Array<{ channel: string; status: string; attempts: number; error: string | null }> = [];
   for (const channel of channels) {
-    const result = await retrySend(async () => {
-      if (channel === "email") await sendEmail(preferences, title, message);
+    // The unique primary-key insert is the atomic claim. Only its winner may contact the provider.
+    const reservation = await reserveDelivery(ownerId, alertId, channel, eventType);
+    if (!reservation.claimed) {
+      results.push({ channel, status: "skipped", attempts: 0, error: "Duplicate dispatch suppressed; an earlier worker already claimed this event." });
+      continue;
+    }
+    if (preferences.critical_only && severity !== "critical" && eventType !== "test") {
+      const skipped = { status: "skipped", attempts: 0, error: "Critical-only preference." };
+      await finalizeDelivery(ownerId, reservation.id, skipped);
+      results.push({ channel, ...skipped });
+      continue;
+    }
+    const result = await attemptSend(async () => {
+      if (channel === "email") await sendEmail(ownerId, preferences, title, message);
       else await sendSlack(ownerId, preferences, message);
     });
-    await record(ownerId, alertId, channel, eventType, result);
+    await finalizeDelivery(ownerId, reservation.id, result);
     results.push({ channel, status: result.status, attempts: result.attempts, error: result.error });
   }
-  return { skipped: 0, results };
+  return { skipped: results.filter(result => result.status === "skipped").length, results };
+}
+async function reconcileStaleNotifications() {
+  const pending = "Dispatch reservation created; final delivery outcome is pending.";
+  const cutoff = new Date(Date.now() - 10 * 60_000).toISOString();
+  const rows = await rest(
+    "notification_deliveries?select=id,owner_id&status=eq.failed&attempts=eq.0&last_error=eq." +
+      encodeURIComponent(pending) + "&created_at=lt." + encodeURIComponent(cutoff) + "&limit=100",
+  );
+  const stale = Array.isArray(rows) ? rows : [];
+  const review = "Manual review required: the dispatcher reserved this notification but did not record a final provider result. Check provider activity before any manual resend; automatic retry is disabled to avoid duplicates.";
+  let flagged = 0;
+  for (const row of stale) {
+    await rest(
+      "notification_deliveries?id=eq." + encodeURIComponent(row.id) +
+        "&owner_id=eq." + encodeURIComponent(row.owner_id) +
+        "&status=eq.failed&attempts=eq.0&last_error=eq." + encodeURIComponent(pending),
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ last_error: review }),
+      },
+    );
+    flagged++;
+  }
+  return { ok: true, flagged_for_manual_review: flagged };
 }
 async function dispatchAlert(body: any) {
   const alertId = String(body.alert_id ?? "");
@@ -167,6 +240,10 @@ Deno.serve(async (req: Request) => {
     if (action === "dispatch") {
       if (!SERVICE_KEY || req.headers.get("Authorization") !== "Bearer " + SERVICE_KEY) return json({ error: "Unauthorized." }, 401);
       return json(await dispatchAlert(body));
+    }
+    if (action === "reconcile") {
+      if (!SERVICE_KEY || req.headers.get("Authorization") !== "Bearer " + SERVICE_KEY) return json({ error: "Unauthorized." }, 401);
+      return json(await reconcileStaleNotifications());
     }
     if (action === "test") {
       const user = await userFromRequest(req);

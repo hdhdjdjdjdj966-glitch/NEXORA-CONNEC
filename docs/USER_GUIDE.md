@@ -6,7 +6,7 @@ NEXORA CONNECT is an early-stage workspace for saving integration records and mo
 
 Visit the published app:
 
-https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
+https://rhvx13.github.io/NEXORA-CONNECT/
 
 The dashboard can be viewed in demo mode. Demo mode is for exploring the interface; it does not represent a signed-in customer's private workspace.
 
@@ -55,8 +55,8 @@ A health check is a limited endpoint availability signal. It is not a full integ
 - **Permissions:** maintain governance notes and permission-mapping metadata.
 - **Audit Log:** review recorded integration lifecycle changes.
 - **Schema Lab:** validate pasted JSON samples locally in the browser against a supported subset of JSON Schema.
-- **External Connections:** review provider setup requirements; provider OAuth is not active.
-- **Notifications:** save local notification preferences; external delivery is not active.
+- **External Connections:** connect Slack, HubSpot, or Salesforce through the server-side OAuth flow. A connection is available only after an authorized project owner registers each provider app and configures its client ID, client secret, and the OAuth encryption key in Supabase. Until then, the page shows the missing server settings and keeps Connect disabled.
+- **Notifications:** save account-scoped preferences for email and Slack, send a test message, and review actual delivery attempts. Email requires a verified sender plus Resend server settings, and delivery is restricted to the confirmed email address on the workspace account. Slack requires a connected workspace, the required bot scopes, and the bot added to the selected channel. Custom webhooks are not supported.
 - **Plans & Billing:** review future plan concepts; no checkout or subscription is active.
 - **Security & Launch:** review outstanding launch requirements. Acknowledgements are stored in the current browser only.
 
@@ -73,8 +73,8 @@ If the link is expired, request a new one. Never share a password-reset link.
 ## 7. Current limitations
 
 NEXORA CONNECT is a prototype and is not presented as production-ready:
-- No live Slack, email, or webhook message delivery.
-- No external provider OAuth connections.
+- OAuth and outbound email/Slack delivery code is implemented, but live provider operation is not confirmed until authorized project-owner credentials are configured and end-to-end delivery tests pass.
+- Custom webhook delivery is not implemented.
 - No payment checkout, paid subscription, or billing system.
 - Permission mappings are manually maintained notes and are not enforced by third-party providers.
 - Schema Lab is local sample validation, not live response inspection.
@@ -85,4 +85,4 @@ Before using real customer or business data, complete the release test checklist
 
 ## 7. Production readiness
 
-The current prototype scope, verified security controls, open security findings, provider-connection requirements, and billing prerequisites are documented in [Production Readiness](PRODUCTION_READINESS.md). OAuth, outbound notifications, and payment checkout are not active. Do not enter provider secrets or payment details into the browser app.
+The current prototype scope, verified security controls, open security findings, provider-connection requirements, and billing prerequisites are documented in [Production Readiness](PRODUCTION_READINESS.md). OAuth and email/Slack notification workflows are implemented but require server-side provider configuration and live verification. Custom webhooks and payment checkout are not active. Never enter provider secrets or payment details into the browser app.

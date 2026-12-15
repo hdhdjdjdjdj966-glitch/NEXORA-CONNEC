@@ -707,3 +707,6 @@ tbody tr:hover{background:#1b2c4559}
  .nx-provider-actions button,.nx-notification-actions button{width:100%}
  .nx-notification-form .nx-setting-row{align-items:flex-start}
 }
+
+/* Keep long integration forms usable on short desktop and mobile viewports. */
+.modal{max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;}

@@ -2,9 +2,20 @@
 
 Use this checklist before inviting anyone to try the workspace. It is a manual browser checklist; checking a box here does not run a test automatically.
 
+## 1. Automated browser checks
+
+- [x] GitHub Actions Playwright: desktop Chromium passed.
+- [x] GitHub Actions Playwright: Firefox passed.
+- [x] GitHub Actions Playwright: WebKit passed.
+- [x] GitHub Actions Playwright: mobile Chromium passed.
+- [x] Browser-facing server-secret source scan passed in all four jobs.
+- [ ] Repeat the suite after any later code change; a previous passing run does not validate future commits.
+
+Latest evidence: QA head `601ca76df8718593c0c0433d3b85d884f86b9a9a`; workflow runs [Playwright #49650649090](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49650649090), [Edge checks #49650649291](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49650649291), and [PR validation #49650649178](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49650649178) all passed.
+
 ## 1. Public site and navigation
 
-- [ ] Open https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/ in a fresh browser tab.
+- [ ] Open https://rhvx13.github.io/NEXORA-CONNECT/ in a fresh browser tab.
 - [ ] Confirm the page loads over HTTPS without a browser error.
 - [ ] Navigate through Dashboard, Integrations, Events, Permissions, Alerts, Audit Log, External Connections, Schema Lab, Security Review, and Plans & Billing.
 - [ ] Check the layout at a narrow mobile width and confirm controls remain readable and usable.
@@ -50,18 +61,32 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - [ ] Add a permission-mapping record and confirm it appears in the Permissions section.
 - [ ] Confirm integration lifecycle actions appear in the Audit Log.
 - [ ] Open Schema Lab and test a valid JSON sample and an invalid sample locally.
-- [ ] Confirm notification preference changes persist only in the current browser.
-- [ ] Confirm the External Connections and Plans & Billing pages clearly indicate that provider OAuth and payment checkout are not active.
+- [ ] Sign in and confirm notification preference changes persist to the signed-in workspace account.
+- [ ] Confirm the email notification recipient is read-only and matches the confirmed email on the signed-in account.
+- [ ] Confirm External Connections shows provider setup status and keeps Connect disabled until required server settings exist.
+- [ ] With an authorized provider sandbox, complete OAuth for each configured provider, verify the granted scopes, then disconnect and confirm the connection is removed.
+- [ ] Salesforce PKCE S256 is implemented in the QA branch with an encrypted, one-time verifier; complete a real Salesforce sandbox round-trip before enabling any PKCE-required app policy. The verifier is currently packed into the existing state_hash text field; move it to a dedicated encrypted column through a reviewed migration before production.
+- [ ] Do not enable Slack's optional PKCE setting until its one-way app-setting change, verifier lifecycle, and refresh-token behavior have been reviewed and implemented. Do not infer standard HubSpot OAuth requirements from HubSpot's separate remote-MCP PKCE guide.
+- [ ] HubSpot OAuth code exchange and refresh now target the date-versioned `/oauth/2026-03/token` endpoint in the QA branch; complete a real sandbox round-trip and confirm the scopes and refresh behavior.
+- [ ] Confirm Notifications explains the Resend sender and Slack workspace/channel prerequisites.
+- [ ] With owner-configured Resend and Slack sandbox credentials, send a test notification and verify the delivery history records the actual result.
+- [ ] Trigger an authorized test alert and recovery; verify opened and resolved attempts and failures appear in delivery history. Dispatch the same alert/channel/event concurrently and sequentially; confirm only the worker that atomically reserves the deterministic delivery key contacts the provider. Confirm a deliberate test-notification click still creates a separate delivery. The QA branch flags zero-attempt reservations older than 10 minutes for manual review during scheduled monitor runs; verify this with a controlled test. It does not automatically resend ambiguous deliveries.
+- [ ] Confirm Plans & Billing remains informational and has no checkout or payment collection.
 - [ ] Review [Production Readiness](PRODUCTION_READINESS.md) with the authorized project owner before any provider credentials, live integrations, or billing setup is considered.
 
 ## 6. Known launch blockers and limitations
 
-- External Slack, email, and webhook delivery are not configured.
-- Provider OAuth connections are not configured.
+- OAuth handlers for Slack, HubSpot, and Salesforce and email/Slack delivery workflows exist in the QA branch, but live operation remains unverified until an authorized project owner configures provider secrets and completes sandbox end-to-end tests.
+- Salesforce PKCE S256 and the HubSpot date-versioned token endpoint are implemented in QA only; the deployed Supabase functions have not been updated.
+- Custom webhook delivery is not implemented.
+- Salesforce PKCE S256 is implemented in the QA branch but not yet sandbox-verified; Slack PKCE remains unimplemented/unverified. Do not enable provider policies that require or assume PKCE until their provider-specific flows are completed and tested.
+- Alert notification dispatch suppresses repeated/concurrent workers with a deterministic delivery key and atomic reservation. This is not exactly-once delivery: provider timeouts can leave the external outcome uncertain. The QA branch flags abandoned zero-attempt reservations for manual review but does not implement automatic lease-based recovery or safe automatic resend.
 - Plans are informational concepts; no checkout, subscription, or payment processing exists.
 - Permission mappings are governance notes and are not enforced at external providers.
 - The Security Review page is a manual checklist, not a penetration test or certification.
 - Supabase leaked-password protection is disabled on the current Free project.
+- Scheduled monitor hostname validation resolves DNS before a separate native fetch and does not pin the validated IP; DNS rebinding/TOCTOU remains a launch blocker for arbitrary user-supplied endpoints. Do not treat endpoint monitoring as production-safe until a controlled outbound proxy or transport with verified DNS pinning and correct TLS hostname validation is implemented.
+- The browser auth client still stores Supabase access/refresh session material in localStorage. This is not equivalent to an HttpOnly server-side session and increases exposure if script injection occurs; production deployment requires a reviewed session architecture and CSP/XSS hardening.
 - A successful GitHub Actions deployment validates the configured build workflow, not the complete user experience.
 
 ## 7. Billing security test plan

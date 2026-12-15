@@ -13,7 +13,6 @@ const routes = [
   ["notifications", "Notifications"],
   ["plans", "Plans & billing"],
   ["launch", "Security & launch"],
-  ["guide", "User guide"],
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -41,6 +40,16 @@ test("every workspace route opens and marks the active navigation item", async (
   await expect(page.locator("#overviewPage")).toBeVisible();
 });
 
+test("the dedicated guide link opens the user guide", async ({ page }) => {
+  if (await page.locator("#mobileMenu").isVisible()) {
+    await page.locator("#mobileMenu").click();
+    await expect(page.locator("#sidebar")).toHaveClass(/open/);
+  }
+  await page.locator("#guideLink").click();
+  await expect(page.locator("#genericPage")).toBeVisible();
+  await expect(page.locator("#genericTitle")).toHaveText("User guide");
+});
+
 test("integration dialog opens, focuses its first field, and closes", async ({ page }) => {
   await page.locator("#addIntegrationBtn").scrollIntoViewIfNeeded();
   await page.locator("#addIntegrationBtn").click();
@@ -52,7 +61,7 @@ test("integration dialog opens, focuses its first field, and closes", async ({ p
 });
 
 test("authentication dialog switches modes and can return to demo", async ({ page }) => {
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.locator("#nxSignIn").click();
   await expect(page.getByRole("heading", { name: "Sign in to your workspace" })).toBeVisible();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Create your workspace account" })).toBeVisible();
@@ -62,11 +71,20 @@ test("authentication dialog switches modes and can return to demo", async ({ pag
 
 test("external connections and notification pages state their real setup status", async ({ page, isMobile }) => {
   await openRoute(page, "connections", isMobile);
-  await expect(page.getByText("Provider connection centre")).toBeVisible();
+  await expect(page.locator("#genericTitle")).toHaveText("External connections");
+  await expect(page.locator(".nx-launch-intro b")).toHaveText("Provider connection centre");
   await expect(page.getByText(/sign in required/i)).toBeVisible();
+  await page.locator("#nxConnectionsSignIn").click();
+  await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
+  await page.getByRole("button", { name: "Continue in demo mode" }).click();
+
   await openRoute(page, "notifications", isMobile);
-  await expect(page.getByText("External notification centre")).toBeVisible();
+  await expect(page.locator("#genericTitle")).toHaveText("Notifications");
+  await expect(page.locator(".nx-launch-intro b")).toHaveText("External notification centre");
   await expect(page.getByText(/sign in required/i)).toBeVisible();
+  await page.locator("#nxNotificationsSignIn").click();
+  await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
+  await page.getByRole("button", { name: "Continue in demo mode" }).click();
 });
 
 test("mobile navigation opens and closes after route selection", async ({ page, isMobile }) => {
@@ -89,6 +107,19 @@ test("mobile layout has no document-level horizontal overflow", async ({ page, i
     }));
     expect(dimensions.content, `Horizontal overflow on route ${route}`).toBeLessThanOrEqual(dimensions.viewport + 1);
   }
+});
+
+test("static security policy restricts scripts and external connections", async ({ page }) => {
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+  expect(csp).toContain("script-src 'self'");
+  expect(csp).toContain("object-src 'none'");
+  expect(csp).toContain("base-uri 'self'");
+  expect(csp).toContain("connect-src 'self' https://eedjvenirllpcwaasbjn.supabase.co");
+  expect(csp).not.toContain("upgrade-insecure-requests");
+  expect(await page.locator('meta[name="referrer"]').getAttribute("content")).toBe("strict-origin-when-cross-origin");
+  await page.locator("#nxSignIn").click();
+  await expect(page.getByRole("heading", { name: "Sign in to your workspace" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue in demo mode" }).click();
 });
 
 test("no uncaught browser exceptions during core navigation", async ({ page, isMobile }) => {

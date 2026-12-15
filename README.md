@@ -43,12 +43,12 @@ Applied SQL migrations are tracked under `supabase/migrations/`. The current mig
 
 Static site deployed with GitHub Pages through GitHub Actions.
 
-Current project URL: https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
+Current project URL: https://rhvx13.github.io/NEXORA-CONNECT/
 
 ## External integrations, notifications, and SaaS readiness
 
-- An External Connections page lists provider setup requirements. No live provider OAuth connection is enabled; each requires a backend authorization flow and server-side token storage.
-- Notification preferences and launch checklist acknowledgements are saved in the current browser only. In-app monitoring alerts remain available in the Alerts page; outbound email, Slack, and webhook delivery are not configured.
+- The External Connections page lists Slack, HubSpot, and Salesforce setup requirements. Server-side OAuth handlers and encrypted token storage are implemented in the QA branch, but the updated functions are not deployed and no live provider credentials or sandbox round trips have been verified.
+- Notification preferences and delivery history are stored in owner-scoped Supabase tables; launch checklist acknowledgements remain local to the current browser. In-app alerts are available. Resend email and Slack delivery handlers exist in the QA branch, but no live provider configuration or delivery has been verified; custom webhooks are disabled.
 - The Plans & Billing page now provides a plan comparison, device-local plan preview, subscription status, payment configuration status, and an honest empty invoice history. The preview is not a subscription; no checkout, payment collection, recurring billing, or trial activation is implemented.
 - The Security & Launch checklist is a manual readiness tracker, not an automated penetration test or certification.
 
@@ -89,8 +89,8 @@ Remaining known security work: Supabase reports leaked-password protection disab
 
 GitHub Actions deployment run #133 completed successfully on 2026-12-14 for commit `65bbb67b5efbbd0794189074d76a56cf30144a23`, after the deployment documentation update was merged. The deployment build passed JavaScript syntax validation and all static application integrity checks before publishing.
 
-- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49192859602
-- PR #16: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/pull/16 (deployment/readiness documentation update)
+- Deployment run: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49192859602
+- PR #16: https://github.com/rhvx13/NEXORA-CONNECT/pull/16 (deployment/readiness documentation update)
 - The build completed syntax validation, static integrity checks, artifact upload, and the deploy job successfully.
 - This confirms the configured GitHub Actions deployment completed. It does not replace manual browser testing of the published site or certify every user flow.
 
@@ -100,8 +100,8 @@ A read-only source review was performed on 2026-12-14:
 
 - The GitHub Pages frontend uses the Supabase public publishable key; no service-role key was found in the reviewed browser configuration.
 - The reviewed workspace rendering paths escape user-controlled values before inserting them into HTML, and the JSON Schema Lab validates pasted samples locally in the browser.
-- Notification switches store local preferences only. They do not deliver email, Slack, or webhook messages.
-- Provider connection cards and plan tiers remain setup blueprints; no external OAuth provider or billing checkout is active.
+- Notification switches save account-scoped preferences. Resend email and Slack delivery handlers are present in the QA branch but require project-owner server secrets, deployment, and sandbox verification. Custom webhooks are disabled.
+- Provider OAuth handlers for Slack, HubSpot, and Salesforce are implemented in the QA branch but are not deployed or live-verified. Billing remains a non-transactional preview with no checkout.
 - The deployment workflow checks JavaScript syntax with `node --check` before publishing.
 
 This was a focused source review, not a complete code audit, browser-based end-to-end test, or penetration test. Manual testing on the published site and broader abuse/load testing remain necessary.
@@ -110,7 +110,7 @@ This was a focused source review, not a complete code audit, browser-based end-t
 
 GitHub Actions deployment run #140 completed successfully on 2026-12-14 for commit `cf586793abb7b03fcfe0f4ff23a81879e2e56585`. The build passed JavaScript syntax validation, static application integrity checks, artifact upload, and the GitHub Pages deploy job.
 
-- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49289009510
+- Deployment run: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49289009510
 - PR #25 added `docs/BILLING_SECURITY_TEST_PLAN.md`; it is a test plan only. Its cases have not been executed because no billing backend or payment provider is connected.
 
 ## Documentation
@@ -134,16 +134,17 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - [Billing data model blueprint](docs/BILLING_DATA_MODEL_BLUEPRINT.md) describes a proposed schema and trusted-server architecture; it is design-only and has not been applied to the database.
 - [Billing security test matrix](docs/BILLING_SECURITY_TEST_MATRIX.md) lists the original future sandbox checks. All cases are explicitly marked NOT RUN until a sandbox payment backend exists.
 - [Billing security test plan](docs/BILLING_SECURITY_TEST_PLAN.md) adds detailed workspace-isolation, checkout, webhook, subscription-lifecycle, privacy, and operational test cases. These are planned tests, not passing test evidence.
-- PR #23 merged the billing data-model blueprint. Deployment run #49234903165 completed successfully for the merged update: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49234903165
+- PR #23 merged the billing data-model blueprint. Deployment run #49234903165 completed successfully for the merged update: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49234903165
 
 
 ## Latest security regression review — 2026-12-14
 
 - PR #32 added static regression checks for browser use of `eval()`, `new Function()`, and `document.write()`, and assertions that database-backed table values and integration identifiers are escaped before HTML insertion.
 - PR #32 validation passed and the change was merged as commit `0cc385f56ea84c98e8eadcfa30ce8ab9193ce480`.
-- GitHub Pages deployment run #49398288946 completed successfully for that commit: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49398288946
+- GitHub Pages deployment run #49398288946 completed successfully for that commit: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49398288946
 - These are static source checks only. They do not prove that all runtime injection paths are safe and do not replace browser E2E tests or an independent security assessment.
 - The browser still stores the Supabase Auth session in `localStorage`. This is an acknowledged XSS exposure; changing to HttpOnly cookies requires a server-side session architecture and is not solved by static-site JavaScript alone.
+- A restrictive meta Content Security Policy and strict-origin referrer policy were added to the QA branch. The policy limits scripts to same-origin, allows only the configured Supabase project for browser connections, and blocks plugins/objects. GitHub Pages does not provide configurable response headers here, so this does not replace a server-side CSP header or `frame-ancestors` protection.
 - Current Supabase project issues include leaked-password protection disabled and `pg_net` installed in `public`. The `pg_net` warning must not be "fixed" by moving the extension without first validating the active scheduled-monitor dependency.
 - The scheduled monitor's DNS validation/fetch sequence still has a DNS-rebinding/TOCTOU limitation. A reliable fix requires an outbound proxy or an HTTP transport that pins the resolved address while preserving TLS hostname verification; ordinary hostname validation followed by native `fetch` is not sufficient.
 
@@ -156,3 +157,13 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - These channels remain inactive until an authorized project owner registers the provider apps and configures the required Edge Function secrets. See [External Connections and Notifications](docs/EXTERNAL_CONNECTIONS_NOTIFICATIONS.md).
 - Custom webhook delivery is deliberately disabled until signed requests, URL validation, and abuse controls are implemented.
 - Playwright browser tests cover desktop Chromium, Firefox, WebKit, and mobile Chromium emulation. They do not replace physical-device tests or authenticated provider sandbox tests.
+
+
+## QA security and regression update — 2026-12-15
+
+- The current QA branch includes the renamed GitHub Pages origin in browser auth redirects, OAuth return handling, and OAuth/notification CORS allowlists. Supabase Auth Site URL and allowed redirect URLs still need to be changed by the authorized project owner before deployment.
+- Salesforce OAuth uses PKCE S256 in the QA branch with an encrypted one-time verifier; a real sandbox round-trip is still required. HubSpot token exchange/refresh uses its date-versioned OAuth endpoint. Slack PKCE is not enabled.
+- Stale notification reservations are flagged for manual review after 10 minutes; ambiguous deliveries are not automatically resent.
+- Static CSP and referrer policy are now present in the QA branch. Browser sessions still use localStorage, and DNS rebinding/TOCTOU remains a monitoring launch blocker.
+- On commit `601ca76df8718593c0c0433d3b85d884f86b9a9a`, GitHub Actions passed PR validation, Edge Function type checks, and Playwright desktop Chromium, Firefox, WebKit, and mobile Chromium. Later CSP/test/documentation changes are being revalidated separately.
+- PR #43 remains open and unmerged. No QA Edge Functions have been deployed. Billing/payment work remains deferred.

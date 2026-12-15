@@ -20,7 +20,7 @@ function showPage(page){
   const overview=page==="overview";
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
   document.getElementById("genericPage").classList.toggle("hidden",overview);
-  document.querySelectorAll(".nav-link").forEach(link=>{const current=link.dataset.page===page;link.classList.toggle("active",current);if(current)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");});
+  document.querySelectorAll(".nav-link").forEach(link=>{const current=link.getAttribute("data-page")===String(page);link.classList.toggle("active",current);if(current)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");});
   const titles={guide:["User guide","Learn how to use the current NEXORA CONNECT prototype."],integrations:["Integrations","Manage your saved connector records."],tests:["API Tests","Review HEAD-based response metadata checks and run a check again."],security:["Security review","Review integration configuration and setup risks."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review access scope, data classification, risk, expiry, and approval status."],schema:["Schema Lab","Validate sample JSON responses against a JSON Schema locally in this browser."],audit:["Audit log","Review audit records available to your account."],connections:["External connections","Review supported provider connection readiness and OAuth requirements."],notifications:["Notifications","Manage alert preferences and review in-app notification delivery."],plans:["Plans & billing","Review workspace tiers and subscription readiness."],launch:["Security & launch","Track the remaining production-readiness requirements."]};
   const info=titles[page]||titles.integrations;
   document.getElementById("genericTitle").textContent=info[0];
@@ -115,9 +115,20 @@ async function nxRenderConnections(host) {
       const feedback = grid.querySelector("#nxConnectionFeedback");
       if (feedback) feedback.textContent = "Starting secure authorization…";
       try {
-        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider: button.dataset.nxConnect });
-        if (!result.redirect_url || !result.redirect_url.startsWith("https://")) throw new Error("The provider did not return a valid authorization URL.");
-        window.location.assign(result.redirect_url);
+        const provider = button.dataset.nxConnect;
+        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider });
+        let authorizationUrl;
+        try { authorizationUrl = new URL(result.redirect_url); } catch { throw new Error("The provider did not return a valid authorization URL."); }
+        const allowed = {
+          slack: { hosts: ["slack.com"], path: "/oauth/v2/authorize" },
+          hubspot: { hosts: ["app.hubspot.com"], path: "/oauth/authorize" },
+          salesforce: { hosts: ["login.salesforce.com", "test.salesforce.com"], path: "/services/oauth2/authorize" },
+        }[provider];
+        if (!allowed || authorizationUrl.protocol !== "https:" || authorizationUrl.username || authorizationUrl.password ||
+            !allowed.hosts.includes(authorizationUrl.hostname) || (authorizationUrl.port && authorizationUrl.port !== "443") || authorizationUrl.pathname !== allowed.path) {
+          throw new Error("The authorization URL did not match the selected provider's secure allowlist.");
+        }
+        window.location.assign(authorizationUrl.toString());
       } catch (error) {
         if (feedback) feedback.textContent = error.message || "Could not start provider authorization.";
         button.disabled = false;
@@ -172,8 +183,8 @@ async function nxRenderNotifications(host) {
     panel.innerHTML =
       "<form id='nxNotificationForm' class='nx-notification-form'>" +
         "<div class='nx-launch-intro'><b>Outbound alert channels</b><p>Choose where new monitoring alerts and recoveries should be delivered. Preferences are saved to your signed-in workspace.</p></div>" +
-        "<label class='nx-setting-row'><span><b>Email notifications</b><small>Send alert updates to the address below when the project owner configures the Resend delivery service.</small></span><input id='nxEmailEnabled' type='checkbox' " + (prefs.email_enabled ? "checked" : "") + "></label>" +
-        "<label class='nx-field-label' for='nxNotificationEmail'>Notification email</label><input class='nx-notification-input' id='nxNotificationEmail' type='email' maxlength='254' autocomplete='email' placeholder='name@example.com' value='" + nxSafeHtml(prefs.email_address || "") + "'>" +
+        "<label class='nx-setting-row'><span><b>Email notifications</b><small>Send alert updates only to the verified email on this workspace account after the project owner configures the Resend delivery service.</small></span><input id='nxEmailEnabled' type='checkbox' " + (prefs.email_enabled ? "checked" : "") + "></label>" +
+        "<label class='nx-field-label' for='nxNotificationEmail'>Verified account email</label><input class='nx-notification-input' id='nxNotificationEmail' type='email' maxlength='254' autocomplete='email' value='" + nxSafeHtml(nxSession.user.email || prefs.email_address || "") + "' readonly aria-readonly='true'>" +
         "<label class='nx-setting-row'><span><b>Slack notifications</b><small>" + (slackConnected ? "Send alerts to a channel in the connected Slack workspace." : "Connect Slack in External connections before enabling this channel.") + "</small></span><input id='nxSlackEnabled' type='checkbox' " + (prefs.slack_enabled ? "checked" : "") + (slackConnected ? "" : " disabled") + "></label>" +
         "<label class='nx-field-label' for='nxSlackChannel'>Slack channel</label><select class='nx-notification-input' id='nxSlackChannel' " + (slackConnected ? "" : "disabled") + ">" +
           "<option value=''>Select a channel</option>" + channelOptions +
@@ -197,7 +208,7 @@ async function nxRenderNotifications(host) {
       try {
         const emailEnabled = panel.querySelector("#nxEmailEnabled").checked;
         const emailAddress = panel.querySelector("#nxNotificationEmail").value.trim();
-        if (emailEnabled && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailAddress)) throw new Error("Enter a valid notification email address.");
+        if (emailEnabled && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) throw new Error("Enter a valid notification email address.");
         const slackEnabled = panel.querySelector("#nxSlackEnabled").checked;
         const slackChannel = panel.querySelector("#nxSlackChannel").value;
         if (slackEnabled && (!slackConnected || !slackChannel)) throw new Error("Connect Slack and select a channel before enabling Slack notifications.");
@@ -240,7 +251,7 @@ function renderBusinessPage(page){
  const host=document.getElementById("genericContent");if(!host)return;
  const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  if(page==="guide"){
-  host.innerHTML="<div class='nx-launch-intro'><b>Welcome to NEXORA CONNECT</b><p>This workspace stores integration records and monitors public HTTPS health endpoints. It is an early-stage prototype, not a fully connected third-party integration platform.</p></div><div class='nx-settings-list'><article class='nx-provider-card'><h3>1. Create an account</h3><p>Use Sign in, choose Create account, enter an email address you control, and confirm it if requested.</p></article><article class='nx-provider-card'><h3>2. Add an integration</h3><p>Choose Add integration, enter a service name, and optionally provide a public HTTPS health endpoint that you own or are authorized to monitor. Never enter passwords, API keys, or private URLs.</p></article><article class='nx-provider-card'><h3>3. Enable monitoring</h3><p>Enable scheduled monitoring only when a suitable endpoint is supplied. Checks use HEAD requests and record status and latency; they do not inspect response bodies or validate JSON schemas.</p></article><article class='nx-provider-card'><h3>4. Review results</h3><p>Use Integrations, API Tests, Events, and Alerts to review saved records and recorded monitoring results. Alerts are currently in-app only.</p></article><article class='nx-provider-card'><h3>5. Understand current limits</h3><p>External OAuth, Slack/email/webhook delivery, and payment checkout are not active. Permission mappings are governance notes, not permissions enforced at third-party services. The Security Review page is not a penetration test.</p></article></div><div class='nx-launch-note'><b>More documentation</b><p><a href='docs/USER_GUIDE.md' target='_blank' rel='noopener'>Open the full user guide</a> · <a href='docs/RELEASE_TEST_CHECKLIST.md' target='_blank' rel='noopener'>Open the release test checklist</a> · <a href='docs/PRODUCTION_READINESS.md' target='_blank' rel='noopener'>Open production readiness plan</a></p></div>";
+  host.innerHTML="<div class='nx-launch-intro'><b>Welcome to NEXORA CONNECT</b><p>This workspace stores integration records and monitors public HTTPS health endpoints. It is an early-stage prototype, not a fully connected third-party integration platform.</p></div><div class='nx-settings-list'><article class='nx-provider-card'><h3>1. Create an account</h3><p>Use Sign in, choose Create account, enter an email address you control, and confirm it if requested.</p></article><article class='nx-provider-card'><h3>2. Add an integration</h3><p>Choose Add integration, enter a service name, and optionally provide a public HTTPS health endpoint that you own or are authorized to monitor. Never enter passwords, API keys, or private URLs.</p></article><article class='nx-provider-card'><h3>3. Enable monitoring</h3><p>Enable scheduled monitoring only when a suitable endpoint is supplied. Checks use HEAD requests and record status and latency; they do not inspect response bodies or validate JSON schemas.</p></article><article class='nx-provider-card'><h3>4. Review results</h3><p>Use Integrations, API Tests, Events, and Alerts to review saved records and recorded monitoring results. External email and Slack alerts can be delivered after the project owner completes server-side provider setup and verifies delivery.</p></article><article class='nx-provider-card'><h3>5. Understand current limits</h3><p>Slack, HubSpot, and Salesforce OAuth flows plus email/Slack notification delivery are implemented in the backend, but require authorized project-owner secrets and real provider testing. Custom webhooks and payment checkout are not available. Permission mappings are governance notes, not permissions enforced at third-party services. The Security Review page is not a penetration test.</p></article></div><div class='nx-launch-note'><b>More documentation</b><p><a href='docs/USER_GUIDE.md' target='_blank' rel='noopener'>Open the full user guide</a> · <a href='docs/RELEASE_TEST_CHECKLIST.md' target='_blank' rel='noopener'>Open the release test checklist</a> · <a href='docs/PRODUCTION_READINESS.md' target='_blank' rel='noopener'>Open production readiness plan</a></p></div>";
   return;
  }
  if(page==="connections"){
