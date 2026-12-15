@@ -25,5 +25,7 @@ jobs:
           node --check supabase.js
       - name: Run static application integrity checks
         run: node scripts/smoke-check.mjs
+      - name: Run security regression assertions
+        run: node tests/security/client-secrets.mjs
       - name: Check patch whitespace
         run: git diff --check origin/main...HEAD
