@@ -134,7 +134,12 @@ async function finishCallback(url: URL) {
   if (!validProvider(providerValue) || !code || !state || state.length > 256) return redirect("error", "", "invalid_callback");
   const provider = providerValue;
   const stateHash = await sha256(state);
-  const rows = await rest("provider_oauth_states?select=id,owner_id,provider,expires_at&state_hash=eq." + stateHash + "&provider=eq." + provider + "&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
+  // Salesforce can enforce PKCE for the web-server authorization-code flow. Its verifier
+  // is encrypted inside the one-time state record; other provider OAuth app flows remain unchanged.
+  const stateFilter = provider === "salesforce"
+    ? "state_hash=like." + stateHash + ".%25"
+    : "state_hash=eq." + stateHash;
+  const rows = await rest("provider_oauth_states?select=id,owner_id,provider,expires_at,state_hash&" + stateFilter + "&provider=eq." + provider + "&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
   const candidate = Array.isArray(rows) ? rows[0] : null;
   if (!candidate) return redirect("error", provider, "state_expired_or_invalid");
 
@@ -156,6 +161,11 @@ async function finishCallback(url: URL) {
       grant_type: "authorization_code", code, redirect_uri: CALLBACK_URL,
       client_id: cfg.clientId, client_secret: cfg.clientSecret,
     });
+    if (provider === "salesforce") {
+      const stateParts = String(saved.state_hash ?? "").split(".");
+      if (stateParts.length !== 3 || stateParts[0] !== stateHash) throw new Error("PKCE state is incomplete.");
+      form.set("code_verifier", await decryptSecret(stateParts[1], stateParts[2]));
+    }
     const response = await fetch(cfg.tokenUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form });
     const tokens = await response.json().catch(() => ({}));
     if (!response.ok || !tokens.access_token || (provider === "slack" && tokens.ok !== true)) return redirect("error", provider, "token_exchange_failed");
@@ -222,9 +232,17 @@ Deno.serve(async (req: Request) => {
       }
       const state = randomToken(32);
       const stateHash = await sha256(state);
+      let storedStateHash = stateHash;
+      let codeChallenge = "";
+      if (provider === "salesforce") {
+        const verifier = randomToken(64);
+        codeChallenge = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+        const encryptedVerifier = await encryptSecret(verifier);
+        storedStateHash = stateHash + "." + encryptedVerifier.ciphertext + "." + encryptedVerifier.iv;
+      }
       await rest("provider_oauth_states", {
         method: "POST", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ owner_id: user.id, provider, state_hash: stateHash, expires_at: new Date(Date.now() + 10 * 60_000).toISOString() }),
+        body: JSON.stringify({ owner_id: user.id, provider, state_hash: storedStateHash, expires_at: new Date(Date.now() + 10 * 60_000).toISOString() }),
       });
       const authUrl = new URL(cfg.authorizeUrl);
       authUrl.searchParams.set("client_id", cfg.clientId);
@@ -232,6 +250,10 @@ Deno.serve(async (req: Request) => {
       authUrl.searchParams.set("response_type", "code");
       authUrl.searchParams.set("state", state);
       authUrl.searchParams.set("scope", cfg.scopes);
+      if (provider === "salesforce") {
+        authUrl.searchParams.set("code_challenge", codeChallenge);
+        authUrl.searchParams.set("code_challenge_method", "S256");
+      }
       return json({ redirect_url: authUrl.toString() });
     }
     if (action === "channels") {
