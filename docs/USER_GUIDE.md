@@ -6,7 +6,7 @@ NEXORA CONNECT is an early-stage workspace for saving integration records and mo
 
 Visit the published app:
 
-https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/
+https://rhvx13.github.io/NEXORA-CONNECT/
 
 The dashboard can be viewed in demo mode. Demo mode is for exploring the interface; it does not represent a signed-in customer's private workspace.
 
