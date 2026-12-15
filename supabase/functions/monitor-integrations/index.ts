@@ -1,5 +1,7 @@
 function json(body: unknown, status=200) { return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}}); }
-// Fail closed until outbound requests use a DNS-pinned egress transport.\nconst MONITOR_EGRESS_BLOCKED = true;\nconst baseUrl=Deno.env.get("SUPABASE_URL")!; const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Fail closed until outbound requests use a DNS-pinned egress transport.
+const MONITOR_EGRESS_BLOCKED = true;
+const baseUrl=Deno.env.get("SUPABASE_URL")!; const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const headers={apikey:serviceKey,Authorization:"Bearer "+serviceKey,"Content-Type":"application/json"};
 async function api(path:string,init:RequestInit={}) { const r=await fetch(baseUrl+"/rest/v1/"+path,{...init,headers:{...headers,...(init.headers||{})}}); const raw=await r.text(); let d:any=null; try{d=raw?JSON.parse(raw):null;}catch{d=raw;} if(!r.ok)throw new Error("Database request failed ("+r.status+"): "+(d?.message||d?.hint||"unknown error")); return d; }
 async function addEvent(id:string,type:string,severity:string,message:string){await api("integration_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({integration_id:id,event_type:type,severity,message})});}
