@@ -26,3 +26,22 @@ assert.deepEqual(
   `Server-only secrets must never be embedded in browser-facing files:\n${violations.join("\n")}`,
 );
 console.log(`Security source check passed: ${frontendFiles.length} browser-facing files contain no server-only secret markers.`);
+
+const oauthSource = await readFile(new URL("../../supabase/functions/provider-oauth/index.ts", import.meta.url), "utf8");
+assert.match(oauthSource, /state_hash=eq\.\"? \+ stateHash|state_hash=eq\.\"?\s*\+\s*stateHash/, "OAuth callbacks must bind state lookup to its SHA-256 hash");
+assert.match(oauthSource, /method:\s*"DELETE"[\s\S]*?Prefer:\s*"return=representation"/, "OAuth state must be consumed with a representation-returning atomic delete");
+assert.match(oauthSource, /if\s*\(!saved\)\s*return redirect\("error", provider, "state_expired_or_invalid"\)/, "OAuth code exchange must stop when another callback already consumed the state");
+
+const notificationSource = await readFile(new URL("../../supabase/functions/notification-dispatch/index.ts", import.meta.url), "utf8");
+assert.match(notificationSource, /async function verifiedAccountEmail\(ownerId: string\)/, "Email delivery must resolve the account email server-side");
+assert.match(notificationSource, /user\.email_confirmed_at/, "Email delivery must require a confirmed account email");
+assert.match(notificationSource, /preferences\.email_address\.trim\(\)\.toLowerCase\(\) !== verifiedEmail\.trim\(\)\.toLowerCase\(\)/, "Email delivery must reject an address that differs from the verified account email");
+assert.match(notificationSource, /to:\s*\[verifiedEmail\]/, "Email delivery must target only the verified account email");
+assert.match(notificationSource, /req\.headers\.get\("Authorization"\) !== "Bearer " \+ SERVICE_KEY/, "Internal alert dispatch must require the service-role bearer token");
+assert.match(notificationSource, /const user = await userFromRequest\(req\)/, "User-triggered test notifications must authenticate the caller");
+
+const monitorSource = await readFile(new URL("../../supabase/functions/monitor-integrations/index.ts", import.meta.url), "utf8");
+assert.match(monitorSource, /verify_nexora_monitor_token/, "Scheduled monitoring must verify its dedicated monitor token");
+assert.match(monitorSource, /redirect:\s*"manual"/, "Monitoring must not automatically follow redirects to unvalidated destinations");
+
+console.log("Server security regression checks passed: OAuth state consumption, verified-email delivery, authenticated dispatch, and monitor token/redirect guards.");
