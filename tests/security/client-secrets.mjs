@@ -28,7 +28,6 @@ assert.deepEqual(
 console.log(`Security source check passed: ${frontendFiles.length} browser-facing files contain no server-only secret markers.`);
 
 const oauthSource = await readFile(new URL("../../supabase/functions/provider-oauth/index.ts", import.meta.url), "utf8");
-assert.match(oauthSource, /state_hash=eq\.\"? \+ stateHash|state_hash=eq\.\"?\s*\+\s*stateHash/, "OAuth callbacks must bind state lookup to its SHA-256 hash");
 assert.match(oauthSource, /method:\s*"DELETE"[\s\S]*?Prefer:\s*"return=representation"/, "OAuth state must be consumed with a representation-returning atomic delete");
 assert.match(oauthSource, /if\s*\(!saved\)\s*return redirect\("error", provider, "state_expired_or_invalid"\)/, "OAuth code exchange must stop when another callback already consumed the state");
 
@@ -62,5 +61,22 @@ assert.match(monitorSource, /if\(a===192&&b===168\)return false/, "Monitoring mu
 assert.match(monitorSource, /if\(first<0x2000\|\|first>0x3fff\)return false/, "Monitoring must allow only IPv6 global-unicast space");
 assert.match(monitorSource, /if\(first===0x2001&&\(second<=0x01ff\|\|second===0x0db8\)\)return false/, "Monitoring must reject IPv6 special-use and documentation ranges");
 assert.match(monitorSource, /fetch\(u,\{method:\"HEAD\",redirect:\"manual\",signal:AbortSignal\.timeout\(7000\)/, "Monitoring must use bounded HEAD requests without following redirects");
+
+
+assert.match(oauthSource, /const stateHash = await sha256\\(state\\)/, "OAuth callbacks must hash returned state before lookup");
+assert.match(oauthSource, /state_hash=like\\."? \\+ stateHash/, "Salesforce OAuth state lookup must bind the hashed state prefix");
+assert.match(oauthSource, /code_challenge_method", "S256"/, "Salesforce authorization must use PKCE S256");
+assert.match(oauthSource, /encryptSecret\\(verifier\\)/, "The Salesforce PKCE verifier must be encrypted before persistence");
+assert.match(oauthSource, /form\\.set\\("code_verifier", await decryptSecret\\(/, "Salesforce token exchange must submit the decrypted PKCE verifier");
+assert.match(oauthSource, /state_hash=eq\\."? \\+ encodeURIComponent\\(candidate\\.state_hash\\)/, "OAuth state deletion must consume the exact one-time state row");
+
+const frontendConfig = await readFile(new URL("../../supabase.js", import.meta.url), "utf8");
+const notificationFunction = await readFile(new URL("../../supabase/functions/notification-dispatch/index.ts", import.meta.url), "utf8");
+for (const [file, source] of [["supabase.js", frontendConfig], ["provider-oauth", oauthSource], ["notification-dispatch", notificationFunction]]) {
+  assert.ok(!source.includes("hdhdjdjdjdj966-glitch"), file + " must not retain the old GitHub Pages owner");
+}
+assert.match(frontendConfig, /https:\\/\\/rhvx13\\.github\\.io\\/NEXORA-CONNECT\\//, "Auth redirects must use the renamed GitHub Pages origin");
+assert.match(oauthSource, /Access-Control-Allow-Origin": "https:\\/\\/rhvx13\\.github\\.io"/, "OAuth CORS must allow only the renamed GitHub Pages origin");
+assert.match(notificationFunction, /Access-Control-Allow-Origin": "https:\\/\\/rhvx13\\.github\\.io"/, "Notification CORS must allow only the renamed GitHub Pages origin");
 
 console.log("Server security regression checks passed: OAuth state consumption, verified-email delivery, authenticated dispatch, and monitor token/redirect guards.");
