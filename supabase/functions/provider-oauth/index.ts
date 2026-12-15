@@ -22,7 +22,7 @@ function redirect(status: string, provider = "", message = "") {
 }
 function base64(bytes: Uint8Array) { return btoa(String.fromCharCode(...bytes)); }
 function fromBase64(value: string) { return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }
-function base64url(bytes: Uint8Array) { return base64(bytes).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, ""); }
+function base64url(bytes: Uint8Array) { return base64(bytes).split("+").join("-").split("/").join("_").split("=").join(""); }
 function randomToken(size = 32) { const bytes = new Uint8Array(size); crypto.getRandomValues(bytes); return base64url(bytes); }
 async function sha256(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
