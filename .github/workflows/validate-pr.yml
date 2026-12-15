@@ -3,6 +3,8 @@ name: Validate pull requests
 on:
   pull_request:
     branches: ["main"]
+  push:
+    branches: ["qa/playwright-coverage-after-oauth"]
 
 permissions:
   contents: read
