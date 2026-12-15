@@ -115,6 +115,7 @@ test("static security policy restricts scripts and external connections", async 
   expect(csp).toContain("object-src 'none'");
   expect(csp).toContain("base-uri 'self'");
   expect(csp).toContain("connect-src 'self' https://eedjvenirllpcwaasbjn.supabase.co");
+  expect(csp).not.toContain("upgrade-insecure-requests");
   expect(await page.locator('meta[name="referrer"]').getAttribute("content")).toBe("strict-origin-when-cross-origin");
   await page.locator("#nxSignIn").click();
   await expect(page.getByRole("heading", { name: "Sign in to your workspace" })).toBeVisible();
