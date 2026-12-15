@@ -71,7 +71,8 @@ test("authentication dialog switches modes and can return to demo", async ({ pag
 
 test("external connections and notification pages state their real setup status", async ({ page, isMobile }) => {
   await openRoute(page, "connections", isMobile);
-  await expect(page.locator("#genericTitle")).toHaveText("External connections");\n  await expect(page.locator(".nx-launch-intro b")).toHaveText("Provider connection centre");
+  await expect(page.locator("#genericTitle")).toHaveText("External connections");
+  await expect(page.locator(".nx-launch-intro b")).toHaveText("Provider connection centre");
   await expect(page.getByText(/sign in required/i)).toBeVisible();
   await page.locator("#nxConnectionsSignIn").click();
   await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
