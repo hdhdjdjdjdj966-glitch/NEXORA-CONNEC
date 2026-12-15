@@ -125,9 +125,9 @@ for (const match of formControls) {
 }
 
 
-const buttonTags = [...browserSource.matchAll(/<button\\b([^>]*)>/gi)];
+const buttonTags = [...browserSource.matchAll(/<button\b([^>]*)>/gi)];
 for (const [index, match] of buttonTags.entries()) {
-  check(/\\btype\\s*=\\s*["'](?:button|submit|reset)["']/i.test(match[1]), "Button #" + (index + 1) + " must declare an explicit button, submit, or reset type.");
+  check(/\btype\s*=\s*["'](?:button|submit|reset)["']/i.test(match[1]), "Button #" + (index + 1) + " must declare an explicit button, submit, or reset type.");
 }
 
 if (failures.length) {
