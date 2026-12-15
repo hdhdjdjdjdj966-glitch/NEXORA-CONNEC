@@ -55,20 +55,21 @@ Unused indexes are not automatically unsafe. Review query plans and real workloa
 
 ## Track C — External providers and notifications
 
-No third-party OAuth connection or outbound notification delivery is currently active. The connection centre is a readiness catalogue only.
+Server-side OAuth and email/Slack delivery workflows are present in the codebase, but live provider operation is not verified until authorized project-owner credentials are configured and end-to-end tests pass. The UI reports missing provider settings rather than claiming a connection is active.
 
-For each provider, a production implementation needs:
-- A maintained backend endpoint; never put OAuth client secrets or provider access tokens in GitHub Pages JavaScript.
-- A registered provider application, verified redirect URI, state validation, PKCE where supported, and strict callback allowlists.
-- Least-privilege scopes, encrypted server-side token storage, token refresh, revocation/disconnect, and audit events.
-- Owner-scoped connection records, error handling, provider rate limits, retries, and monitoring.
-- A test workspace and documented consent before connecting a real account.
+Implemented in code:
+- OAuth start and callback handlers for Slack, HubSpot, and Salesforce, with random state values stored as hashes and short expiry.
+- Server-side token encryption using AES-GCM, token refresh handling, and owner-scoped disconnect operations.
+- Account-scoped email/Slack notification preferences, test delivery, bounded retries, and persisted delivery-attempt history.
+- Scheduled monitoring dispatches opened and resolved alerts to the notification worker.
 
-For outbound email, Slack, or webhooks:
-- A verified delivery provider and server-side worker.
-- Signed webhook payloads, timestamp validation, replay protection, retries, idempotency, delivery logs, and secret rotation.
-- A clear opt-in/opt-out path and notification preference handling.
-- Never accept arbitrary webhook destinations without SSRF protection and ownership validation.
+Remaining before production:
+- Register and configure each provider application, verify redirect URIs, validate callback behavior against provider sandboxes, and add PKCE where supported.
+- Verify least-privilege scopes, token rotation/revocation behavior, rate limits, audit coverage, and failure recovery with real provider test workspaces.
+- Configure a verified Resend sender and verify email delivery; connect Slack, verify bot scopes and channel membership, and test real alert/recovery delivery.
+- Add idempotent delivery processing and stronger queue/backoff behavior before relying on notifications operationally.
+- Custom webhook delivery is not implemented. Do not accept arbitrary destinations without SSRF protection, destination ownership checks, signed payloads, replay protection, and secret rotation.
+- Never put OAuth client secrets or provider access tokens in GitHub Pages JavaScript; an authorized project owner must configure them as server-side Supabase secrets.
 
 ## Track D — Plans and billing
 
