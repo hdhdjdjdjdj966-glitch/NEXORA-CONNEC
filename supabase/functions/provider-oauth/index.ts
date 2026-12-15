@@ -1,9 +1,9 @@
 const BASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const APP_URL = "https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/";
+const APP_URL = "https://rhvx13.github.io/NEXORA-CONNECT/";
 const CALLBACK_URL = BASE_URL + "/functions/v1/provider-oauth";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://hdhdjdjdj966-glitch.github.io",
+  "Access-Control-Allow-Origin": "https://rhvx13.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
