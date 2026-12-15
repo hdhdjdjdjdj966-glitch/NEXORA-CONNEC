@@ -73,8 +73,8 @@ If the link is expired, request a new one. Never share a password-reset link.
 ## 7. Current limitations
 
 NEXORA CONNECT is a prototype and is not presented as production-ready:
-- No live Slack, email, or webhook message delivery.
-- No external provider OAuth connections.
+- OAuth and outbound email/Slack delivery code is implemented, but live provider operation is not confirmed until authorized project-owner credentials are configured and end-to-end delivery tests pass.
+- Custom webhook delivery is not implemented.
 - No payment checkout, paid subscription, or billing system.
 - Permission mappings are manually maintained notes and are not enforced by third-party providers.
 - Schema Lab is local sample validation, not live response inspection.
@@ -85,4 +85,4 @@ Before using real customer or business data, complete the release test checklist
 
 ## 7. Production readiness
 
-The current prototype scope, verified security controls, open security findings, provider-connection requirements, and billing prerequisites are documented in [Production Readiness](PRODUCTION_READINESS.md). OAuth, outbound notifications, and payment checkout are not active. Do not enter provider secrets or payment details into the browser app.
+The current prototype scope, verified security controls, open security findings, provider-connection requirements, and billing prerequisites are documented in [Production Readiness](PRODUCTION_READINESS.md). OAuth and email/Slack notification workflows are implemented but require server-side provider configuration and live verification. Custom webhooks and payment checkout are not active. Never enter provider secrets or payment details into the browser app.
