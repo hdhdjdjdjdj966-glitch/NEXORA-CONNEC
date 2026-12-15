@@ -140,3 +140,17 @@ Three unused-index notices were informational only. Do not drop indexes without 
 ### Latest deployment
 
 Commit `0cc385f56ea84c98e8eadcfa30ce8ab9193ce480` passed the build/static-integrity job and the GitHub Pages deployment job in run #49398288946. This confirms the deployment workflow completed, not manual testing of every route or authentication flow.
+
+## OAuth provider security compatibility — reviewed 2026-12-15
+
+The current server-side authorization-code implementation uses a confidential-client exchange with a server-held provider client secret. It does **not** currently generate, persist, or submit PKCE code verifiers.
+
+- **Salesforce:** PKCE is supported for the web-server authorization-code flow. Salesforce documents that PKCE is required when the External Client App or Connected App security policy requires it, and recommends PKCE even for private clients. The current NEXORA flow is not compatible with a Salesforce app configured to require PKCE. Keep that policy disabled for any sandbox test of the current implementation, or implement and verify PKCE before enabling the policy. Reference: https://developer.salesforce.com/docs/analytics/sdk/guide/sdk-access-token.html and https://developer.salesforce.com/docs/platform/secure-coding/guide/secure-coding-choose-secure-oauth-flow.html
+- **Slack:** Slack supports optional PKCE, but enabling it in Slack app settings is a one-way change without contacting Slack Support. It also changes refresh-token lifecycle requirements. Do not enable it for the NEXORA Slack app until the application implements and tests the complete verifier lifecycle. Reference: https://docs.slack.dev/authentication/using-pkce/
+- **HubSpot:** the PKCE guidance found in HubSpot's documentation is specifically for its remote MCP server. It is not evidence that the standard HubSpot app OAuth flow used here requires PKCE. Do not apply MCP-specific requirements to this integration without confirming the standard app OAuth contract. Reference: https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server
+
+Implementation prerequisite: add a protected, short-lived verifier field to OAuth state storage (or an equivalent server-side state store), bind it to the one-time state record, consume it atomically with that state, and submit it only to the matching provider token endpoint. Never put the verifier in browser storage or callback URLs. Add provider-specific tests before enabling any provider's PKCE-required setting.
+
+## Notification delivery semantics
+
+The current notification worker retries provider sends and records each attempt, but it does not reserve a unique delivery key or atomically claim a logical alert/channel/event. Therefore it does **not** guarantee exactly-once delivery; repeated dispatches or an ambiguous provider timeout may result in duplicate messages. Idempotent delivery processing remains a launch requirement. Do not describe alert delivery as "once" until the database and worker implement and pass concurrency, retry, and duplicate-dispatch tests.
