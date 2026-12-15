@@ -681,3 +681,29 @@ tbody tr:hover{background:#1b2c4559}
 .nx-billing-disclaimer p{margin:5px 0 0;color:#9bacc3;font-size:12px;line-height:1.65}
 @media(max-width:900px){.nx-billing-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-billing-plan-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.nx-billing-current{align-items:flex-start;flex-direction:column;padding:18px}.nx-billing-current-value{text-align:left}.nx-billing-stat-grid{grid-template-columns:1fr 1fr}.nx-billing-locked{align-items:flex-start;flex-wrap:wrap}.nx-billing-locked .nx-status-pill{margin-left:52px}}
+
+/* External provider connections and outbound notification settings */
+.nx-provider-detail{min-height:0!important;margin:10px 0 5px!important;color:#40546f!important;overflow-wrap:anywhere}
+.nx-provider-scopes{display:block;color:#718198;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.nx-provider-actions{display:flex;gap:8px;align-items:center;margin-top:14px}
+.nx-provider-actions button{min-height:38px}
+.nx-provider-actions button:disabled{opacity:.55;cursor:not-allowed}
+.nx-notification-form{display:grid;gap:12px;margin-bottom:22px}
+.nx-notification-form .nx-setting-row{border:1px solid #dce4ef;border-radius:12px;background:#fff;margin:0}
+.nx-field-label{display:block;margin:3px 0 -5px;color:#263c59;font-size:12px;font-weight:700}
+.nx-notification-input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd7e6;border-radius:9px;background:#fff;color:#1d2e47;font:inherit;font-size:13px}
+.nx-notification-input:focus{outline:2px solid #8db4ed;outline-offset:1px}
+.nx-notification-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:5px}
+.nx-notification-actions button{min-height:42px}
+.nx-inline-hint,.nx-inline-error{margin:0;color:#657790;font-size:11px;line-height:1.5}
+.nx-inline-hint a{color:#235da5;font-weight:700}
+.nx-inline-error,.nx-delivery-error{display:block;color:#a33b35;font-size:11px;line-height:1.5;margin-top:4px}
+.nx-notification-history{display:grid;gap:10px;margin:22px 0}
+.nx-notification-history .table-wrap{overflow-x:auto}
+.nx-notification-history table{min-width:560px}
+.nx-notification-history td{vertical-align:top}
+@media(max-width:600px){
+ .nx-provider-actions,.nx-notification-actions{display:grid;grid-template-columns:1fr}
+ .nx-provider-actions button,.nx-notification-actions button{width:100%}
+ .nx-notification-form .nx-setting-row{align-items:flex-start}
+}
