@@ -29,7 +29,7 @@ async function sha256(value: string) {
   return [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, "0")).join("");
 }
 function config(provider: Provider) {
-  const salesforceBase = (Deno.env.get("SALESFORCE_AUTH_BASE_URL") ?? "https://login.salesforce.com").replace(/\\/+$/, "");
+  const salesforceBase = (Deno.env.get("SALESFORCE_AUTH_BASE_URL") ?? "https://login.salesforce.com").replace(/\/+$/, "");
   if (salesforceBase !== "https://login.salesforce.com" && salesforceBase !== "https://test.salesforce.com") {
     throw new Error("Salesforce auth base must be login.salesforce.com or test.salesforce.com.");
   }
