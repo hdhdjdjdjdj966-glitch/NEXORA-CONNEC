@@ -50,5 +50,8 @@ assert.match(notificationSource, /const user = await userFromRequest\(req\)/, "U
 const monitorSource = await readFile(new URL("../../supabase/functions/monitor-integrations/index.ts", import.meta.url), "utf8");
 assert.match(monitorSource, /verify_nexora_monitor_token/, "Scheduled monitoring must verify its dedicated monitor token");
 assert.match(monitorSource, /redirect:\s*"manual"/, "Monitoring must not automatically follow redirects to unvalidated destinations");
+assert.match(monitorSource, /async function validateHost\(host:string\)/, "Monitoring must validate destination hostnames before outbound requests");
+assert.match(monitorSource, /Deno\.resolveDns\(normalized,"A"\),Deno\.resolveDns\(normalized,"AAAA"\)/, "Monitoring must inspect both IPv4 and IPv6 DNS answers");
+assert.match(monitorSource, /ips\.some\(ip=>ip\.includes\(": "\)\?\!publicV6\(ip\):\!publicV4\(ip\)\)|ips\.some\(ip=>ip\.includes\(": "\)\?\!publicV6\(ip\):\!publicV4\(ip\)\)/, "Monitoring must reject any DNS answer outside permitted public ranges");
 
 console.log("Server security regression checks passed: OAuth state consumption, verified-email delivery, authenticated dispatch, and monitor token/redirect guards.");
