@@ -52,6 +52,8 @@ assert.match(monitorSource, /verify_nexora_monitor_token/, "Scheduled monitoring
 assert.match(monitorSource, /redirect:\s*"manual"/, "Monitoring must not automatically follow redirects to unvalidated destinations");
 assert.match(monitorSource, /async function validateHost\(host:string\)/, "Monitoring must validate destination hostnames before outbound requests");
 assert.match(monitorSource, /Deno\.resolveDns\(normalized,"A"\),Deno\.resolveDns\(normalized,"AAAA"\)/, "Monitoring must inspect both IPv4 and IPv6 DNS answers");
-assert.match(monitorSource, /ips\.some\(ip=>ip\.includes\(": "\)\?\!publicV6\(ip\):\!publicV4\(ip\)\)|ips\.some\(ip=>ip\.includes\(": "\)\?\!publicV6\(ip\):\!publicV4\(ip\)\)/, "Monitoring must reject any DNS answer outside permitted public ranges");
+assert.ok(monitorSource.includes('ips.some(ip=>ip.includes(":")?!publicV6(ip):!publicV4(ip))'), "Monitoring must reject any DNS answer outside permitted public ranges");
+assert.match(monitorSource, /u\.protocol!==\"https:\"\|\|u\.username\|\|u\.password\|\|\(u\.port&&u\.port!==\"443\"\)/, "Monitoring must reject non-HTTPS URLs, embedded credentials, and nonstandard ports");
+assert.match(monitorSource, /AbortSignal\.timeout\(7000\)/, "Monitoring requests must have a bounded timeout");
 
 console.log("Server security regression checks passed: OAuth state consumption, verified-email delivery, authenticated dispatch, and monitor token/redirect guards.");
