@@ -57,7 +57,7 @@ async function sendEmail(preferences: any, subject: string, message: string) {
   const key = Deno.env.get("RESEND_API_KEY") ?? "";
   const from = Deno.env.get("NEXORA_FROM_EMAIL") ?? "";
   if (!key || !from) throw new Error("Email delivery is not configured by the project owner.");
-  if (typeof preferences.email_address !== "string" || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(preferences.email_address)) throw new Error("Add a valid notification email address.");
+  if (typeof preferences.email_address !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(preferences.email_address)) throw new Error("Add a valid notification email address.");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
