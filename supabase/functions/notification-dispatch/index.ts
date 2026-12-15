@@ -42,16 +42,17 @@ async function userFromRequest(req: Request) {
   return user;
 }
 function escapeText(value: string) { return value.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!)); }
-async function retrySend(send: () => Promise<void>) {
-  let last = "Delivery failed.";
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try { await send(); return { status: "sent", attempts: attempt, error: null }; }
-    catch (error) {
-      last = error instanceof Error ? error.message : "Delivery failed.";
-      if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 600));
-    }
+async function attemptSend(send: () => Promise<void>) {
+  // A provider timeout can mean the remote service accepted the message but
+  // its response was lost. Do not retry an ambiguous send automatically:
+  // that can create duplicate emails or Slack messages.
+  try {
+    await send();
+    return { status: "sent", attempts: 1, error: null };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Delivery failed.";
+    return { status: "failed", attempts: 1, error: message.slice(0, 500) };
   }
-  return { status: "failed", attempts: 3, error: last.slice(0, 500) };
 }
 async function verifiedAccountEmail(ownerId: string) {
   if (!BASE_URL || !SERVICE_KEY) throw new Error("Server configuration is unavailable.");
@@ -178,7 +179,7 @@ async function deliver(ownerId: string, preferences: any, alertId: string | null
       results.push({ channel, ...skipped });
       continue;
     }
-    const result = await retrySend(async () => {
+    const result = await attemptSend(async () => {
       if (channel === "email") await sendEmail(ownerId, preferences, title, message);
       else await sendSlack(ownerId, preferences, message);
     });
