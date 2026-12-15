@@ -1,6 +1,6 @@
 # NEXORA CONNECT — Final Release Gate
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-15
 Reviewed production commit: `671abba36ceeb8c443e7e98f93a84fc6f0fff19d`
 
 This is the authoritative release checklist for the current prototype. A checked item means there is recorded evidence; an item marked BLOCKED or NOT RUN must not be described as complete. Passing GitHub Pages CI is not proof of production security or end-to-end behavior.
@@ -48,8 +48,8 @@ Static source checks do not close these requirements.
 
 - [x] Scheduled HEAD-based endpoint monitoring and in-app alert state exist in the current prototype.
 - [ ] Verify monitoring against owner-controlled endpoints under normal, failure, timeout, redirect, and recovery conditions.
-- [ ] Implement provider OAuth through a trusted backend, including registered apps, exact redirect allowlists, state/PKCE validation, encrypted token storage, refresh, revoke, and audit.
-- [ ] Implement outbound email/Slack/webhook delivery with opt-in controls, signed requests, replay protection, retries, idempotency, delivery logs, and secret rotation.
+- [ ] Complete provider OAuth validation with real provider sandbox apps. Salesforce PKCE S256 is implemented in the QA branch; Slack and ordinary HubSpot OAuth PKCE support remains unverified. Verify registered apps, exact redirect allowlists, encrypted token storage, refresh, revoke, and audit.
+- [ ] Complete live email/Slack delivery tests and add lease-based recovery/reconciliation for interrupted or ambiguous sends. Current idempotency suppresses duplicate claims but is not exactly-once delivery. Custom webhooks are not implemented.
 - [ ] Add operational dashboards, alert routing, on-call ownership, and tested recovery procedures.
 
 The External Connections catalogue and local notification preferences are not live provider integrations or outbound delivery.
@@ -66,7 +66,7 @@ The External Connections catalogue and local notification preferences are not li
 
 No payment processor, checkout, live subscription, or invoice issuance is currently implemented. Do not collect card details in NEXORA.
 
-## Release decision
+## QA branch changes — NOT DEPLOYED\n\n- GitHub username references and browser/Auth redirect URLs have been updated to `rhvx13` in the QA branch. The Supabase Auth Site URL and redirect allowlist still require owner-side confirmation.\n- OAuth and notification CORS allowlists and the OAuth callback return URL now use the renamed GitHub Pages origin in the QA branch.\n- Salesforce OAuth PKCE S256 has been added to the QA branch with encrypted, one-time verifier storage.\n- The latest QA code changes have no recorded CI run yet. The latest confirmed passing CI is for the earlier documentation-only head, not these subsequent code changes.\n- Live Supabase functions remain at `provider-oauth` v2, `notification-dispatch` v1, and `monitor-integrations` v9; no QA functions have been deployed.\n- DNS rebinding/TOCTOU remains unresolved because DNS answers are not pinned to the outbound connection.\n\n## Release decision
 
 **Current decision: NOT APPROVED for production customers or paid subscriptions.**
 
