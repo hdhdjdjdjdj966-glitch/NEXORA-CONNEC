@@ -147,7 +147,7 @@ async function finishCallback(url: URL) {
   // deletes the still-valid row may exchange the authorization code.
   const consumed = await rest(
     "provider_oauth_states?id=eq." + encodeURIComponent(candidate.id) +
-      "&state_hash=eq." + stateHash +
+      "&state_hash=eq." + encodeURIComponent(candidate.state_hash) +
       "&provider=eq." + provider +
       "&expires_at=gt." + encodeURIComponent(new Date().toISOString()),
     { method: "DELETE", headers: { Prefer: "return=representation" } },
