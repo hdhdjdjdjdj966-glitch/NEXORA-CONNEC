@@ -67,7 +67,7 @@ Remaining before production:
 - Register and configure each provider application, verify redirect URIs, validate callback behavior against provider sandboxes, and add PKCE where supported.
 - Verify least-privilege scopes, token rotation/revocation behavior, rate limits, audit coverage, and failure recovery with real provider test workspaces.
 - Configure a verified Resend sender and verify email delivery; connect Slack, verify bot scopes and channel membership, and test real alert/recovery delivery.
-- Add idempotent delivery processing and stronger queue/backoff behavior before relying on notifications operationally.
+- Add a lease/claim-expiry recovery queue for reservations left without a final outcome, plus provider-aware reconciliation for ambiguous timeouts, before relying on notifications operationally.
 - Custom webhook delivery is not implemented. Do not accept arbitrary destinations without SSRF protection, destination ownership checks, signed payloads, replay protection, and secret rotation.
 - Never put OAuth client secrets or provider access tokens in GitHub Pages JavaScript; an authorized project owner must configure them as server-side Supabase secrets.
 
