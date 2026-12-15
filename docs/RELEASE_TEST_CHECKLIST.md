@@ -50,14 +50,16 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - [ ] Add a permission-mapping record and confirm it appears in the Permissions section.
 - [ ] Confirm integration lifecycle actions appear in the Audit Log.
 - [ ] Open Schema Lab and test a valid JSON sample and an invalid sample locally.
-- [ ] Confirm notification preference changes persist only in the current browser.
-- [ ] Confirm the External Connections and Plans & Billing pages clearly indicate that provider OAuth and payment checkout are not active.
+- [ ] Sign in and confirm notification preference changes persist to the signed-in workspace account.
+- [ ] Confirm External Connections shows provider setup status and keeps Connect disabled until required server settings exist.
+- [ ] Confirm Notifications explains the Resend sender and Slack workspace/channel prerequisites.
+- [ ] Confirm Plans & Billing remains informational and has no checkout or payment collection.
 - [ ] Review [Production Readiness](PRODUCTION_READINESS.md) with the authorized project owner before any provider credentials, live integrations, or billing setup is considered.
 
 ## 6. Known launch blockers and limitations
 
-- External Slack, email, and webhook delivery are not configured.
-- Provider OAuth connections are not configured.
+- OAuth handlers for Slack, HubSpot, and Salesforce and email/Slack delivery workflows exist, but live operation remains unverified until an authorized project owner configures provider secrets and completes sandbox end-to-end tests.
+- Custom webhook delivery is not implemented.
 - Plans are informational concepts; no checkout, subscription, or payment processing exists.
 - Permission mappings are governance notes and are not enforced at external providers.
 - The Security Review page is a manual checklist, not a penetration test or certification.
