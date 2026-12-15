@@ -53,15 +53,30 @@ async function retrySend(send: () => Promise<void>) {
   }
   return { status: "failed", attempts: 3, error: last.slice(0, 500) };
 }
-async function sendEmail(preferences: any, subject: string, message: string) {
+async function verifiedAccountEmail(ownerId: string) {
+  if (!BASE_URL || !SERVICE_KEY) throw new Error("Server configuration is unavailable.");
+  const response = await fetch(BASE_URL + "/auth/v1/admin/users/" + encodeURIComponent(ownerId), {
+    headers: { apikey: SERVICE_KEY, Authorization: "Bearer " + SERVICE_KEY },
+  });
+  const data = await response.json().catch(() => ({}));
+  const user = data?.user ?? data;
+  if (!response.ok || user?.id !== ownerId) throw new Error("Could not verify the workspace account email.");
+  if (typeof user.email !== "string" || !user.email_confirmed_at) throw new Error("Confirm your workspace account email before enabling email notifications.");
+  return user.email;
+}
+async function sendEmail(ownerId: string, preferences: any, subject: string, message: string) {
   const key = Deno.env.get("RESEND_API_KEY") ?? "";
   const from = Deno.env.get("NEXORA_FROM_EMAIL") ?? "";
   if (!key || !from) throw new Error("Email delivery is not configured by the project owner.");
   if (typeof preferences.email_address !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(preferences.email_address)) throw new Error("Add a valid notification email address.");
+  const verifiedEmail = await verifiedAccountEmail(ownerId);
+  if (preferences.email_address.trim().toLowerCase() !== verifiedEmail.trim().toLowerCase()) {
+    throw new Error("Email notifications can only be sent to the verified email on this workspace account.");
+  }
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [preferences.email_address], subject, text: message }),
+    body: JSON.stringify({ from, to: [verifiedEmail], subject, text: message }),
   });
   if (!response.ok) throw new Error("Email provider rejected the delivery (HTTP " + response.status + ").");
 }
@@ -132,7 +147,7 @@ async function deliver(ownerId: string, preferences: any, alertId: string | null
   const results: Array<{ channel: string; status: string; attempts: number; error: string | null }> = [];
   for (const channel of channels) {
     const result = await retrySend(async () => {
-      if (channel === "email") await sendEmail(preferences, title, message);
+      if (channel === "email") await sendEmail(ownerId, preferences, title, message);
       else await sendSlack(ownerId, preferences, message);
     });
     await record(ownerId, alertId, channel, eventType, result);
