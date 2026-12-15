@@ -1,6 +1,6 @@
 # NEXORA CONNECT — Final Release Gate
 
-Last reviewed: 2026-12-14  
+Last reviewed: 2026-12-14
 Reviewed production commit: `671abba36ceeb8c443e7e98f93a84fc6f0fff19d`
 
 This is the authoritative release checklist for the current prototype. A checked item means there is recorded evidence; an item marked BLOCKED or NOT RUN must not be described as complete. Passing GitHub Pages CI is not proof of production security or end-to-end behavior.
