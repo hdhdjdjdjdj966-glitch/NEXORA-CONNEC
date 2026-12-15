@@ -36,3 +36,26 @@ The current Security Advisor returned three findings:
 ## Scope and change control
 
 This audit did not alter the live database, Auth settings, Edge Function deployments, or production hosting. Work remains on `qa/playwright-coverage-after-oauth`; PR #43 remains unmerged. Billing and payment features remain out of scope.
+
+## Follow-up hardening changes prepared on QA
+
+- Salesforce PKCE verifier storage was separated from `state_hash`. A reviewed migration adds dedicated encrypted verifier ciphertext and IV columns; the OAuth callback now looks up the pure SHA-256 state digest and decrypts the verifier from those columns.
+- Notification dispatch now makes one provider send attempt per reserved delivery. It no longer automatically retries an ambiguous provider failure, because the remote service may have accepted a message even if its response was lost. Such failures remain recorded for manual review.
+- Scheduled outbound endpoint monitoring is now deliberately fail-closed on the QA branch. The previous DNS preflight followed by an ordinary hostname fetch had a DNS rebinding/time-of-check-to-time-of-use gap. Since no verified pinned-egress proxy exists, the function returns HTTP 503 before contacting user-controlled endpoints. This temporarily pauses endpoint monitoring; it is safer than claiming SSRF protection that has not been implemented.
+- Static regression checks now enforce the fail-closed monitor behavior, single-attempt notifications, and separate PKCE columns.
+
+## Changes not applied to the live Supabase project
+
+The SQL migration is present in the repository but has **not** been applied. The live Edge Functions have **not** been redeployed. This is intentional: schema migration and Edge Function deployment must be tested together in a separate Supabase development branch before production changes.
+
+## Remaining owner / infrastructure actions
+
+1. Enable Supabase Auth leaked-password protection in the project dashboard.
+2. Review the dependencies of `pg_net`, then move the extension out of `public` using a reviewed migration.
+3. Provision and validate a controlled egress proxy that pins the destination IP and preserves TLS hostname verification. Only after that can outbound monitoring be safely re-enabled.
+4. Deploy a server-side session architecture with Secure, HttpOnly, SameSite cookies on a server-capable host; GitHub Pages alone cannot provide it.
+5. Configure response-header CSP and other security headers at the hosting layer.
+6. Configure and test Slack, HubSpot, Salesforce, and Resend sandbox apps using owner-controlled credentials.
+7. Complete authorized device/session/account-isolation tests and an independent penetration test.
+
+The QA branch does not claim these owner- and infrastructure-dependent tasks are complete.
