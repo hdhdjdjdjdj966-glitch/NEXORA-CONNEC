@@ -55,6 +55,16 @@ check(missingActionPages.length === 0, "In-app navigation actions target unknown
 check(navPages.includes("overview"), "Navigation must include the Overview route.");
 check(/link\.setAttribute\("aria-current","page"\)/.test(app) && /link\.removeAttribute\("aria-current"\)/.test(app), "Navigation must expose exactly the active page to assistive technology.");
 const browserFiles = [["index.html", html], ["app.js", app], ["supabase.js", supabase], ["styles.css", css]];
+const providerOAuth = read("supabase/functions/provider-oauth/index.ts");
+const notificationDispatch = read("supabase/functions/notification-dispatch/index.ts");
+const monitorWorker = read("supabase/functions/monitor-integrations/index.ts");
+check(/state_hash/.test(providerOAuth) && /expires_at/.test(providerOAuth) && /state_expired_or_invalid/.test(providerOAuth), "Provider OAuth must use expiring, single-use server-side state.");
+check(/AES-GCM/.test(providerOAuth) && /NEXORA_OAUTH_ENCRYPTION_KEY/.test(providerOAuth), "Provider tokens must be encrypted server-side with the configured AES-GCM key.");
+check(/provider_credentials/.test(providerOAuth) && /provider_connections/.test(providerOAuth), "Provider credentials and public connection metadata must use separate tables.");
+check(/RESEND_API_KEY/.test(notificationDispatch) && /chat\.postMessage/.test(notificationDispatch), "External notification dispatcher must support configured email and Slack delivery.");
+check(/retrySend/.test(notificationDispatch) && /notification_deliveries/.test(notificationDispatch), "External notification delivery must retry and record actual delivery attempts.");
+check(/notification-dispatch/.test(monitorWorker) && /dispatchAlert\(alert\.id,/.test(monitorWorker), "Monitoring must dispatch notifications when alerts open or resolve.");
+check(!/provider_credentials|NEXORA_OAUTH_ENCRYPTION_KEY|RESEND_API_KEY/.test(html + "\\n" + app + "\\n" + supabase), "Provider tokens, encryption keys, and email API keys must never appear in browser source.");
 const secretPatterns = [
   ["Supabase secret key", new RegExp("sb_secret_[A-Za-z0-9_-]{12,}", "i")],
   ["service-role credential assignment", new RegExp("service_role\\s*[:=]\\s*[\\\"][^\\\"]{12,}[\\\"]", "i")],
