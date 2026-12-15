@@ -70,6 +70,9 @@ assert.match(monitorSource, /fetch\(u,\{method:\"HEAD\",redirect:\"manual\",sign
 assert.match(oauthSource, /const stateHash = await sha256\(state\)/, "OAuth callbacks must hash returned state before lookup");
 assert.match(oauthSource, /state_hash=like\."? \+ stateHash/, "Salesforce OAuth state lookup must bind the hashed state prefix");
 assert.match(oauthSource, /code_challenge_method", "S256"/, "Salesforce authorization must use PKCE S256");
+assert.match(oauthSource, /salesforceBase !== "https:\\/\\/login\\.salesforce\\.com" && salesforceBase !== "https:\\/\\/test\\.salesforce\\.com"/, "Salesforce auth endpoints must be restricted to the production and sandbox hosts");
+assert.match(oauthSource, /authorizeUrl: salesforceBase \+ "\\/services\\/oauth2\\/authorize"/, "Salesforce authorization must use the selected allowlisted environment");
+assert.match(oauthSource, /tokenUrl: salesforceBase \+ "\\/services\\/oauth2\\/token"/, "Salesforce token exchange must use the same selected environment");
 assert.ok(oauthSource.includes('https://api.hubspot.com/oauth/2026-03/token'), "HubSpot token exchange and refresh must use the supported date-versioned OAuth endpoint");
 assert.match(oauthSource, /encryptSecret\(verifier\)/, "The Salesforce PKCE verifier must be encrypted before persistence");
 assert.match(oauthSource, /form\.set\("code_verifier", await decryptSecret\(/, "Salesforce token exchange must submit the decrypted PKCE verifier");
