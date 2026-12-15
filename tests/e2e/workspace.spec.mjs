@@ -61,7 +61,7 @@ test("integration dialog opens, focuses its first field, and closes", async ({ p
 });
 
 test("authentication dialog switches modes and can return to demo", async ({ page }) => {
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.locator("#nxSignIn").click();
   await expect(page.getByRole("heading", { name: "Sign in to your workspace" })).toBeVisible();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Create your workspace account" })).toBeVisible();
@@ -71,14 +71,14 @@ test("authentication dialog switches modes and can return to demo", async ({ pag
 
 test("external connections and notification pages state their real setup status", async ({ page, isMobile }) => {
   await openRoute(page, "connections", isMobile);
-  await expect(page.getByText("Provider connection centre")).toBeVisible();
+  await expect(page.locator("#genericTitle")).toHaveText("External connections");\n  await expect(page.locator(".nx-launch-intro b")).toHaveText("Provider connection centre");
   await expect(page.getByText(/sign in required/i)).toBeVisible();
   await page.locator("#nxConnectionsSignIn").click();
   await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
   await page.getByRole("button", { name: "Continue in demo mode" }).click();
 
   await openRoute(page, "notifications", isMobile);
-  await expect(page.getByText("External notification centre")).toBeVisible();
+  await expect(page.locator("#genericTitle")).toHaveText("Notifications");\n  await expect(page.locator(".nx-launch-intro b")).toHaveText("External notification centre");
   await expect(page.getByText(/sign in required/i)).toBeVisible();
   await page.locator("#nxNotificationsSignIn").click();
   await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
