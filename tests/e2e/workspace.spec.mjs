@@ -107,6 +107,18 @@ test("mobile layout has no document-level horizontal overflow", async ({ page, i
   }
 });
 
+test("static security policy restricts scripts and external connections", async ({ page }) => {
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+  expect(csp).toContain("script-src 'self'");
+  expect(csp).toContain("object-src 'none'");
+  expect(csp).toContain("base-uri 'self'");
+  expect(csp).toContain("connect-src 'self' https://eedjvenirllpcwaasbjn.supabase.co");
+  expect(await page.locator('meta[name="referrer"]').getAttribute("content")).toBe("strict-origin-when-cross-origin");
+  await page.locator("#nxSignIn").click();
+  await expect(page.getByRole("heading", { name: "Sign in to your workspace" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue in demo mode" }).click();
+});
+
 test("no uncaught browser exceptions during core navigation", async ({ page, isMobile }) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
