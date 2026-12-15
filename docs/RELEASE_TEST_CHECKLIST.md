@@ -57,7 +57,7 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - [ ] Before enabling Salesforce's PKCE-required app policy, implement and verify the server-side verifier lifecycle; the current flow does not send PKCE parameters. Do not enable Slack's optional PKCE setting until its one-way app-setting change and refresh-token lifecycle have been reviewed and the NEXORA flow supports it. Do not infer standard HubSpot OAuth requirements from HubSpot's separate remote-MCP PKCE guide.
 - [ ] Confirm Notifications explains the Resend sender and Slack workspace/channel prerequisites.
 - [ ] With owner-configured Resend and Slack sandbox credentials, send a test notification and verify the delivery history records the actual result.
-- [ ] Trigger an authorized test alert and recovery; verify opened and resolved attempts and failures appear in delivery history. Repeating a dispatch may currently create duplicate messages; exactly-once delivery is not implemented or guaranteed.
+- [ ] Trigger an authorized test alert and recovery; verify opened and resolved attempts and failures appear in delivery history. Dispatch the same alert/channel/event concurrently and sequentially; confirm only the worker that atomically reserves the deterministic delivery key contacts the provider. Confirm a deliberate test-notification click still creates a separate delivery. Verify a worker interruption after reservation is visible as an unresolved/pending-outcome record and is escalated for operator recovery.
 - [ ] Confirm Plans & Billing remains informational and has no checkout or payment collection.
 - [ ] Review [Production Readiness](PRODUCTION_READINESS.md) with the authorized project owner before any provider credentials, live integrations, or billing setup is considered.
 
@@ -66,7 +66,7 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - OAuth handlers for Slack, HubSpot, and Salesforce and email/Slack delivery workflows exist, but live operation remains unverified until an authorized project owner configures provider secrets and completes sandbox end-to-end tests.
 - Custom webhook delivery is not implemented.
 - OAuth PKCE is not implemented in the current provider flow. Salesforce PKCE-required app policies and Slack PKCE-enabled app configurations are not compatible until the verifier lifecycle is added and tested.
-- Notification delivery is not idempotent: repeated dispatches or ambiguous provider timeouts can create duplicate messages. Exactly-once delivery is not guaranteed.
+- Alert notification dispatch now suppresses repeated/concurrent workers with a deterministic delivery key and atomic reservation. This is not exactly-once delivery: provider timeouts can leave the external outcome uncertain, and an interrupted worker can leave a reservation without a final outcome. Automated lease-based recovery is not implemented; verify and escalate abandoned reservations.
 - Plans are informational concepts; no checkout, subscription, or payment processing exists.
 - Permission mappings are governance notes and are not enforced at external providers.
 - The Security Review page is a manual checklist, not a penetration test or certification.
