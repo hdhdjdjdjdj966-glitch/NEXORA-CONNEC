@@ -69,7 +69,7 @@ assert.match(oauthSource, /code_challenge_method", "S256"/, "Salesforce authoriz
 assert.ok(oauthSource.includes('https://api.hubspot.com/oauth/2026-03/token'), "HubSpot token exchange and refresh must use the supported date-versioned OAuth endpoint");
 assert.match(oauthSource, /encryptSecret\(verifier\)/, "The Salesforce PKCE verifier must be encrypted before persistence");
 assert.match(oauthSource, /form\.set\("code_verifier", await decryptSecret\(/, "Salesforce token exchange must submit the decrypted PKCE verifier");
-assert.ok(oauthSource.includes('"state_hash=eq." + encodeURIComponent(candidate.state_hash)'), "OAuth state deletion must consume the exact one-time state row");
+assert.ok(oauthSource.includes('"&state_hash=eq." + encodeURIComponent(candidate.state_hash)'), "OAuth state deletion must consume the exact one-time state row");
 
 const frontendConfig = await readFile(new URL("../../supabase.js", import.meta.url), "utf8");
 const notificationFunction = await readFile(new URL("../../supabase/functions/notification-dispatch/index.ts", import.meta.url), "utf8");
