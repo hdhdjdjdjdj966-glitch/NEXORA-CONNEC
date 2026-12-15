@@ -40,7 +40,7 @@ No browser E2E or manual device test is claimed by the current static CI workflo
 - [ ] Provision and validate a controlled egress proxy or transport that pins the resolved destination while preserving TLS hostname verification. Only then may outbound monitoring be re-enabled.
 - [ ] Add outbound egress controls, redirect re-validation, response/time limits, and abuse/rate limits at the server boundary.
 - [ ] Have an independent security professional review the app and execute an authorized penetration test.
-- [ ] Review Supabase Advisor findings with the project owner: leaked-password protection is disabled on the current plan, and pg_net is installed in public. Do not move pg_net until the scheduled monitor dependency has a tested migration.
+- [ ] Review Supabase Advisor findings with the project owner: leaked-password protection is disabled, and pg_net is registered in public. A read-only review found the cron job `nexora-monitor-integrations-minute` depends on `net.http_post`, the queue is empty, and 360 stored response rows would be lost if pg_net were dropped/recreated. Do not migrate until the owner decides whether to preserve those responses and approves the maintenance window.
 - [ ] Define retention, export, deletion, backup retention, incident response, and access-review procedures.
 
 Static source checks do not close these requirements.
@@ -74,10 +74,10 @@ No payment processor, checkout, live subscription, or invoice issuance is curren
 - OAuth and notification CORS allowlists and the OAuth callback return URL use the renamed GitHub Pages origin in the QA branch.
 - OAuth callback routing now derives and validates the provider identifier from the returned state value, rather than depending on a provider-specific query parameter.
 - Salesforce OAuth PKCE S256 uses a dedicated encrypted verifier column in the QA source. A migration adding the ciphertext and IV columns is prepared but not applied; deploy the migration and matching Edge Function together in a Supabase development branch first. HubSpot token exchange/refresh uses the date-versioned OAuth endpoint. Real provider sandbox round trips remain untested.
-- QA branch head: `e75efc18da04030bfb0c2cba50a146811304a5ef`. PR #43 remains open and unmerged.
+- QA branch head: `14ea1f94676366395739cad0b68f09e574a7ab54`. PR #43 remains open and unmerged.
 - On code head `689107aa7cd8c3f1484166a7ba59d5e38e199d70`, PR validation and Supabase Edge Function type checks passed.
 - Browser workflow run [#49656522458](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49656522458) was cancelled before Playwright jobs were created. An earlier run [#49656328090](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49656328090) was cancelled during browser installation, so it produced no completed browser-test results. A prior, older QA head passed the four Playwright projects, but that does not verify the current head.
-- Browser workflow concurrency was changed to avoid cancelling in-progress runs on branch updates. The latest browser run for the current head is queued; a completed successful run is still required.
+- Browser workflow concurrency was changed to avoid cancelling in-progress runs on branch updates. Latest validation run #49662979520 passed all substantive checks on the current head; browser run #49662980145 is queued and has not started its jobs yet.
 - Live Supabase functions remain at `provider-oauth` v2, `notification-dispatch` v1, and `monitor-integrations` v9; no QA functions or migrations have been deployed. The live functions therefore do not yet contain these QA hardening changes.
 - DNS rebinding/TOCTOU is mitigated on the QA branch by disabling outbound endpoint checks entirely until pinned egress exists. This is not a completed proxy solution; monitoring is paused and arbitrary custom webhook delivery remains disabled.
 - A static meta CSP and strict-origin referrer policy were added in QA; they do not replace a response-header CSP, `frame-ancestors`, or a server-side HttpOnly session architecture.
@@ -99,3 +99,5 @@ Only change this decision when each applicable gate has evidence attached to the
 - [ ] Apply the PKCE migration and deploy matching Edge Functions in an isolated Supabase development branch; run real provider sandbox callbacks before production.
 - [ ] Enable leaked-password protection in Supabase Auth and review/move pg_net out of public only after dependency analysis.
 - [ ] Complete server-side HttpOnly sessions, response-header security policy, provider sandboxes, manual device/account isolation tests, and independent penetration testing.
+
+- Latest security regression and static integrity checks passed on head `14ea1f94676366395739cad0b68f09e574a7ab54`; Edge Function type-check passed on the immediately preceding code head after the function changes. The current browser matrix remains queued.
