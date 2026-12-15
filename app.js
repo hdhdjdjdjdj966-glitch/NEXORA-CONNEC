@@ -297,3 +297,8 @@ function renderBusinessPage(page){
   host.querySelectorAll("[data-nx-check]").forEach(input=>input.addEventListener("change",()=>{done[input.dataset.nxCheck]=input.checked;try{localStorage.setItem("nx_launch_checklist",JSON.stringify(done));}catch(error){console.warn("NEXORA: launch checklist changes remain in memory because browser storage is unavailable.",error);}const count=checks.filter(x=>done[x[0]]).length;const progress=host.querySelector(".nx-launch-progress strong");if(progress)progress.textContent=count+" / "+checks.length;}));
  }
 }
+
+const initialRoute = window.location.hash.replace(/^#/, "");
+if (initialRoute && [...document.querySelectorAll(".nav-link")].some(link => link.dataset.page === initialRoute)) {
+  showPage(initialRoute);
+}
