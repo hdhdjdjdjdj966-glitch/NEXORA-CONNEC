@@ -79,6 +79,9 @@ assert.match(oauthSource, /form\.set\("code_verifier", await decryptSecret\(/, "
 assert.ok(oauthSource.includes('"&state_hash=eq." + encodeURIComponent(candidate.state_hash)'), "OAuth state deletion must consume the exact one-time state row");
 
 const frontendConfig = await readFile(new URL("../../supabase.js", import.meta.url), "utf8");
+const appSource = await readFile(new URL("../../app.js", import.meta.url), "utf8");
+assert.match(appSource, /allowed\\.hosts\\.includes\\(authorizationUrl\\.hostname\\)/, "OAuth browser redirects must match the selected provider host allowlist");
+assert.match(appSource, /authorizationUrl\\.protocol !== "https:"/, "OAuth browser redirects must require HTTPS");
 const notificationFunction = await readFile(new URL("../../supabase/functions/notification-dispatch/index.ts", import.meta.url), "utf8");
 for (const [file, source] of [["supabase.js", frontendConfig], ["provider-oauth", oauthSource], ["notification-dispatch", notificationFunction]]) {
   assert.ok(!source.includes("hdhdjdjdjdj966-glitch"), file + " must not retain the old GitHub Pages owner");
