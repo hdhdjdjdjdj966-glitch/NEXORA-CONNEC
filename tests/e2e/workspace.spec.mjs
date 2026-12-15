@@ -41,6 +41,10 @@ test("every workspace route opens and marks the active navigation item", async (
 });
 
 test("the dedicated guide link opens the user guide", async ({ page }) => {
+  if (await page.locator("#mobileMenu").isVisible()) {
+    await page.locator("#mobileMenu").click();
+    await expect(page.locator("#sidebar")).toHaveClass(/open/);
+  }
   await page.locator("#guideLink").click();
   await expect(page.locator("#genericPage")).toBeVisible();
   await expect(page.locator("#genericTitle")).toHaveText("User guide");
