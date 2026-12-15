@@ -30,7 +30,7 @@ This document records the verified prototype scope and the work required before 
 - Test two separate accounts and confirm that neither can access the other's records.
 - Test expired sessions, refresh-token rotation, recovery links, and network interruptions.
 - Test monitor behavior against an endpoint the owner controls, including failure and recovery.
-- Add browser-level end-to-end tests once a supported browser test environment is available.
+- Automated Playwright end-to-end tests now run in GitHub Actions for desktop Chromium, Firefox, WebKit, and mobile Chromium. All four projects passed on QA commit `99e07cf05649870005833cb05ff4b8a9b68dd6eb` in workflow run [#30](https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49644346427). These automated checks supplement, but do not replace, the remaining manual Android, account-isolation, accessibility, and operational tests.
 - Define and enforce product limits server-side; UI-only limits are not access control.
 
 ## Track B — Security and operational verification
