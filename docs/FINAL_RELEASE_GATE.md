@@ -1,0 +1,75 @@
+# NEXORA CONNECT — Final Release Gate
+
+Last reviewed: 2026-12-14
+Reviewed production commit: `671abba36ceeb8c443e7e98f93a84fc6f0fff19d`
+
+This is the authoritative release checklist for the current prototype. A checked item means there is recorded evidence; an item marked BLOCKED or NOT RUN must not be described as complete. Passing GitHub Pages CI is not proof of production security or end-to-end behavior.
+
+## Verified in repository / CI
+
+- [x] Main branch contains the accessible active-navigation change from PR #36.
+- [x] PR #36 validation workflow completed successfully.
+- [x] GitHub Pages deployment run #49409860179 completed successfully.
+- [x] Deployment build passed JavaScript syntax validation and static application-integrity checks.
+- [x] Deployment artifact upload and Pages deployment jobs completed successfully.
+- [x] Static source checks cover selected dangerous browser APIs, HTML escaping paths, secret-like strings, and navigation route consistency.
+- [x] The current product documentation distinguishes prototype capabilities from production capabilities.
+
+Evidence:
+- PR #36: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/pull/36
+- Validation run: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49405014853
+- Deployment run: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49409860179
+- Production readiness record: docs/PRODUCTION_READINESS.md
+
+## Application and user acceptance — NOT RUN
+
+- [ ] Run the Android/mobile checklist in a real browser and record device/browser versions.
+- [ ] Verify sign-up, sign-in, sign-out, recovery, expired sessions, and refresh behavior on the deployed origin.
+- [ ] Verify two independently created accounts cannot read, modify, or delete each other's records.
+- [ ] Exercise every navigation item, form, dialog, empty state, loading state, error state, and destructive action.
+- [ ] Verify keyboard-only operation and screen-reader announcements.
+- [ ] Run browser-based end-to-end tests in a supported browser automation environment.
+- [ ] Test backup restoration and incident recovery.
+
+No browser E2E or manual device test is claimed by the current static CI workflows.
+
+## Security — BLOCKED / NOT VERIFIED
+
+- [ ] Replace browser-localStorage Auth session architecture with a maintained server-side session/BFF design using Secure, HttpOnly, SameSite cookies, CSRF defenses, and a suitable Content Security Policy.
+- [ ] Resolve DNS rebinding/TOCTOU for outbound endpoint checks using a controlled egress proxy or transport that pins the resolved destination while preserving TLS hostname verification. Do not rely on a second ordinary hostname fetch after validation.
+- [ ] Add outbound egress controls, redirect re-validation, response/time limits, and abuse/rate limits at the server boundary.
+- [ ] Have an independent security professional review the app and execute an authorized penetration test.
+- [ ] Review Supabase Advisor findings with the project owner: leaked-password protection is disabled on the current plan, and pg_net is installed in public. Do not move pg_net until the scheduled monitor dependency has a tested migration.
+- [ ] Define retention, export, deletion, backup retention, incident response, and access-review procedures.
+
+Static source checks do not close these requirements.
+
+## Monitoring and integrations — PARTIAL
+
+- [x] Scheduled HEAD-based endpoint monitoring and in-app alert state exist in the current prototype.
+- [ ] Verify monitoring against owner-controlled endpoints under normal, failure, timeout, redirect, and recovery conditions.
+- [ ] Implement provider OAuth through a trusted backend, including registered apps, exact redirect allowlists, state/PKCE validation, encrypted token storage, refresh, revoke, and audit.
+- [ ] Implement outbound email/Slack/webhook delivery with opt-in controls, signed requests, replay protection, retries, idempotency, delivery logs, and secret rotation.
+- [ ] Add operational dashboards, alert routing, on-call ownership, and tested recovery procedures.
+
+The External Connections catalogue and local notification preferences are not live provider integrations or outbound delivery.
+
+## Billing and commercial launch — BLOCKED
+
+- [x] Non-transactional plan comparison and local plan preview are documented as prototype-only.
+- [ ] An authorized adult/business owner establishes the legal merchant account and confirms provider eligibility.
+- [ ] Owner reviews applicable tax, invoicing, privacy, consumer-protection, refund, cancellation, and support obligations with qualified professionals.
+- [ ] Choose a payment provider and configure sandbox credentials only in a trusted server-side secret store.
+- [ ] Implement server-created checkout, signed webhook verification, idempotent event processing, immutable payment/invoice records, subscription lifecycle, cancellation/refund handling, reconciliation, customer portal, and server-enforced entitlements.
+- [ ] Execute sandbox tests for success, decline, duplicate webhook, refund, cancellation, renewal, and failed renewal.
+- [ ] Complete a separate authorized go-live review before enabling live transactions.
+
+No payment processor, checkout, live subscription, or invoice issuance is currently implemented. Do not collect card details in NEXORA.
+
+## Release decision
+
+**Current decision: NOT APPROVED for production customers or paid subscriptions.**
+
+The current GitHub Pages deployment is a published prototype. It has working pieces of account-scoped storage and endpoint monitoring, but the security architecture, third-party integrations, outbound notifications, real billing, and independent/manual verification gates above remain open.
+
+Only change this decision when each applicable gate has evidence attached to the repository and reviewed by the responsible owner. Never convert a planned task, UI placeholder, static assertion, or successful deployment into a claim of completed production readiness.
