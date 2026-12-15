@@ -47,6 +47,195 @@ document.addEventListener("click",event=>{const sidebar=document.getElementById(
 document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showPage("guide");});
 renderEmptyState();
 
+
+async function nxWorkspaceRest(path, options = {}) {
+  if (!nxSession?.access_token) throw new Error("Sign in to manage workspace settings.");
+  await nxFresh();
+  const response = await fetch(NX_URL + "/rest/v1/" + path, {
+    ...options,
+    headers: { ...nxHeaders(nxSession.access_token), ...(options.headers || {}) },
+  });
+  const raw = await response.text();
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
+  if (!response.ok) throw new Error(data?.message || data?.error || "Workspace request failed (HTTP " + response.status + ").");
+  return data;
+}
+async function nxInvokeEdge(name, body) {
+  if (!nxSession?.access_token) throw new Error("Sign in to continue.");
+  await nxFresh();
+  const response = await fetch(NX_URL + "/functions/v1/" + name, {
+    method: "POST",
+    headers: nxHeaders(nxSession.access_token),
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Secure service request failed (HTTP " + response.status + ").");
+  return data;
+}
+function nxSafeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+async function nxRenderConnections(host) {
+  const grid = host.querySelector("#nxProviderGrid");
+  if (!grid) return;
+  if (!nxSession?.access_token) {
+    grid.innerHTML = "<div class='nx-launch-note'><b>Sign in required</b><p>Connect external services from an authenticated workspace account.</p><button class='primary-button' type='button' id='nxConnectionsSignIn'>Sign in</button></div>";
+    grid.querySelector("#nxConnectionsSignIn")?.addEventListener("click", () => document.getElementById("nxSignIn").click());
+    return;
+  }
+  grid.innerHTML = "<div class='nx-launch-note'>Loading provider configuration and saved connections…</div>";
+  try {
+    const [status, connections] = await Promise.all([
+      nxInvokeEdge("provider-oauth", { action: "status" }),
+      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status,scopes,connected_at&order=connected_at.desc"),
+    ]);
+    const configMap = Object.fromEntries((status.providers || []).map(item => [item.provider, item]));
+    const connectionMap = Object.fromEntries((Array.isArray(connections) ? connections : []).map(item => [item.provider, item]));
+    const providers = [
+      { id: "slack", name: "Slack", category: "Notifications", description: "Connect a workspace to receive monitoring alerts in a channel.", scopes: "chat:write · channels:read · groups:read" },
+      { id: "hubspot", name: "HubSpot", category: "CRM", description: "Authorize read access to CRM contacts and companies.", scopes: "crm.objects.contacts.read · crm.objects.companies.read" },
+      { id: "salesforce", name: "Salesforce", category: "CRM", description: "Authorize API and refresh-token access for an organization.", scopes: "api · refresh_token" },
+    ];
+    grid.innerHTML = "<div class='nx-provider-grid'>" + providers.map(provider => {
+      const config = configMap[provider.id] || { configured: false, missing: [] };
+      const connection = connectionMap[provider.id];
+      const connected = Boolean(connection && connection.status === "connected");
+      const state = connected ? "Connected" : config.configured ? "Ready to connect" : "Owner setup required";
+      const action = connected
+        ? "<button class='secondary-button' type='button' data-nx-disconnect='" + nxSafeHtml(connection.id) + "'>Disconnect</button>"
+        : "<button class='primary-button' type='button' data-nx-connect='" + provider.id + "'" + (config.configured ? "" : " disabled") + ">Connect " + provider.name + "</button>";
+      const detail = connected
+        ? nxSafeHtml(connection.display_name || provider.name) + " · Connected " + nxSafeHtml(new Date(connection.connected_at).toLocaleDateString())
+        : config.configured ? "OAuth app configured on the server." : "Missing server settings: " + nxSafeHtml((config.missing || []).join(", "));
+      return "<article class='nx-provider-card'><div class='nx-provider-icon'>" + provider.name.slice(0, 1) + "</div><div><h3>" + provider.name + "</h3><span>" + provider.category + "</span></div><p>" + provider.description + "</p><small class='nx-status-pill'>" + state + "</small><p class='nx-provider-detail'>" + detail + "</p><small class='nx-provider-scopes'>Requested access: " + provider.scopes + "</small><div class='nx-provider-actions'>" + action + "</div></article>";
+    }).join("") + "</div><div class='nx-launch-note'><b>OAuth callback URL</b><p id='nxOAuthCallback'>" + nxSafeHtml(status.callback_url) + "</p><p>Provider app credentials and the encryption key stay on the server. Never paste provider secrets into this website or chat. Only an authorized project owner should configure them in Supabase.</p><p id='nxConnectionFeedback' role='status' aria-live='polite'></p></div>";
+    grid.querySelectorAll("[data-nx-connect]").forEach(button => button.addEventListener("click", async () => {
+      button.disabled = true;
+      const feedback = grid.querySelector("#nxConnectionFeedback");
+      if (feedback) feedback.textContent = "Starting secure authorization…";
+      try {
+        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider: button.dataset.nxConnect });
+        if (!result.redirect_url || !result.redirect_url.startsWith("https://")) throw new Error("The provider did not return a valid authorization URL.");
+        window.location.assign(result.redirect_url);
+      } catch (error) {
+        if (feedback) feedback.textContent = error.message || "Could not start provider authorization.";
+        button.disabled = false;
+      }
+    }));
+    grid.querySelectorAll("[data-nx-disconnect]").forEach(button => button.addEventListener("click", async () => {
+      button.disabled = true;
+      const feedback = grid.querySelector("#nxConnectionFeedback");
+      try {
+        await nxInvokeEdge("provider-oauth", { action: "disconnect", connection_id: button.dataset.nxDisconnect });
+        await nxRenderConnections(host);
+        showToast("Provider connection removed.");
+      } catch (error) {
+        if (feedback) feedback.textContent = error.message || "Could not disconnect provider.";
+        button.disabled = false;
+      }
+    }));
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("connection") === "success") showToast((query.get("provider") || "Provider") + " connected successfully.");
+    if (query.get("connection") === "error") {
+      const feedback = grid.querySelector("#nxConnectionFeedback");
+      if (feedback) feedback.textContent = "Provider authorization did not complete (" + (query.get("reason") || "unknown error") + ").";
+    }
+  } catch (error) {
+    grid.innerHTML = "<div class='nx-launch-note'><b>Could not load provider status</b><p>" + nxSafeHtml(error.message || "Please sign in again and retry.") + "</p></div>";
+  }
+}
+async function nxRenderNotifications(host) {
+  const panel = host.querySelector("#nxNotificationWorkspace");
+  if (!panel) return;
+  if (!nxSession?.access_token) {
+    panel.innerHTML = "<div class='nx-launch-note'><b>Sign in required</b><p>Notification preferences and delivery history belong to your workspace account.</p><button class='primary-button' type='button' id='nxNotificationsSignIn'>Sign in</button></div>";
+    panel.querySelector("#nxNotificationsSignIn")?.addEventListener("click", () => document.getElementById("nxSignIn").click());
+    return;
+  }
+  panel.innerHTML = "<div class='nx-launch-note'>Loading workspace notification settings…</div>";
+  try {
+    const [preferenceRows, connections, deliveries] = await Promise.all([
+      nxWorkspaceRest("notification_preferences?select=owner_id,email_enabled,email_address,slack_enabled,slack_channel_id,critical_only&limit=1"),
+      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status&provider=eq.slack&status=eq.connected&limit=1"),
+      nxWorkspaceRest("notification_deliveries?select=channel,event_type,status,attempts,last_error,sent_at,created_at&order=created_at.desc&limit=20"),
+    ]);
+    const prefs = (Array.isArray(preferenceRows) && preferenceRows[0]) || {};
+    const slackConnected = Array.isArray(connections) && connections.length > 0;
+    let channels = [];
+    let channelError = "";
+    if (slackConnected) {
+      try { channels = (await nxInvokeEdge("provider-oauth", { action: "channels" })).channels || []; }
+      catch (error) { channelError = error.message || "Slack channels could not be loaded."; }
+    }
+    const channelOptions = channels.map(channel => "<option value='" + nxSafeHtml(channel.id) + "'" + (prefs.slack_channel_id === channel.id ? " selected" : "") + ">#" + nxSafeHtml(channel.name) + "</option>").join("");
+    panel.innerHTML =
+      "<form id='nxNotificationForm' class='nx-notification-form'>" +
+        "<div class='nx-launch-intro'><b>Outbound alert channels</b><p>Choose where new monitoring alerts and recoveries should be delivered. Preferences are saved to your signed-in workspace.</p></div>" +
+        "<label class='nx-setting-row'><span><b>Email notifications</b><small>Send alert updates to the address below when the project owner configures the Resend delivery service.</small></span><input id='nxEmailEnabled' type='checkbox' " + (prefs.email_enabled ? "checked" : "") + "></label>" +
+        "<label class='nx-field-label' for='nxNotificationEmail'>Notification email</label><input class='nx-notification-input' id='nxNotificationEmail' type='email' maxlength='254' autocomplete='email' placeholder='name@example.com' value='" + nxSafeHtml(prefs.email_address || "") + "'>" +
+        "<label class='nx-setting-row'><span><b>Slack notifications</b><small>" + (slackConnected ? "Send alerts to a channel in the connected Slack workspace." : "Connect Slack in External connections before enabling this channel.") + "</small></span><input id='nxSlackEnabled' type='checkbox' " + (prefs.slack_enabled ? "checked" : "") + (slackConnected ? "" : " disabled") + "></label>" +
+        "<label class='nx-field-label' for='nxSlackChannel'>Slack channel</label><select class='nx-notification-input' id='nxSlackChannel' " + (slackConnected ? "" : "disabled") + ">" +
+          "<option value=''>Select a channel</option>" + channelOptions +
+        "</select>" +
+        (channelError ? "<p class='nx-inline-error' role='status'>" + nxSafeHtml(channelError) + "</p>" : "") +
+        (!slackConnected ? "<p class='nx-inline-hint'><a href='#connections' data-go='connections'>Connect a Slack workspace</a> to choose a channel.</p>" : "<p class='nx-inline-hint'>The NEXORA bot must be a member of the selected channel.</p>") +
+        "<label class='nx-setting-row'><span><b>Critical alerts only</b><small>When enabled, warning-level alerts are not sent to external channels.</small></span><input id='nxCriticalOnly' type='checkbox' " + (prefs.critical_only !== false ? "checked" : "") + "></label>" +
+        "<div class='nx-notification-actions'><button class='primary-button' type='submit'>Save notification settings</button><button class='secondary-button' type='button' id='nxSendTestNotification'>Send test notification</button></div>" +
+        "<p id='nxNotificationFeedback' class='nx-launch-note' role='status' aria-live='polite'>Email delivery also requires the project owner to configure a verified sender and Resend API key on the server. No credentials are entered here.</p>" +
+      "</form>" +
+      "<section class='nx-notification-history'><div class='nx-launch-intro'><b>Recent delivery history</b><p>Only actual delivery attempts are listed. No test or alert messages are fabricated.</p></div>" +
+      ((Array.isArray(deliveries) && deliveries.length) ? "<div class='table-wrap'><table><thead><tr><th>CHANNEL</th><th>EVENT</th><th>STATUS</th><th>ATTEMPTS</th><th>TIME</th></tr></thead><tbody>" + deliveries.map(item => "<tr><td>" + nxSafeHtml(item.channel) + "</td><td>" + nxSafeHtml(item.event_type) + "</td><td>" + nxSafeHtml(item.status) + (item.last_error ? "<small class='nx-delivery-error'>" + nxSafeHtml(item.last_error) + "</small>" : "") + "</td><td>" + Number(item.attempts || 0) + "</td><td>" + nxSafeHtml(item.sent_at ? new Date(item.sent_at).toLocaleString() : new Date(item.created_at).toLocaleString()) + "</td></tr>").join("") + "</tbody></table></div>" : "<div class='nx-billing-empty'><b>No outbound deliveries yet</b><p>Delivery attempts will appear after a real alert or a test notification.</p></div>") +
+      "</section>" +
+      "<div class='nx-launch-note'><b>Webhook delivery</b><p>Custom webhook destinations are not enabled. NEXORA will not send requests to arbitrary URLs until signed delivery, destination validation, and abuse controls are implemented.</p></div>";
+    const form = panel.querySelector("#nxNotificationForm");
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const feedback = panel.querySelector("#nxNotificationFeedback");
+      const submit = form.querySelector("button[type=submit]");
+      submit.disabled = true;
+      try {
+        const emailEnabled = panel.querySelector("#nxEmailEnabled").checked;
+        const emailAddress = panel.querySelector("#nxNotificationEmail").value.trim();
+        if (emailEnabled && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailAddress)) throw new Error("Enter a valid notification email address.");
+        const slackEnabled = panel.querySelector("#nxSlackEnabled").checked;
+        const slackChannel = panel.querySelector("#nxSlackChannel").value;
+        if (slackEnabled && (!slackConnected || !slackChannel)) throw new Error("Connect Slack and select a channel before enabling Slack notifications.");
+        await nxWorkspaceRest("notification_preferences?on_conflict=owner_id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            owner_id: nxSession.user.id, email_enabled: emailEnabled,
+            email_address: emailAddress || null, slack_enabled: slackEnabled,
+            slack_channel_id: slackChannel || null,
+            critical_only: panel.querySelector("#nxCriticalOnly").checked,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+        if (feedback) feedback.textContent = "Notification preferences saved to your workspace. Delivery still depends on the server-side provider configuration shown above.";
+        showToast("Notification settings saved.");
+      } catch (error) {
+        if (feedback) feedback.textContent = error.message || "Could not save notification settings.";
+      } finally { submit.disabled = false; }
+    });
+    panel.querySelector("#nxSendTestNotification").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const feedback = panel.querySelector("#nxNotificationFeedback");
+      button.disabled = true;
+      try {
+        const result = await nxInvokeEdge("notification-dispatch", { action: "test" });
+        const summary = (result.results || []).map(item => item.channel + ": " + item.status + " (" + item.attempts + " attempts)").join(" · ");
+        if (feedback) feedback.textContent = summary || "No outbound channels were available.";
+        showToast("Test notification request completed.");
+      } catch (error) {
+        if (feedback) feedback.textContent = error.message || "Test notification failed.";
+      } finally { button.disabled = false; }
+    });
+  } catch (error) {
+    panel.innerHTML = "<div class='nx-launch-note'><b>Could not load notification settings</b><p>" + nxSafeHtml(error.message || "Please sign in again and retry.") + "</p></div>";
+  }
+}
+
 function renderBusinessPage(page){
  const host=document.getElementById("genericContent");if(!host)return;
  const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -55,16 +244,13 @@ function renderBusinessPage(page){
   return;
  }
  if(page==="connections"){
-  const providers=[["Salesforce","CRM","OAuth credentials and verified callback URL required"],["HubSpot","CRM","OAuth app registration required"],["Slack","Notifications","OAuth scopes and workspace approval required"],["Microsoft Teams","Notifications","Microsoft Entra app registration required"],["OpenAI-compatible API","AI platform","Server-side secret storage and adapter required"],["Custom REST API","Custom","Secure server-side connector adapter required"]];
-  host.innerHTML="<div class='nx-launch-intro'><b>Provider connection centre</b><p>These are integration blueprints, not connected accounts. No provider credentials are stored in this browser and no external OAuth connection is claimed as active.</p></div><div class='nx-provider-grid'>"+providers.map(p=>"<article class='nx-provider-card'><div class='nx-provider-icon'>"+escapeHtml(p[0].slice(0,1))+"</div><div><h3>"+escapeHtml(p[0])+"</h3><span>"+escapeHtml(p[1])+"</span></div><p>"+escapeHtml(p[2])+"</p><small class='nx-status-pill'>Setup required</small></article>").join("")+"</div><div class='nx-launch-note'><b>Production requirement</b><p>Each provider needs a backend OAuth flow with state validation, PKCE where supported, encrypted server-side token storage, scoped permissions, refresh-token handling, disconnect/revocation, and audit events. The current GitHub Pages frontend cannot safely hold provider secrets.</p></div>";
+  host.innerHTML="<div class='nx-launch-intro'><b>Provider connection centre</b><p>Connect supported CRM and collaboration services using server-side OAuth. Provider tokens are encrypted on the server and are never returned to the browser.</p></div><div id='nxProviderGrid'><div class='nx-launch-note'>Loading provider setup…</div></div>";
+  nxRenderConnections(host);
   return;
  }
  if(page==="notifications"){
-  const defaults={email:false,slack:false,webhook:false,criticalOnly:false};
-  let prefs={...defaults};try{prefs={...defaults,...JSON.parse(localStorage.getItem("nx_notification_preferences")||"{}")};}catch(e){}
-  const rows=[["email","Email notifications","Requires a verified email delivery provider and server-side configuration."],["slack","Slack notifications","Requires a secured Slack app connection."],["webhook","Outbound webhooks","Requires signed delivery, retries, and a secret managed server-side."],["criticalOnly","Critical alerts only","Limit future outbound delivery to critical severity."]];
-  host.innerHTML="<div class='nx-launch-intro'><b>Notification preferences</b><p>In-app alerts are available. Email, Slack, and webhook delivery are not configured yet; their switches are saved as preferences only and do not send messages.</p></div><div class='nx-settings-list'>"+rows.map(([key,title,desc])=>"<label class='nx-setting-row'><span><b>"+escapeHtml(title)+"</b><small>"+escapeHtml(desc)+"</small></span><input type='checkbox' data-nx-pref='"+key+"' "+(prefs[key]?"checked":"")+"></label>").join("")+"</div><div class='nx-launch-note'><b>Delivery status</b><p id='nxNotificationStatus'>Preferences are stored in this browser only. In-app alert history remains available in the Alerts section.</p><button class='secondary-button' type='button' data-go='alerts'>Open in-app alerts</button></div>";
-  host.querySelectorAll("[data-nx-pref]").forEach(input=>input.addEventListener("change",()=>{prefs[input.dataset.nxPref]=input.checked;let saved=true;try{localStorage.setItem("nx_notification_preferences",JSON.stringify(prefs));}catch(error){saved=false;console.warn("NEXORA: notification preferences remain in memory because browser storage is unavailable.",error);}const status=host.querySelector("#nxNotificationStatus");if(status)status.textContent=(saved?"Preferences saved on this device. ":"Preferences changed for this session only; browser storage is unavailable. ")+"In-app alert history remains available; outbound delivery is inactive until a provider is configured."; }));
+  host.innerHTML="<div class='nx-launch-intro'><b>External notification centre</b><p>Configure email and Slack alert delivery. Notification preferences and actual delivery attempts are stored with your workspace account.</p></div><div id='nxNotificationWorkspace'><div class='nx-launch-note'>Loading notification settings…</div></div>";
+  nxRenderNotifications(host);
   return;
  }
  if(page==="plans"){
@@ -110,4 +296,9 @@ function renderBusinessPage(page){
   host.innerHTML="<div class='nx-launch-intro'><b>Production launch gate</b><p>These checks are intentionally not marked complete without evidence. Progress is saved locally on this device; checking an item is your own acknowledgement, not an automated security certification.</p><div class='nx-launch-progress'><strong>"+checks.filter(x=>done[x[0]]).length+" / "+checks.length+"</strong><span>items acknowledged</span></div></div><div class='nx-checklist'>"+checks.map(([id,label])=>"<label class='nx-check-row'><input type='checkbox' data-nx-check='"+id+"' "+(done[id]?"checked":"")+"><span>"+escapeHtml(label)+"</span></label>").join("")+"</div><div class='nx-launch-note'><b>Current known platform findings</b><p>Supabase currently reports leaked-password protection disabled and pg_net installed in the public schema. The first needs a dashboard setting change; the second requires dependency review because scheduled monitoring uses pg_net.</p><p>Do not treat this checklist as a penetration test or production certification.</p></div>";
   host.querySelectorAll("[data-nx-check]").forEach(input=>input.addEventListener("change",()=>{done[input.dataset.nxCheck]=input.checked;try{localStorage.setItem("nx_launch_checklist",JSON.stringify(done));}catch(error){console.warn("NEXORA: launch checklist changes remain in memory because browser storage is unavailable.",error);}const count=checks.filter(x=>done[x[0]]).length;const progress=host.querySelector(".nx-launch-progress strong");if(progress)progress.textContent=count+" / "+checks.length;}));
  }
+}
+
+const initialRoute = window.location.hash.replace(/^#/, "");
+if (initialRoute && [...document.querySelectorAll(".nav-link")].some(link => link.dataset.page === initialRoute)) {
+  showPage(initialRoute);
 }

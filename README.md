@@ -146,3 +146,13 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - The browser still stores the Supabase Auth session in `localStorage`. This is an acknowledged XSS exposure; changing to HttpOnly cookies requires a server-side session architecture and is not solved by static-site JavaScript alone.
 - Current Supabase project issues include leaked-password protection disabled and `pg_net` installed in `public`. The `pg_net` warning must not be "fixed" by moving the extension without first validating the active scheduled-monitor dependency.
 - The scheduled monitor's DNS validation/fetch sequence still has a DNS-rebinding/TOCTOU limitation. A reliable fix requires an outbound proxy or an HTTP transport that pins the resolved address while preserving TLS hostname verification; ordinary hostname validation followed by native `fetch` is not sufficient.
+
+
+## External provider connections and outbound notifications
+
+- The server-side OAuth lifecycle is implemented for Slack, HubSpot, and Salesforce. OAuth credentials are not stored in browser code; provider tokens are encrypted server-side and separated from user-readable connection metadata.
+- Workspace notification preferences and delivery history are stored in owner-scoped tables with RLS.
+- The monitor invokes a server-side dispatcher when alerts open or resolve. The dispatcher supports Resend email and Slack channel messages, with up to three attempts and delivery records.
+- These channels remain inactive until an authorized project owner registers the provider apps and configures the required Edge Function secrets. See [External Connections and Notifications](docs/EXTERNAL_CONNECTIONS_NOTIFICATIONS.md).
+- Custom webhook delivery is deliberately disabled until signed requests, URL validation, and abuse controls are implemented.
+- Playwright browser tests cover desktop Chromium, Firefox, WebKit, and mobile Chromium emulation. They do not replace physical-device tests or authenticated provider sandbox tests.
