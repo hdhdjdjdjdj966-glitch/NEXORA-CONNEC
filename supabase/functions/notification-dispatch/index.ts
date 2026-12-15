@@ -89,11 +89,15 @@ async function sendSlack(ownerId: string, preferences: any, message: string) {
     const cryptoKey = await crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["encrypt"]);
     const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cryptoKey, new TextEncoder().encode(token));
     const encoded = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+    const rotatedRefresh = data.refresh_token ? data.refresh_token : await decryptSecret(credential.refresh_token_ciphertext, credential.refresh_token_iv);
+    const refreshIv = crypto.getRandomValues(new Uint8Array(12));
+    const encryptedRefresh = await crypto.subtle.encrypt({ name: "AES-GCM", iv: refreshIv }, cryptoKey, new TextEncoder().encode(rotatedRefresh));
     await rest("provider_credentials?on_conflict=connection_id", {
       method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify({
         connection_id: connection.id, owner_id: ownerId,
         access_token_ciphertext: encoded(new Uint8Array(encrypted)), access_token_iv: encoded(iv),
+        refresh_token_ciphertext: encoded(new Uint8Array(encryptedRefresh)), refresh_token_iv: encoded(refreshIv),
         token_expires_at: data.expires_in ? new Date(Date.now() + Number(data.expires_in) * 1000).toISOString() : null,
         updated_at: new Date().toISOString(),
       }),
@@ -118,14 +122,14 @@ async function record(ownerId: string, alertId: string | null, channel: string, 
   });
 }
 async function deliver(ownerId: string, preferences: any, alertId: string | null, eventType: string, severity: string, title: string, message: string) {
-  const channels = [];
+  const channels: string[] = [];
   if (preferences.email_enabled) channels.push("email");
   if (preferences.slack_enabled) channels.push("slack");
   if (preferences.critical_only && severity !== "critical" && eventType !== "test") {
     for (const channel of channels) await record(ownerId, alertId, channel, eventType, { status: "skipped", attempts: 0, error: "Critical-only preference." });
     return { skipped: channels.length, results: [] };
   }
-  const results = [];
+  const results: Array<{ channel: string; status: string; attempts: number; error: string | null }> = [];
   for (const channel of channels) {
     const result = await retrySend(async () => {
       if (channel === "email") await sendEmail(preferences, title, message);
