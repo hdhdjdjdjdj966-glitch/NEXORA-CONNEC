@@ -134,7 +134,7 @@ Three unused-index notices were informational only. Do not drop indexes without 
 
 - Auth sessions remain in browser `localStorage`; they are accessible to JavaScript and are not protected by HttpOnly cookies. A proper change requires a trusted server-side session layer, not a cosmetic frontend patch.
 - The monitor's DNS resolution validation followed by native `fetch` does not pin the connection to the validated IP. DNS rebinding/TOCTOU remains unresolved. Use a controlled outbound proxy or a transport with verified DNS pinning and correct TLS hostname validation before treating arbitrary user-supplied endpoints as production-safe.
-- No complete browser E2E suite, independent penetration test, or third-party security audit has been completed.
+- A Playwright browser E2E suite now runs in CI across desktop Chromium, Firefox, WebKit, and mobile Chromium. Independent penetration testing and a third-party security audit have not been completed.
 - The new checks are static regression guards. A passing CI run confirms only that those source assertions passed; it does not certify the application as secure.
 
 ### Latest deployment
@@ -156,3 +156,15 @@ Implementation prerequisite: add a protected, short-lived verifier field to OAut
 The notification worker now derives a stable UUID from the workspace, alert, channel, and event type, then attempts an insert against the existing delivery table primary key with conflict-ignore semantics **before** contacting the provider. The database insert is the atomic claim: only the worker that receives the inserted row proceeds to send; concurrent or repeated dispatches that lose the claim are suppressed. Test-notification clicks use fresh UUIDs so each deliberate test remains independent. The winning worker updates the reserved row with the final provider result and attempt count.
 
 This is duplicate suppression / at-most-one worker claim per logical alert event, **not exactly-once delivery**. If a worker stops after claiming but before finalizing, the row can remain marked failed with a pending-outcome note; a later duplicate dispatch is suppressed rather than risking a duplicate message. Provider timeouts can still leave the true external outcome uncertain. A future queue/lease design is needed for safe recovery of abandoned claims. Retry attempts within the winning worker remain bounded to three.
+
+
+## Latest QA branch verification — 2026-12-15
+
+On QA branch commit `bd8a537a1f26bed4caeb6c1f09670eb60db786fc`, all three GitHub Actions workflows completed successfully:
+- Pull request validation: passed (run ID `49646587145`).
+- Supabase Edge Function checks: passed (run ID `49646587060`).
+- Cross-browser and mobile tests: passed (run ID `49646587052`), including desktop Chromium, mobile Chromium, Firefox, and WebKit Playwright projects.
+
+These results verify the automated checks on this QA commit only. They do not replace manual Android/device testing, two-account isolation checks, real OAuth/email/Slack provider sandbox tests, independent penetration testing, or production monitoring/recovery exercises.
+
+PR #43 remains open and unmerged. No GitHub Pages deployment or Supabase Edge Function deployment was performed as part of this QA verification.
