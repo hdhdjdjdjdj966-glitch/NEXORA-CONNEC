@@ -115,9 +115,20 @@ async function nxRenderConnections(host) {
       const feedback = grid.querySelector("#nxConnectionFeedback");
       if (feedback) feedback.textContent = "Starting secure authorization…";
       try {
-        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider: button.dataset.nxConnect });
-        if (!result.redirect_url || !result.redirect_url.startsWith("https://")) throw new Error("The provider did not return a valid authorization URL.");
-        window.location.assign(result.redirect_url);
+        const provider = button.dataset.nxConnect;
+        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider });
+        let authorizationUrl;
+        try { authorizationUrl = new URL(result.redirect_url); } catch { throw new Error("The provider did not return a valid authorization URL."); }
+        const allowed = {
+          slack: { hosts: ["slack.com"], path: "/oauth/v2/authorize" },
+          hubspot: { hosts: ["app.hubspot.com"], path: "/oauth/authorize" },
+          salesforce: { hosts: ["login.salesforce.com", "test.salesforce.com"], path: "/services/oauth2/authorize" },
+        }[provider];
+        if (!allowed || authorizationUrl.protocol !== "https:" || authorizationUrl.username || authorizationUrl.password ||
+            !allowed.hosts.includes(authorizationUrl.hostname) || authorizationUrl.pathname !== allowed.path) {
+          throw new Error("The authorization URL did not match the selected provider's secure allowlist.");
+        }
+        window.location.assign(authorizationUrl.toString());
       } catch (error) {
         if (feedback) feedback.textContent = error.message || "Could not start provider authorization.";
         button.disabled = false;
