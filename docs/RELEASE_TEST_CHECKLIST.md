@@ -2,6 +2,17 @@
 
 Use this checklist before inviting anyone to try the workspace. It is a manual browser checklist; checking a box here does not run a test automatically.
 
+## 1. Automated browser checks
+
+- [x] GitHub Actions Playwright: desktop Chromium passed.
+- [x] GitHub Actions Playwright: Firefox passed.
+- [x] GitHub Actions Playwright: WebKit passed.
+- [x] GitHub Actions Playwright: mobile Chromium passed.
+- [x] Browser-facing server-secret source scan passed in all four jobs.
+- [ ] Repeat the suite after any later code change; a previous passing run does not validate future commits.
+
+Evidence: QA commit `99e07cf05649870005833cb05ff4b8a9b68dd6eb`, workflow run [#30](https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49644346427).
+
 ## 1. Public site and navigation
 
 - [ ] Open https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/ in a fresh browser tab.
