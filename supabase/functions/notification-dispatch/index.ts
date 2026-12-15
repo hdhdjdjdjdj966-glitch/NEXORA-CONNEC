@@ -1,7 +1,7 @@
 const BASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://hdhdjdjdjdj966-glitch.github.io",
+  "Access-Control-Allow-Origin": "https://rhvx13.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
