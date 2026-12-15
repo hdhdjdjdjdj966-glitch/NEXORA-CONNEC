@@ -42,7 +42,7 @@ function config(provider: Provider) {
       clientId: Deno.env.get("HUBSPOT_CLIENT_ID") ?? "",
       clientSecret: Deno.env.get("HUBSPOT_CLIENT_SECRET") ?? "",
       authorizeUrl: "https://app.hubspot.com/oauth/authorize",
-      tokenUrl: "https://api.hubapi.com/oauth/v1/token",
+      tokenUrl: "https://api.hubspot.com/oauth/2026-03/token",
       scopes: "crm.objects.contacts.read crm.objects.companies.read",
       tokenAuth: "form",
     },
