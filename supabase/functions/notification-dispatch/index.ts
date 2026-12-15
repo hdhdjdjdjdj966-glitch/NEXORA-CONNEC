@@ -126,13 +126,37 @@ async function sendSlack(ownerId: string, preferences: any, message: string) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.ok !== true) throw new Error("Slack rejected the notification. Check the selected channel and bot membership.");
 }
-async function record(ownerId: string, alertId: string | null, channel: string, eventType: string, result: any) {
-  await rest("notification_deliveries", {
-    method: "POST", headers: { Prefer: "return=minimal" },
+async function logicalDeliveryId(ownerId: string, alertId: string | null, channel: string, eventType: string) {
+  // Alert notifications use a stable key so concurrent/repeated dispatches collide on the table's UUID primary key.
+  // User-requested test sends are intentionally unique per click.
+  if (eventType === "test") return crypto.randomUUID();
+  if (!alertId) throw new Error("Alert ID is required for an alert notification.");
+  const material = new TextEncoder().encode("nexora-notification-v1:" + ownerId + ":" + alertId + ":" + channel + ":" + eventType);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", material));
+  digest[6] = (digest[6] & 0x0f) | 0x50;
+  digest[8] = (digest[8] & 0x3f) | 0x80;
+  const hex = Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("");
+  return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+}
+async function reserveDelivery(ownerId: string, alertId: string | null, channel: string, eventType: string) {
+  const id = await logicalDeliveryId(ownerId, alertId, channel, eventType);
+  const inserted = await rest("notification_deliveries?on_conflict=id", {
+    method: "POST",
+    headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify({
-      owner_id: ownerId, alert_id: alertId, channel, event_type: eventType,
-      status: result.status, attempts: result.attempts,
-      last_error: result.error, sent_at: result.status === "sent" ? new Date().toISOString() : null,
+      id, owner_id: ownerId, alert_id: alertId, channel, event_type: eventType,
+      status: "failed", attempts: 0,
+      last_error: "Dispatch reservation created; final delivery outcome is pending.",
+    }),
+  });
+  return { id, claimed: Array.isArray(inserted) && inserted.some((row: any) => row.id === id) };
+}
+async function finalizeDelivery(ownerId: string, id: string, result: any) {
+  await rest("notification_deliveries?id=eq." + encodeURIComponent(id) + "&owner_id=eq." + encodeURIComponent(ownerId), {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      status: result.status, attempts: result.attempts, last_error: result.error,
+      sent_at: result.status === "sent" ? new Date().toISOString() : null,
     }),
   });
 }
@@ -140,20 +164,28 @@ async function deliver(ownerId: string, preferences: any, alertId: string | null
   const channels: string[] = [];
   if (preferences.email_enabled) channels.push("email");
   if (preferences.slack_enabled) channels.push("slack");
-  if (preferences.critical_only && severity !== "critical" && eventType !== "test") {
-    for (const channel of channels) await record(ownerId, alertId, channel, eventType, { status: "skipped", attempts: 0, error: "Critical-only preference." });
-    return { skipped: channels.length, results: [] };
-  }
   const results: Array<{ channel: string; status: string; attempts: number; error: string | null }> = [];
   for (const channel of channels) {
+    // The unique primary-key insert is the atomic claim. Only its winner may contact the provider.
+    const reservation = await reserveDelivery(ownerId, alertId, channel, eventType);
+    if (!reservation.claimed) {
+      results.push({ channel, status: "skipped", attempts: 0, error: "Duplicate dispatch suppressed; an earlier worker already claimed this event." });
+      continue;
+    }
+    if (preferences.critical_only && severity !== "critical" && eventType !== "test") {
+      const skipped = { status: "skipped", attempts: 0, error: "Critical-only preference." };
+      await finalizeDelivery(ownerId, reservation.id, skipped);
+      results.push({ channel, ...skipped });
+      continue;
+    }
     const result = await retrySend(async () => {
       if (channel === "email") await sendEmail(ownerId, preferences, title, message);
       else await sendSlack(ownerId, preferences, message);
     });
-    await record(ownerId, alertId, channel, eventType, result);
+    await finalizeDelivery(ownerId, reservation.id, result);
     results.push({ channel, status: result.status, attempts: result.attempts, error: result.error });
   }
-  return { skipped: 0, results };
+  return { skipped: results.filter(result => result.status === "skipped").length, results };
 }
 async function dispatchAlert(body: any) {
   const alertId = String(body.alert_id ?? "");
