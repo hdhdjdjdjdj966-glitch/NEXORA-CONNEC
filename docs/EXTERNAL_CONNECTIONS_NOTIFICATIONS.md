@@ -4,7 +4,7 @@
 
 - OAuth connection lifecycle is implemented for Slack, HubSpot, and Salesforce.
 - The browser starts OAuth but never receives provider client secrets or access/refresh tokens.
-- OAuth state is random, expires after 10 minutes, and is atomically deleted before token exchange. Salesforce authorization-code flow now uses PKCE S256; its verifier is encrypted before being stored in the one-time state record and is submitted only during the matching token exchange.
+- OAuth state is random, embeds the provider identifier so callbacks can be routed without relying on provider-specific query-string preservation, expires after 10 minutes, and is atomically deleted before token exchange. The callback verifies that the returned provider identifier matches the state record. Salesforce authorization-code flow uses PKCE S256; its verifier is encrypted before being stored in the one-time state record and is submitted only during the matching token exchange.
 - Provider access and refresh tokens are encrypted with AES-256-GCM before they are stored.
 - Provider credential and OAuth state tables deny direct access to `anon` and `authenticated`; only server-side service-role code accesses them.
 - Workspace users can read only their own provider connection metadata.
