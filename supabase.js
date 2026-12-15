@@ -1,7 +1,7 @@
 // NEXORA CONNECT — Supabase Auth + persistent integrations
 // The browser uses only the project's public publishable key. Never place secret/service-role keys here.
 const NX_URL = "https://eedjvenirllpcwaasbjn.supabase.co";
-const NX_REDIRECT_URL = "https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/";
+const NX_REDIRECT_URL = "https://rhvx13.github.io/NEXORA-CONNECT/";
 const NX_KEY = "sb_publishable_T3tUbLp25AUuUwWO25CbOw_iw6YDWN2";
 const NX_SESSION_KEY = "nexora_auth_session_v1";
 let nxSession = null;
