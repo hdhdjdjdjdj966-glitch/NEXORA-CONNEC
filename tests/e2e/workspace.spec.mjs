@@ -32,7 +32,7 @@ test("every workspace route opens and marks the active navigation item", async (
 });
 
 test("integration dialog opens, focuses its first field, and closes", async ({ page }) => {
-  await page.getByRole("button", { name: /add integration/i }).click();
+  await page.locator("#addIntegrationBtn").click();
   const dialog = page.locator("#modalBackdrop");
   await expect(dialog).toBeVisible();
   await expect(page.locator("#integrationName")).toBeFocused();
@@ -52,10 +52,10 @@ test("authentication dialog switches modes and can return to demo", async ({ pag
 test("external connections and notification pages state their real setup status", async ({ page }) => {
   await page.locator('.nav-link[data-page="connections"]').click();
   await expect(page.getByText("Provider connection centre")).toBeVisible();
-  await expect(page.getByText(/not connected/i)).toHaveCount(0);
+  await expect(page.getByText(/owner setup required|sign in required/i)).toBeVisible();
   await page.locator('.nav-link[data-page="notifications"]').click();
-  await expect(page.getByText("Notification preferences")).toBeVisible();
-  await expect(page.getByText(/outbound delivery is inactive/i)).toHaveCount(0);
+  await expect(page.getByText("External notification centre")).toBeVisible();
+  await expect(page.getByText("Sign in required")).toBeVisible();
 });
 
 test("mobile navigation opens and closes after route selection", async ({ page, isMobile }) => {
