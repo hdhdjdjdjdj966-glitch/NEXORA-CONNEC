@@ -66,8 +66,21 @@ The External Connections catalogue and local notification preferences are not li
 
 No payment processor, checkout, live subscription, or invoice issuance is currently implemented. Do not collect card details in NEXORA.
 
-## QA branch changes — NOT DEPLOYED\n\n- GitHub username references and browser/Auth redirect URLs have been updated to `rhvx13` in the QA branch. The Supabase Auth Site URL and redirect allowlist still require owner-side confirmation.\n- OAuth and notification CORS allowlists and the OAuth callback return URL now use the renamed GitHub Pages origin in the QA branch.\n- Salesforce OAuth PKCE S256 has been added to the QA branch with encrypted, one-time verifier storage. HubSpot token exchange/refresh uses the date-versioned OAuth endpoint. Neither provider flow has completed a real sandbox round trip.\n- QA head `601ca76df8718593c0c0433d3b85d884f86b9a9a` passed PR validation, Supabase Edge Function type checks, and all four Playwright projects (desktop Chromium, Firefox, WebKit, and mobile Chromium). Later CSP and regression-test updates are being revalidated on the newer branch head.\n- Live Supabase functions remain at `provider-oauth` v2, `notification-dispatch` v1, and `monitor-integrations` v9; no QA functions have been deployed.\n- DNS rebinding/TOCTOU remains unresolved because DNS answers are not pinned to the outbound connection.
-- A static meta CSP and strict-origin referrer policy were added in QA; they do not replace a response-header CSP, frame-ancestors, or a server-side HttpOnly session architecture.\n\n## Release decision
+## QA branch changes — NOT DEPLOYED
+
+- GitHub username references and browser/Auth redirect URLs have been updated to `rhvx13` in the QA branch. The Supabase Auth Site URL and redirect allowlist still require confirmation by the authorized project owner.
+- OAuth and notification CORS allowlists and the OAuth callback return URL use the renamed GitHub Pages origin in the QA branch.
+- OAuth callback routing now derives and validates the provider identifier from the returned state value, rather than depending on a provider-specific query parameter.
+- Salesforce OAuth PKCE S256 has been added to the QA branch with encrypted, one-time verifier storage. HubSpot token exchange/refresh uses the date-versioned OAuth endpoint. Real provider sandbox round trips remain untested.
+- QA branch head: `5e728e0f2d5cef72d916e67660264bbaeda97fa8`. PR #43 remains open and unmerged.
+- On code head `689107aa7cd8c3f1484166a7ba59d5e38e199d70`, PR validation and Supabase Edge Function type checks passed.
+- Browser workflow run [#49656522458](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49656522458) was cancelled before Playwright jobs were created. An earlier run [#49656328090](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49656328090) was cancelled during browser installation, so it produced no completed browser-test results. A prior, older QA head passed the four Playwright projects, but that does not verify the current head.
+- Browser workflow concurrency was changed to avoid cancelling in-progress runs on branch updates. A fresh completed run on the current branch is still required.
+- Live Supabase functions remain at `provider-oauth` v2, `notification-dispatch` v1, and `monitor-integrations` v9; no QA functions have been deployed.
+- DNS rebinding/TOCTOU remains unresolved because DNS answers are not pinned to the outbound connection. Do not enable arbitrary custom webhook delivery.
+- A static meta CSP and strict-origin referrer policy were added in QA; they do not replace a response-header CSP, `frame-ancestors`, or a server-side HttpOnly session architecture.
+
+## Release decision
 
 **Current decision: NOT APPROVED for production customers or paid subscriptions.**
 
