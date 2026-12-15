@@ -29,6 +29,10 @@ async function sha256(value: string) {
   return [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, "0")).join("");
 }
 function config(provider: Provider) {
+  const salesforceBase = (Deno.env.get("SALESFORCE_AUTH_BASE_URL") ?? "https://login.salesforce.com").replace(/\\/+$/, "");
+  if (salesforceBase !== "https://login.salesforce.com" && salesforceBase !== "https://test.salesforce.com") {
+    throw new Error("Salesforce auth base must be login.salesforce.com or test.salesforce.com.");
+  }
   const values = {
     slack: {
       clientId: Deno.env.get("SLACK_CLIENT_ID") ?? "",
@@ -49,8 +53,8 @@ function config(provider: Provider) {
     salesforce: {
       clientId: Deno.env.get("SALESFORCE_CLIENT_ID") ?? "",
       clientSecret: Deno.env.get("SALESFORCE_CLIENT_SECRET") ?? "",
-      authorizeUrl: "https://login.salesforce.com/services/oauth2/authorize",
-      tokenUrl: "https://login.salesforce.com/services/oauth2/token",
+      authorizeUrl: salesforceBase + "/services/oauth2/authorize",
+      tokenUrl: salesforceBase + "/services/oauth2/token",
       scopes: "api refresh_token",
       tokenAuth: "form",
     },
