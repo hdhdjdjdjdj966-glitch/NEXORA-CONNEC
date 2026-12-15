@@ -131,11 +131,17 @@ async function refreshTokenIfNeeded(provider: Provider, connection: any, credent
   return tokens.access_token;
 }
 async function finishCallback(url: URL) {
-  const providerValue = url.searchParams.get("provider");
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  if (url.searchParams.get("error")) return redirect("error", providerValue ?? "", "authorization_denied");
-  if (!validProvider(providerValue) || !code || !state || state.length > 256) return redirect("error", "", "invalid_callback");
+  const stateSegments = typeof state === "string" ? state.split(".") : [];
+  const stateProvider = stateSegments.length === 2 ? stateSegments[0] : "";
+  const callbackProvider = url.searchParams.get("provider");
+  const providerValue = callbackProvider ?? stateProvider;
+  if (url.searchParams.get("error")) return redirect("error", validProvider(providerValue) ? providerValue : "", "authorization_denied");
+  if (!validProvider(providerValue) || !code || !state || state.length > 256 ||
+      stateSegments.length !== 2 || stateSegments[0] !== providerValue || !stateSegments[1]) {
+    return redirect("error", "", "invalid_callback");
+  }
   const provider = providerValue;
   const stateHash = await sha256(state);
   // Salesforce can enforce PKCE for the web-server authorization-code flow. Its verifier
@@ -234,7 +240,10 @@ Deno.serve(async (req: Request) => {
       if (!cfg.clientId || !cfg.clientSecret || !Deno.env.get("NEXORA_OAUTH_ENCRYPTION_KEY")) {
         return json({ error: "This provider is not configured by the project owner yet. No credentials should be entered in this page." }, 409);
       }
-      const state = randomToken(32);
+      // Carry the provider identifier inside the opaque state value so the
+      // provider callback can be routed without relying on provider-specific
+      // query parameters being preserved by the authorization server.
+      const state = provider + "." + randomToken(32);
       const stateHash = await sha256(state);
       let storedStateHash = stateHash;
       let codeChallenge = "";
