@@ -19,7 +19,7 @@
         <span class="brand-name">NEXORA<span>CONNECT</span></span>
       </a>
       <div class="workspace-label">WORKSPACE</div>
-      <button class="workspace-switch"><span class="workspace-avatar">N</span><span><b>Nexora Studio</b><small>Demo plan</small></span><span class="chevron">⌄</span></button>
+      <button type="button" class="workspace-switch"><span class="workspace-avatar">N</span><span><b>Nexora Studio</b><small>Demo plan</small></span><span class="chevron">⌄</span></button>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link active" href="#overview" data-page="overview"><span class="nav-icon">◫</span>Overview</a>
         <a class="nav-link" href="#integrations" data-page="integrations"><span class="nav-icon">⌘</span>Integrations</a>
@@ -45,14 +45,14 @@
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumbCurrent">Overview</b></div>
-        <div class="topbar-actions"><span class="auth-user" id="nxAuthUser">Demo mode</span><button class="auth-button" id="nxSignIn">Sign in</button><button class="auth-button hidden" id="nxSignOut">Sign out</button><span class="environment"><i></i> EARLY ACCESS</span><button class="icon-button" title="Notifications" aria-label="Notifications">♧<em></em></button><div class="top-avatar">NS</div></div>
+        <div class="topbar-actions"><span class="auth-user" id="nxAuthUser">Demo mode</span><button type="button" class="auth-button" id="nxSignIn">Sign in</button><button type="button" class="auth-button hidden" id="nxSignOut">Sign out</button><span class="environment"><i></i> EARLY ACCESS</span><button type="button" class="icon-button" title="Notifications" aria-label="Notifications">♧<em></em></button><div class="top-avatar">NS</div></div>
       </header>
 
       <div class="content">
-        <div class="demo-banner"><span class="demo-dot"></span><div><b>Scheduled monitoring</b><span>Enable monitoring per integration. The scheduler polls every minute; each integration is checked at its selected interval and alerts follow consecutive failures.</span></div><button id="dismissBanner" aria-label="Close">×</button></div>
+        <div class="demo-banner"><span class="demo-dot"></span><div><b>Scheduled monitoring</b><span>Enable monitoring per integration. The scheduler polls every minute; each integration is checked at its selected interval and alerts follow consecutive failures.</span></div><button type="button" id="dismissBanner" aria-label="Close">×</button></div>
 
         <section class="page-section" id="overviewPage">
-          <div class="page-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Overview</h1><p class="subtitle">Monitor the health of your AI integrations in one place.</p></div><div class="overview-actions"><button class="secondary-button" id="refreshDashboardBtn" type="button">↻ Refresh data</button><button class="primary-button" id="addIntegrationBtn"><span>＋</span> Add integration</button></div></div>
+          <div class="page-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Overview</h1><p class="subtitle">Monitor the health of your AI integrations in one place.</p></div><div class="overview-actions"><button class="secondary-button" id="refreshDashboardBtn" type="button">↻ Refresh data</button><button type="button" class="primary-button" id="addIntegrationBtn"><span>＋</span> Add integration</button></div></div>
           <div class="metric-grid">
             <article class="metric-card"><div class="metric-top"><span>Saved integrations</span><span class="metric-symbol blue">⌘</span></div><div class="metric-value" id="metricTotal">00</div><div class="metric-foot"><span class="neutral-pill">Workspace</span><span>Saved connector records</span></div></article>
             <article class="metric-card"><div class="metric-top"><span>Operational</span><span class="metric-symbol green">✓</span></div><div class="metric-value" id="metricHealthy">00</div><div class="metric-foot"><span class="neutral-pill">—</span><span>No checks run</span></div></article>
@@ -62,7 +62,7 @@
 
           <div class="section-grid">
             <article class="panel integration-panel">
-              <div class="panel-heading"><div><h2>Integration status</h2><p>Overview of your connections</p></div><button class="text-button" data-go="integrations">View all <span>→</span></button></div>
+              <div class="panel-heading"><div><h2>Integration status</h2><p>Overview of your connections</p></div><button type="button" class="text-button" data-go="integrations">View all <span>→</span></button></div>
               <div class="table-wrap"><table><thead><tr><th>INTEGRATION</th><th>STATUS</th><th>LAST CHECK</th><th>EVENTS (7D)</th><th>MONITORING</th><th></th></tr></thead><tbody id="integrationRows"></tbody></table></div>
             </article>
             <article class="panel health-panel">
@@ -75,15 +75,15 @@
           </div>
 
           <div class="bottom-grid">
-            <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Latest events recorded in your workspace</p></div><button class="text-button" data-go="events">View events →</button></div><div class="activity-list" id="activityList"></div></article>
+            <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Latest events recorded in your workspace</p></div><button type="button" class="text-button" data-go="events">View events →</button></div><div class="activity-list" id="activityList"></div></article>
             <article class="panel checklist-panel"><div class="panel-heading"><div><h2>Setup</h2><p>Next steps for your project</p></div><span class="progress-label">1/4</span></div><div class="progress-track"><span></span></div><div class="check-item done"><span>✓</span><div><b>Workspace created</b><small>Initial setup completed</small></div></div><div class="check-item"><span>2</span><div><b>Add your connectors</b><small>Choose the services to monitor</small></div></div><div class="check-item"><span>3</span><div><b>Define monitoring rules</b><small>To be configured later</small></div></div><div class="check-item"><span>4</span><div><b>Enable alerts</b><small>To be configured later</small></div></div></article>
           </div>
           <footer class="footer"><span>© 2026 NEXORA CONNECT</span><span>Demo platform <i></i> Prototype v0.1</span></footer>
         </section>
 
         <section class="page-section hidden" id="genericPage">
-          <div class="page-heading"><div><div class="eyebrow">NEXORA CONNECT</div><h1 id="genericTitle">Integrations</h1><p class="subtitle" id="genericSubtitle">Manage and review your connections.</p></div><button class="primary-button" id="genericAddBtn">＋ Add integration</button></div>
-          <div class="panel generic-panel"><div id="genericContent" class="generic-content"><div class="empty-state"><div class="empty-icon">⌘</div><h2>Workspace data</h2><p>Sign in to view records saved in your account.</p><button class="secondary-button" data-go="overview">Back to overview</button></div></div></div>
+          <div class="page-heading"><div><div class="eyebrow">NEXORA CONNECT</div><h1 id="genericTitle">Integrations</h1><p class="subtitle" id="genericSubtitle">Manage and review your connections.</p></div><button type="button" class="primary-button" id="genericAddBtn">＋ Add integration</button></div>
+          <div class="panel generic-panel"><div id="genericContent" class="generic-content"><div class="empty-state"><div class="empty-icon">⌘</div><h2>Workspace data</h2><p>Sign in to view records saved in your account.</p><button type="button" class="secondary-button" data-go="overview">Back to overview</button></div></div></div>
           <footer class="footer"><span>© 2026 NEXORA CONNECT</span><span>Prototype v0.1</span></footer>
         </section>
       </div>
@@ -92,7 +92,7 @@
 
   <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <div class="modal-header"><div><div class="eyebrow">NEW CONNECTION</div><h2 id="modalTitle">Add integration</h2></div><button class="close-modal" id="closeModal" aria-label="Close">×</button></div>
+      <div class="modal-header"><div><div class="eyebrow">NEW CONNECTION</div><h2 id="modalTitle">Add integration</h2></div><button type="button" class="close-modal" id="closeModal" aria-label="Close">×</button></div>
       <p class="modal-description">Add a connector record to your workspace. This does not connect to the external service yet.</p>
       <form id="integrationForm"><input type="hidden" id="integrationId" value=""><label for="integrationName">Service name</label><input id="integrationName" name="name" placeholder="e.g. Internal CRM" maxlength="120" required><label for="integrationType">Service type</label><select id="integrationType" name="type"><option>Custom API</option><option>AI agent</option><option>CRM</option><option>Automation</option><option>Database</option></select><label for="integrationEndpoint">HTTPS health endpoint (optional)</label><input id="integrationEndpoint" name="base_url" type="url" maxlength="500" placeholder="https://api.example.com/health"><p class="modal-description">Use a public HTTPS endpoint that safely responds to a HEAD request. Do not enter passwords, API keys, or private URLs.</p><label for="expectedStatusCode">Expected HTTP status (optional)</label><select id="expectedStatusCode"><option value="">Any successful 2xx response</option><option value="200">200 OK</option><option value="201">201 Created</option><option value="202">202 Accepted</option><option value="204">204 No Content</option></select><label for="expectedContentType">Expected response Content-Type (optional)</label><select id="expectedContentType"><option value="">Do not check Content-Type</option><option value="application/json">application/json</option><option value="text/plain">text/plain</option><option value="text/html">text/html</option></select><p class="modal-description">The endpoint must include this Content-Type header in its HEAD response for the check to pass.</p><label for="maxLatencyMs">Maximum response time (optional)</label><select id="maxLatencyMs"><option value="">No response-time limit</option><option value="500">500 ms</option><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="5000">5 seconds</option></select><p class="modal-description">A test checks the HTTP status, optional Content-Type header, and response-time limit. Only a HEAD request is sent; response bodies and JSON schemas are not inspected.</p><label class="monitor-setting"><input id="monitorEnabled" type="checkbox"> Enable scheduled monitoring</label><label for="monitorInterval">Check interval</label><select id="monitorInterval"><option value="5">Every 5 minutes</option><option value="15" selected>Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><label for="monitorAlertThreshold">Alert after consecutive failures</label><select id="monitorAlertThreshold"><option value="1">1 failed check</option><option value="2" selected>2 failed checks</option><option value="3">3 failed checks</option><option value="4">4 failed checks</option><option value="5">5 failed checks</option></select><p class="modal-description">Monitoring requires a health endpoint. Checks are automatic only while enabled. Alerts appear inside this dashboard; email delivery is not configured.</p><div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Save integration</button></div></form>
     </div>
