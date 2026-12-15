@@ -133,7 +133,7 @@ async function logicalDeliveryId(ownerId: string, alertId: string | null, channe
   if (!alertId) throw new Error("Alert ID is required for an alert notification.");
   const material = new TextEncoder().encode("nexora-notification-v1:" + ownerId + ":" + alertId + ":" + channel + ":" + eventType);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", material));
-  digest[6] = (digest[6] & 0x0f) | 0x50;
+  digest[6] = (digest[6] & 0x0f) | 0x80; // RFC 9562 UUIDv8: application-defined SHA-256 key
   digest[8] = (digest[8] & 0x3f) | 0x80;
   const hex = Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("");
   return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
