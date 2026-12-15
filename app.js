@@ -197,7 +197,7 @@ async function nxRenderNotifications(host) {
       try {
         const emailEnabled = panel.querySelector("#nxEmailEnabled").checked;
         const emailAddress = panel.querySelector("#nxNotificationEmail").value.trim();
-        if (emailEnabled && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailAddress)) throw new Error("Enter a valid notification email address.");
+        if (emailEnabled && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) throw new Error("Enter a valid notification email address.");
         const slackEnabled = panel.querySelector("#nxSlackEnabled").checked;
         const slackChannel = panel.querySelector("#nxSlackChannel").value;
         if (slackEnabled && (!slackConnected || !slackChannel)) throw new Error("Connect Slack and select a channel before enabling Slack notifications.");
