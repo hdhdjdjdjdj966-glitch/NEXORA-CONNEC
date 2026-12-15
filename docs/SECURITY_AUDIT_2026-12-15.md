@@ -1,7 +1,7 @@
 # NEXORA CONNECT — Security Audit
 
-**Audit date:** 2026-12-15  
-**Scope:** Read-only review of the connected Supabase project and the QA branch  
+**Audit date:** 2026-12-15
+**Scope:** Read-only review of the connected Supabase project and the QA branch
 **Release status:** Not approved for production
 
 ## Verified database controls
