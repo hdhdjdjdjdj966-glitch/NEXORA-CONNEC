@@ -108,6 +108,22 @@ check(/url\.port&&url\.port!==["']443["']/.test(supabase) && /host\.includes\(["
 check(/host\.endsWith\(["']\.internal["']\)/.test(supabase) && /url\.search\|\|url\.hash/.test(supabase), "Endpoint input validation must reject internal hostnames and URL query/fragment secrets.");
 check(/if\(baseUrl\)nxValidateEndpoint\(baseUrl\)/.test(supabase), "Integration submission must invoke endpoint validation before saving.");
 
+
+// Form-control accessibility regression checks.
+const formControls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)];
+for (const match of formControls) {
+  const tag = match[1].toLowerCase();
+  const attrs = match[2];
+  if (tag === "input" && /\btype=["']hidden["']/i.test(attrs)) continue;
+  const id = attrs.match(/\bid=["']([^"']+)["']/i)?.[1];
+  const hasAriaName = /\baria-label=["'][^"']+["']/i.test(attrs) || /\baria-labelledby=["'][^"']+["']/i.test(attrs);
+  const hasExplicitLabel = id && (html.includes('for="' + id + '"') || html.includes("for='" + id + "'"));
+  const before = match.index > 0 ? html.slice(Math.max(0, match.index - 180), match.index) : "";
+  const lastLabel = before.lastIndexOf("<label");
+  const wrappedByLabel = lastLabel >= 0 && before.lastIndexOf("</label>") < lastLabel;
+  check(Boolean(hasAriaName || hasExplicitLabel || wrappedByLabel), "Form control" + (id ? " #" + id : "") + " must have an accessible label.");
+}
+
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
   for (const failure of failures) console.error("- " + failure);
