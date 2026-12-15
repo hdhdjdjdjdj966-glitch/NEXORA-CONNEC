@@ -38,6 +38,12 @@ assert.match(notificationSource, /user\.email_confirmed_at/, "Email delivery mus
 assert.match(notificationSource, /preferences\.email_address\.trim\(\)\.toLowerCase\(\) !== verifiedEmail\.trim\(\)\.toLowerCase\(\)/, "Email delivery must reject an address that differs from the verified account email");
 assert.match(notificationSource, /to:\s*\[verifiedEmail\]/, "Email delivery must target only the verified account email");
 assert.match(notificationSource, /req\.headers\.get\("Authorization"\) !== "Bearer " \+ SERVICE_KEY/, "Internal alert dispatch must require the service-role bearer token");
+assert.match(notificationSource, /async function logicalDeliveryId\(/, "Alert deliveries must derive a stable logical idempotency key");
+assert.match(notificationSource, /crypto\.subtle\.digest\("SHA-256", material\)/, "Alert idempotency keys must be derived with a cryptographic digest");
+assert.match(notificationSource, /Prefer: "resolution=ignore-duplicates,return=representation"/, "Only one concurrent worker may claim a logical alert delivery");
+assert.match(notificationSource, /if \(!reservation\.claimed\)[\s\S]*?continue;/, "A duplicate dispatch must not contact the external provider");
+assert.match(notificationSource, /reserveDelivery\(ownerId, alertId, channel, eventType\)[\s\S]*?retrySend\(/, "The delivery reservation must be created before provider send attempts");
+assert.match(notificationSource, /method: "PATCH"[\s\S]*?status: result\.status/, "The claimed delivery record must be finalized with the provider outcome");
 assert.match(notificationSource, /const user = await userFromRequest\(req\)/, "User-triggered test notifications must authenticate the caller");
 
 const monitorSource = await readFile(new URL("../../supabase/functions/monitor-integrations/index.ts", import.meta.url), "utf8");
