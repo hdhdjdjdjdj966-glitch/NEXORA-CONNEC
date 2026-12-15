@@ -55,5 +55,12 @@ assert.match(monitorSource, /Deno\.resolveDns\(normalized,"A"\),Deno\.resolveDns
 assert.ok(monitorSource.includes('ips.some(ip=>ip.includes(":")?!publicV6(ip):!publicV4(ip))'), "Monitoring must reject any DNS answer outside permitted public ranges");
 assert.match(monitorSource, /u\.protocol!==\"https:\"\|\|u\.username\|\|u\.password\|\|\(u\.port&&u\.port!==\"443\"\)/, "Monitoring must reject non-HTTPS URLs, embedded credentials, and nonstandard ports");
 assert.match(monitorSource, /AbortSignal\.timeout\(7000\)/, "Monitoring requests must have a bounded timeout");
+assert.match(monitorSource, /if\(a===0\|\|a===10\|\|a===127\|\|a>=224\)return false/, "Monitoring must reject IPv4 unspecified, private, loopback, multicast, and reserved ranges");
+assert.match(monitorSource, /if\(a===169&&b===254\)return false/, "Monitoring must reject IPv4 link-local destinations");
+assert.match(monitorSource, /if\(a===172&&b>=16&&b<=31\)return false/, "Monitoring must reject the IPv4 private 172.16/12 range");
+assert.match(monitorSource, /if\(a===192&&b===168\)return false/, "Monitoring must reject the IPv4 private 192.168/16 range");
+assert.match(monitorSource, /if\(first<0x2000\|\|first>0x3fff\)return false/, "Monitoring must allow only IPv6 global-unicast space");
+assert.match(monitorSource, /if\(first===0x2001&&\(second<=0x01ff\|\|second===0x0db8\)\)return false/, "Monitoring must reject IPv6 special-use and documentation ranges");
+assert.match(monitorSource, /fetch\(u,\{method:\"HEAD\",redirect:\"manual\",signal:AbortSignal\.timeout\(7000\)/, "Monitoring must use bounded HEAD requests without following redirects");
 
 console.log("Server security regression checks passed: OAuth state consumption, verified-email delivery, authenticated dispatch, and monitor token/redirect guards.");
