@@ -62,7 +62,7 @@ check(/state_hash/.test(providerOAuth) && /expires_at/.test(providerOAuth) && /s
 check(/AES-GCM/.test(providerOAuth) && /NEXORA_OAUTH_ENCRYPTION_KEY/.test(providerOAuth), "Provider tokens must be encrypted server-side with the configured AES-GCM key.");
 check(/provider_credentials/.test(providerOAuth) && /provider_connections/.test(providerOAuth), "Provider credentials and public connection metadata must use separate tables.");
 check(/RESEND_API_KEY/.test(notificationDispatch) && /chat\.postMessage/.test(notificationDispatch), "External notification dispatcher must support configured email and Slack delivery.");
-check(/retrySend/.test(notificationDispatch) && /notification_deliveries/.test(notificationDispatch), "External notification delivery must retry and record actual delivery attempts.");
+check(/attemptSend/.test(notificationDispatch) && /attempts: 1/.test(notificationDispatch) && /notification_deliveries/.test(notificationDispatch), "External notification delivery must record one provider attempt and avoid duplicate-prone automatic retries.");
 check(/notification-dispatch/.test(monitorWorker) && /dispatchAlert\(alert\.id,/.test(monitorWorker), "Monitoring must dispatch notifications when alerts open or resolve.");
 check(!/provider_credentials|NEXORA_OAUTH_ENCRYPTION_KEY|RESEND_API_KEY/.test(html + "\\n" + app + "\\n" + supabase), "Provider tokens, encryption keys, and email API keys must never appear in browser source.");
 const secretPatterns = [
