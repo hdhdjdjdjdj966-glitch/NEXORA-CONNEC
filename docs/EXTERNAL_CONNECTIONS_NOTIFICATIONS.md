@@ -4,7 +4,7 @@
 
 - OAuth connection lifecycle is implemented for Slack, HubSpot, and Salesforce.
 - The browser starts OAuth but never receives provider client secrets or access/refresh tokens.
-- OAuth state is random, stored as a one-time hash, expires after 10 minutes, and is deleted before token exchange.
+- OAuth state is random, expires after 10 minutes, and is atomically deleted before token exchange. Salesforce authorization-code flow now uses PKCE S256; its verifier is encrypted before being stored in the one-time state record and is submitted only during the matching token exchange.
 - Provider access and refresh tokens are encrypted with AES-256-GCM before they are stored.
 - Provider credential and OAuth state tables deny direct access to `anon` and `authenticated`; only server-side service-role code accesses them.
 - Workspace users can read only their own provider connection metadata.
@@ -31,7 +31,7 @@ OAuth callback URL to register in each provider app:
 
 The encryption setting must be a base64-encoded, cryptographically random 32-byte key. Generate and store it only through an authorized adult project owner's secure environment. Never commit it to the repository.
 
-The provider app must use the callback URL above exactly. Review the requested scopes and grant only the access required. For Slack, the app needs the bot scopes shown in the External Connections page and the bot must be invited to the target channel.
+The provider app must use the callback URL above exactly. The browser return URL and CORS origin have been updated in the QA branch to `https://rhvx13.github.io/NEXORA-CONNECT/`; the authorized project owner must also update the Supabase Auth Site URL and redirect allowlist to this exact URL before deploying the frontend. The Supabase OAuth callback URL above remains unchanged. Review the requested scopes and grant only the access required. Salesforce PKCE S256 is implemented in the QA branch. Do not enable PKCE-required policies for Slack or HubSpot based on this implementation; provider support for their ordinary OAuth app flows has not been verified. HubSpot's documented PKCE requirement for its remote MCP server is a separate integration type and does not establish support for this CRM OAuth flow. For Slack, the app needs the bot scopes shown in the External Connections page and the bot must be invited to the target channel.
 
 ## External notification setup — authorized project owner only
 
@@ -46,7 +46,7 @@ Until those settings are configured, the UI reports the channels as unavailable 
 
 ## Deployment and verification
 
-The following Edge Functions are deployed in the NEXORA CONNECT Supabase project:
+The live Supabase project was last read as ACTIVE_HEALTHY, with `provider-oauth` v2, `notification-dispatch` v1, and `monitor-integrations` v9 active. The newer QA-branch code has not been deployed. Do not assume these deployed versions include the QA changes.
 
 - `provider-oauth` — OAuth start, callback, status, Slack channel listing, and disconnect.
 - `notification-dispatch` — authenticated test delivery and internal alert delivery.
