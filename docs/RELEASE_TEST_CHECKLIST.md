@@ -11,11 +11,11 @@ Use this checklist before inviting anyone to try the workspace. It is a manual b
 - [x] Browser-facing server-secret source scan passed in all four jobs.
 - [ ] Repeat the suite after any later code change; a previous passing run does not validate future commits.
 
-Evidence: QA commit `99e07cf05649870005833cb05ff4b8a9b68dd6eb`, workflow run [#30](https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49644346427).
+Evidence: QA commit `99e07cf05649870005833cb05ff4b8a9b68dd6eb`, workflow run [#30](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49644346427).
 
 ## 1. Public site and navigation
 
-- [ ] Open https://hdhdjdjdjdj966-glitch.github.io/NEXORA-CONNECT/ in a fresh browser tab.
+- [ ] Open https://rhvx13.github.io/NEXORA-CONNECT/ in a fresh browser tab.
 - [ ] Confirm the page loads over HTTPS without a browser error.
 - [ ] Navigate through Dashboard, Integrations, Events, Permissions, Alerts, Audit Log, External Connections, Schema Lab, Security Review, and Plans & Billing.
 - [ ] Check the layout at a narrow mobile width and confirm controls remain readable and usable.
