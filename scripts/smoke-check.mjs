@@ -124,12 +124,6 @@ for (const match of formControls) {
   check(Boolean(hasAriaName || hasExplicitLabel || wrappedByLabel), "Form control" + (id ? " #" + id : "") + " must have an accessible label.");
 }
 
-if (failures.length)") + "[\\\"']", "i").test(html);
-  const before = match.index > 0 ? html.slice(Math.max(0, match.index - 180), match.index) : "";
-  const wrappedByLabel = /<label\\b[^>]*>[^<]*$/i.test(before);
-  check(Boolean(hasAriaName || hasExplicitLabel || wrappedByLabel), "Form control" + (id ? " #" + id : "") + " must have an accessible label.");
-}
-
 if (failures.length) {
   console.error("NEXORA static integrity checks failed:");
   for (const failure of failures) console.error("- " + failure);
