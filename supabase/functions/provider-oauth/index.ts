@@ -144,12 +144,8 @@ async function finishCallback(url: URL) {
   }
   const provider = providerValue;
   const stateHash = await sha256(state);
-  // Salesforce can enforce PKCE for the web-server authorization-code flow. Its verifier
-  // is encrypted inside the one-time state record; other provider OAuth app flows remain unchanged.
-  const stateFilter = provider === "salesforce"
-    ? "state_hash=like." + stateHash + ".%25"
-    : "state_hash=eq." + stateHash;
-  const rows = await rest("provider_oauth_states?select=id,owner_id,provider,expires_at,state_hash&" + stateFilter + "&provider=eq." + provider + "&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
+  // The state digest is stored independently from the encrypted PKCE verifier.
+  const rows = await rest("provider_oauth_states?select=id,owner_id,provider,expires_at,state_hash,pkce_verifier_ciphertext,pkce_verifier_iv&state_hash=eq." + stateHash + "&provider=eq." + provider + "&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
   const candidate = Array.isArray(rows) ? rows[0] : null;
   if (!candidate) return redirect("error", provider, "state_expired_or_invalid");
 
@@ -172,9 +168,8 @@ async function finishCallback(url: URL) {
       client_id: cfg.clientId, client_secret: cfg.clientSecret,
     });
     if (provider === "salesforce") {
-      const stateParts = String(saved.state_hash ?? "").split(".");
-      if (stateParts.length !== 3 || stateParts[0] !== stateHash) throw new Error("PKCE state is incomplete.");
-      form.set("code_verifier", await decryptSecret(stateParts[1], stateParts[2]));
+      if (!saved.pkce_verifier_ciphertext || !saved.pkce_verifier_iv) throw new Error("PKCE verifier is unavailable.");
+      form.set("code_verifier", await decryptSecret(saved.pkce_verifier_ciphertext, saved.pkce_verifier_iv));
     }
     const response = await fetch(cfg.tokenUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form });
     const tokens = await response.json().catch(() => ({}));
@@ -245,17 +240,24 @@ Deno.serve(async (req: Request) => {
       // query parameters being preserved by the authorization server.
       const state = provider + "." + randomToken(32);
       const stateHash = await sha256(state);
-      let storedStateHash = stateHash;
+      let pkceVerifierCiphertext: string | null = null;
+      let pkceVerifierIv: string | null = null;
       let codeChallenge = "";
       if (provider === "salesforce") {
         const verifier = randomToken(64);
         codeChallenge = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
         const encryptedVerifier = await encryptSecret(verifier);
-        storedStateHash = stateHash + "." + encryptedVerifier.ciphertext + "." + encryptedVerifier.iv;
+        pkceVerifierCiphertext = encryptedVerifier.ciphertext;
+        pkceVerifierIv = encryptedVerifier.iv;
       }
       await rest("provider_oauth_states", {
         method: "POST", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ owner_id: user.id, provider, state_hash: storedStateHash, expires_at: new Date(Date.now() + 10 * 60_000).toISOString() }),
+        body: JSON.stringify({
+          owner_id: user.id, provider, state_hash: stateHash,
+          pkce_verifier_ciphertext: pkceVerifierCiphertext,
+          pkce_verifier_iv: pkceVerifierIv,
+          expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+        }),
       });
       const authUrl = new URL(cfg.authorizeUrl);
       authUrl.searchParams.set("client_id", cfg.clientId);
