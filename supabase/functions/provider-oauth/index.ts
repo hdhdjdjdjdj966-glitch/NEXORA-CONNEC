@@ -134,12 +134,21 @@ async function finishCallback(url: URL) {
   if (!validProvider(providerValue) || !code || !state || state.length > 256) return redirect("error", "", "invalid_callback");
   const provider = providerValue;
   const stateHash = await sha256(state);
-  const rows = await rest("provider_oauth_states?select=id,owner_id,provider,expires_at&state_hash=eq." + stateHash + "&limit=1");
-  const saved = Array.isArray(rows) ? rows[0] : null;
-  if (!saved || saved.provider !== provider || new Date(saved.expires_at).getTime() <= Date.now()) {
-    return redirect("error", provider, "state_expired_or_invalid");
-  }
-  await rest("provider_oauth_states?id=eq." + encodeURIComponent(saved.id), { method: "DELETE" });
+  const rows = await rest("provider_oauth_states?select=id,owner_id,provider,expires_at&state_hash=eq." + stateHash + "&provider=eq." + provider + "&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
+  const candidate = Array.isArray(rows) ? rows[0] : null;
+  if (!candidate) return redirect("error", provider, "state_expired_or_invalid");
+
+  // Consume the one-time state atomically. Only the callback that actually
+  // deletes the still-valid row may exchange the authorization code.
+  const consumed = await rest(
+    "provider_oauth_states?id=eq." + encodeURIComponent(candidate.id) +
+      "&state_hash=eq." + stateHash +
+      "&provider=eq." + provider +
+      "&expires_at=gt." + encodeURIComponent(new Date().toISOString()),
+    { method: "DELETE", headers: { Prefer: "return=representation" } },
+  );
+  const saved = Array.isArray(consumed) ? consumed[0] : null;
+  if (!saved) return redirect("error", provider, "state_expired_or_invalid");
   const cfg = config(provider);
   if (!cfg.clientId || !cfg.clientSecret) return redirect("error", provider, "provider_not_configured");
   try {
