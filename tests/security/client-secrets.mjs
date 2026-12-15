@@ -51,20 +51,11 @@ assert.match(notificationSource, /action === "reconcile"/, "Notification reconci
 
 const monitorSource = await readFile(new URL("../../supabase/functions/monitor-integrations/index.ts", import.meta.url), "utf8");
 assert.match(monitorSource, /verify_nexora_monitor_token/, "Scheduled monitoring must verify its dedicated monitor token");
-assert.ok(monitorSource.includes('JSON.stringify({action:"reconcile"})'), "Scheduled monitoring must invoke notification reservation reconciliation");
-assert.match(monitorSource, /redirect:\s*"manual"/, "Monitoring must not automatically follow redirects to unvalidated destinations");
-assert.match(monitorSource, /async function validateHost\(host:string\)/, "Monitoring must validate destination hostnames before outbound requests");
-assert.match(monitorSource, /Deno\.resolveDns\(normalized,"A"\),Deno\.resolveDns\(normalized,"AAAA"\)/, "Monitoring must inspect both IPv4 and IPv6 DNS answers");
-assert.ok(monitorSource.includes('ips.some(ip=>ip.includes(":")?!publicV6(ip):!publicV4(ip))'), "Monitoring must reject any DNS answer outside permitted public ranges");
-assert.match(monitorSource, /u\.protocol!==\"https:\"\|\|u\.username\|\|u\.password\|\|\(u\.port&&u\.port!==\"443\"\)/, "Monitoring must reject non-HTTPS URLs, embedded credentials, and nonstandard ports");
-assert.match(monitorSource, /AbortSignal\.timeout\(7000\)/, "Monitoring requests must have a bounded timeout");
-assert.match(monitorSource, /if\(a===0\|\|a===10\|\|a===127\|\|a>=224\)return false/, "Monitoring must reject IPv4 unspecified, private, loopback, multicast, and reserved ranges");
-assert.match(monitorSource, /if\(a===169&&b===254\)return false/, "Monitoring must reject IPv4 link-local destinations");
-assert.match(monitorSource, /if\(a===172&&b>=16&&b<=31\)return false/, "Monitoring must reject the IPv4 private 172.16/12 range");
-assert.match(monitorSource, /if\(a===192&&b===168\)return false/, "Monitoring must reject the IPv4 private 192.168/16 range");
-assert.match(monitorSource, /if\(first<0x2000\|\|first>0x3fff\)return false/, "Monitoring must allow only IPv6 global-unicast space");
-assert.match(monitorSource, /if\(first===0x2001&&\(second<=0x01ff\|\|second===0x0db8\)\)return false/, "Monitoring must reject IPv6 special-use and documentation ranges");
-assert.match(monitorSource, /fetch\(u,\{method:\"HEAD\",redirect:\"manual\",signal:AbortSignal\.timeout\(7000\)/, "Monitoring must use bounded HEAD requests without following redirects");
+assert.match(monitorSource, /const MONITOR_EGRESS_BLOCKED = true/, "Outbound monitoring must remain fail-closed until DNS-pinned egress is implemented");
+assert.match(monitorSource, /if\(MONITOR_EGRESS_BLOCKED\)return json\(\{error:.*monitoring_paused:true\},503\)/, "Scheduled monitoring must refuse to make outbound requests while the egress transport is unsafe");
+assert.ok(!monitorSource.includes("fetch(u,"), "Monitoring must not make direct outbound requests to user-controlled URLs");
+assert.ok(!monitorSource.includes("Deno.resolveDns("), "DNS preflight alone must not be treated as protection against DNS rebinding");
+assert.ok(monitorSource.includes("DNS-pinned egress proxy"), "The monitoring pause must explain the infrastructure requirement");
 
 
 assert.match(oauthSource, /const stateHash = await sha256\(state\)/, "OAuth callbacks must hash returned state before lookup");
@@ -79,6 +70,14 @@ assert.ok(oauthSource.includes('https://api.hubspot.com/oauth/2026-03/token'), "
 assert.match(oauthSource, /encryptSecret\(verifier\)/, "The Salesforce PKCE verifier must be encrypted before persistence");
 assert.match(oauthSource, /form\.set\("code_verifier", await decryptSecret\(/, "Salesforce token exchange must submit the decrypted PKCE verifier");
 assert.ok(oauthSource.includes('"&state_hash=eq." + encodeURIComponent(candidate.state_hash)'), "OAuth state deletion must consume the exact one-time state row");
+
+const migrationSource = await readFile(new URL("../../supabase/migrations/20261215000100_add_oauth_pkce_verifier_columns.sql", import.meta.url), "utf8");
+assert.match(migrationSource, /add column if not exists pkce_verifier_ciphertext text/i, "PKCE ciphertext must have a dedicated database column");
+assert.match(migrationSource, /add column if not exists pkce_verifier_iv text/i, "PKCE IV must have a dedicated database column");
+assert.match(oauthSource, /state_hash=eq\.\" \+ stateHash/, "OAuth state lookup must compare the pure state digest");
+assert.match(oauthSource, /pkce_verifier_ciphertext,pkce_verifier_iv/, "OAuth callback must fetch the dedicated PKCE fields");
+assert.match(oauthSource, /decryptSecret\(saved\.pkce_verifier_ciphertext, saved\.pkce_verifier_iv\)/, "Salesforce token exchange must decrypt the dedicated PKCE verifier");
+assert.ok(!oauthSource.includes("stateParts"), "PKCE ciphertext must not be packed into the OAuth state hash field");
 
 const frontendConfig = await readFile(new URL("../../supabase.js", import.meta.url), "utf8");
 const appSource = await readFile(new URL("../../app.js", import.meta.url), "utf8");
