@@ -40,6 +40,7 @@ assert.match(notificationSource, /to:\s*\[verifiedEmail\]/, "Email delivery must
 assert.match(notificationSource, /req\.headers\.get\("Authorization"\) !== "Bearer " \+ SERVICE_KEY/, "Internal alert dispatch must require the service-role bearer token");
 assert.match(notificationSource, /async function logicalDeliveryId\(/, "Alert deliveries must derive a stable logical idempotency key");
 assert.match(notificationSource, /crypto\.subtle\.digest\("SHA-256", material\)/, "Alert idempotency keys must be derived with a cryptographic digest");
+assert.match(notificationSource, /digest\[6\] = \(digest\[6\] & 0x0f\) \| 0x80/, "SHA-256-derived delivery keys must use the application-defined UUIDv8 version");
 assert.match(notificationSource, /Prefer: "resolution=ignore-duplicates,return=representation"/, "Only one concurrent worker may claim a logical alert delivery");
 assert.match(notificationSource, /if \(!reservation\.claimed\)[\s\S]*?continue;/, "A duplicate dispatch must not contact the external provider");
 assert.match(notificationSource, /reserveDelivery\(ownerId, alertId, channel, eventType\)[\s\S]*?retrySend\(/, "The delivery reservation must be created before provider send attempts");
