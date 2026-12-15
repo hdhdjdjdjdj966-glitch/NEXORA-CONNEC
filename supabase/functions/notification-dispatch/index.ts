@@ -187,6 +187,31 @@ async function deliver(ownerId: string, preferences: any, alertId: string | null
   }
   return { skipped: results.filter(result => result.status === "skipped").length, results };
 }
+async function reconcileStaleNotifications() {
+  const pending = "Dispatch reservation created; final delivery outcome is pending.";
+  const cutoff = new Date(Date.now() - 10 * 60_000).toISOString();
+  const rows = await rest(
+    "notification_deliveries?select=id,owner_id&status=eq.failed&attempts=eq.0&last_error=eq." +
+      encodeURIComponent(pending) + "&created_at=lt." + encodeURIComponent(cutoff) + "&limit=100",
+  );
+  const stale = Array.isArray(rows) ? rows : [];
+  const review = "Manual review required: the dispatcher reserved this notification but did not record a final provider result. Check provider activity before any manual resend; automatic retry is disabled to avoid duplicates.";
+  let flagged = 0;
+  for (const row of stale) {
+    await rest(
+      "notification_deliveries?id=eq." + encodeURIComponent(row.id) +
+        "&owner_id=eq." + encodeURIComponent(row.owner_id) +
+        "&status=eq.failed&attempts=eq.0&last_error=eq." + encodeURIComponent(pending),
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ last_error: review }),
+      },
+    );
+    flagged++;
+  }
+  return { ok: true, flagged_for_manual_review: flagged };
+}
 async function dispatchAlert(body: any) {
   const alertId = String(body.alert_id ?? "");
   const eventType = body.event_type === "resolved" ? "resolved" : "opened";
@@ -214,6 +239,10 @@ Deno.serve(async (req: Request) => {
     if (action === "dispatch") {
       if (!SERVICE_KEY || req.headers.get("Authorization") !== "Bearer " + SERVICE_KEY) return json({ error: "Unauthorized." }, 401);
       return json(await dispatchAlert(body));
+    }
+    if (action === "reconcile") {
+      if (!SERVICE_KEY || req.headers.get("Authorization") !== "Bearer " + SERVICE_KEY) return json({ error: "Unauthorized." }, 401);
+      return json(await reconcileStaleNotifications());
     }
     if (action === "test") {
       const user = await userFromRequest(req);
