@@ -16,7 +16,7 @@ This is the authoritative release checklist for the current prototype. A checked
 - [x] The current product documentation distinguishes prototype capabilities from production capabilities.
 
 Evidence:
-- PR #36: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/pull/36
+- PR #36: https://github.com/rhvx13/NEXORA-CONNECT/pull/36
 - Validation run: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49405014853
 - Deployment run: https://github.com/hdhdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49409860179
 - Production readiness record: docs/PRODUCTION_READINESS.md
