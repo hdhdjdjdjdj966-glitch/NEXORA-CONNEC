@@ -45,9 +45,13 @@ assert.match(notificationSource, /if \(!reservation\.claimed\)[\s\S]*?continue;/
 assert.match(notificationSource, /reserveDelivery\(ownerId, alertId, channel, eventType\)[\s\S]*?retrySend\(/, "The delivery reservation must be created before provider send attempts");
 assert.match(notificationSource, /method: "PATCH"[\s\S]*?status: result\.status/, "The claimed delivery record must be finalized with the provider outcome");
 assert.match(notificationSource, /const user = await userFromRequest\(req\)/, "User-triggered test notifications must authenticate the caller");
+assert.match(notificationSource, /async function reconcileStaleNotifications\(\)/, "Abandoned notification reservations must be surfaced for operator review");
+assert.match(notificationSource, /flagged_for_manual_review/, "Notification reconciliation must report stale reservations flagged for manual review");
+assert.match(notificationSource, /action === "reconcile"/, "Notification reconciliation must be restricted to the internal service-role action");
 
 const monitorSource = await readFile(new URL("../../supabase/functions/monitor-integrations/index.ts", import.meta.url), "utf8");
 assert.match(monitorSource, /verify_nexora_monitor_token/, "Scheduled monitoring must verify its dedicated monitor token");
+assert.ok(monitorSource.includes('JSON.stringify({action:"reconcile"})'), "Scheduled monitoring must invoke notification reservation reconciliation");
 assert.match(monitorSource, /redirect:\s*"manual"/, "Monitoring must not automatically follow redirects to unvalidated destinations");
 assert.match(monitorSource, /async function validateHost\(host:string\)/, "Monitoring must validate destination hostnames before outbound requests");
 assert.match(monitorSource, /Deno\.resolveDns\(normalized,"A"\),Deno\.resolveDns\(normalized,"AAAA"\)/, "Monitoring must inspect both IPv4 and IPv6 DNS answers");
