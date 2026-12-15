@@ -59,3 +59,15 @@ The SQL migration is present in the repository but has **not** been applied. The
 7. Complete authorized device/session/account-isolation tests and an independent penetration test.
 
 The QA branch does not claim these owner- and infrastructure-dependent tasks are complete.
+
+## Additional pg_net dependency review
+
+A read-only live check found:
+- The `pg_cron` job `nexora-monitor-integrations-minute` calls `net.http_post` every minute.
+- `net.http_request_queue` currently contains 0 queued requests.
+- `net._http_response` currently contains 360 stored response rows.
+- No tables were listed in `supabase_functions`; the only listed `net` tables were the pg_net queue and response table.
+
+Supabase documents that moving pg_net out of the flagged extension registration schema requires dropping and recreating the extension with `SCHEMA extensions`, because pg_net is non-relocatable. Dropping it also deletes queued requests and stored responses. The queue is empty, but 360 stored responses remain, so the extension must not be dropped until the owner decides whether those records need preserving and approves the maintenance window. The existing cron command also needs a post-migration smoke test. See the [Supabase pg_net documentation](https://supabase.com/docs/guides/database/extensions/pg_net).
+
+The Security Advisor finding is therefore documented and its dependency impact is measured; it is not marked fixed.
