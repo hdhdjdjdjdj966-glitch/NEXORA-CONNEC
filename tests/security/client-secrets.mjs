@@ -63,12 +63,12 @@ assert.match(monitorSource, /if\(first===0x2001&&\(second<=0x01ff\|\|second===0x
 assert.match(monitorSource, /fetch\(u,\{method:\"HEAD\",redirect:\"manual\",signal:AbortSignal\.timeout\(7000\)/, "Monitoring must use bounded HEAD requests without following redirects");
 
 
-assert.match(oauthSource, /const stateHash = await sha256\\(state\\)/, "OAuth callbacks must hash returned state before lookup");
-assert.match(oauthSource, /state_hash=like\\."? \\+ stateHash/, "Salesforce OAuth state lookup must bind the hashed state prefix");
+assert.match(oauthSource, /const stateHash = await sha256\(state\)/, "OAuth callbacks must hash returned state before lookup");
+assert.match(oauthSource, /state_hash=like\."? \+ stateHash/, "Salesforce OAuth state lookup must bind the hashed state prefix");
 assert.match(oauthSource, /code_challenge_method", "S256"/, "Salesforce authorization must use PKCE S256");
-assert.match(oauthSource, /encryptSecret\\(verifier\\)/, "The Salesforce PKCE verifier must be encrypted before persistence");
-assert.match(oauthSource, /form\\.set\\("code_verifier", await decryptSecret\\(/, "Salesforce token exchange must submit the decrypted PKCE verifier");
-assert.match(oauthSource, /state_hash=eq\\."? \\+ encodeURIComponent\\(candidate\\.state_hash\\)/, "OAuth state deletion must consume the exact one-time state row");
+assert.match(oauthSource, /encryptSecret\(verifier\)/, "The Salesforce PKCE verifier must be encrypted before persistence");
+assert.match(oauthSource, /form\.set\("code_verifier", await decryptSecret\(/, "Salesforce token exchange must submit the decrypted PKCE verifier");
+assert.match(oauthSource, /state_hash=eq\."? \+ encodeURIComponent\(candidate\.state_hash\)/, "OAuth state deletion must consume the exact one-time state row");
 
 const frontendConfig = await readFile(new URL("../../supabase.js", import.meta.url), "utf8");
 const notificationFunction = await readFile(new URL("../../supabase/functions/notification-dispatch/index.ts", import.meta.url), "utf8");
