@@ -30,7 +30,7 @@ This document records the verified prototype scope and the work required before 
 - Test two separate accounts and confirm that neither can access the other's records.
 - Test expired sessions, refresh-token rotation, recovery links, and network interruptions.
 - Test monitor behavior against an endpoint the owner controls, including failure and recovery.
-- Automated Playwright end-to-end tests now run in GitHub Actions for desktop Chromium, Firefox, WebKit, and mobile Chromium. All four projects passed on QA commit `99e07cf05649870005833cb05ff4b8a9b68dd6eb` in workflow run [#30](https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49644346427). These automated checks supplement, but do not replace, the remaining manual Android, account-isolation, accessibility, and operational tests.
+- Automated Playwright end-to-end tests now run in GitHub Actions for desktop Chromium, Firefox, WebKit, and mobile Chromium. All four projects passed on QA commit `99e07cf05649870005833cb05ff4b8a9b68dd6eb` in workflow run [#30](https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49644346427). These automated checks supplement, but do not replace, the remaining manual Android, account-isolation, accessibility, and operational tests.
 - Define and enforce product limits server-side; UI-only limits are not access control.
 
 ## Track B — Security and operational verification
@@ -102,7 +102,7 @@ This is a completed billing UI/plan-preview milestone, not a completed payment p
 
 - PR #25 added `BILLING_SECURITY_TEST_PLAN.md` as a documentation-only test plan. The document defines expected results and evidence requirements; no billing security test has been executed because no billing backend or provider exists.
 - GitHub Actions deployment run #140 completed successfully on 2026-12-14 for commit `cf586793abb7b03fcfe0f4ff23a81879e2e56585`. Build syntax checks, static application integrity checks, artifact upload, and Pages deployment all succeeded.
-- Deployment run: https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49289009510
+- Deployment run: https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49289009510
 
 ## Release decision
 
@@ -120,7 +120,7 @@ The current build is a working prototype with real account-scoped storage and en
 ## Latest security regression review — 2026-12-14
 
 PR #32 added static checks for the absence of `eval()`, `new Function()`, and `document.write()` in browser assets, plus assertions that database-backed generic table values and integration identifiers pass through the HTML escaping helper. The PR validation workflow passed. The change was merged as commit `0cc385f56ea84c98e8eadcfa30ce8ab9193ce480`, and GitHub Pages deployment run #49398288946 completed successfully:
-https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49398288946
+https://github.com/rhvx13/NEXORA-CONNECT/actions/runs/49398288946
 
 ### Current project issue snapshot
 
