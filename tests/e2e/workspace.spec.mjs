@@ -79,7 +79,8 @@ test("external connections and notification pages state their real setup status"
   await page.getByRole("button", { name: "Continue in demo mode" }).click();
 
   await openRoute(page, "notifications", isMobile);
-  await expect(page.locator("#genericTitle")).toHaveText("Notifications");\n  await expect(page.locator(".nx-launch-intro b")).toHaveText("External notification centre");
+  await expect(page.locator("#genericTitle")).toHaveText("Notifications");
+  await expect(page.locator(".nx-launch-intro b")).toHaveText("External notification centre");
   await expect(page.getByText(/sign in required/i)).toBeVisible();
   await page.locator("#nxNotificationsSignIn").click();
   await expect(page.locator("#nxAuthBackdrop")).toHaveClass(/open/);
