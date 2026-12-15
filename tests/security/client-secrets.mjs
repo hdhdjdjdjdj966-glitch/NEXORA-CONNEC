@@ -75,8 +75,8 @@ const notificationFunction = await readFile(new URL("../../supabase/functions/no
 for (const [file, source] of [["supabase.js", frontendConfig], ["provider-oauth", oauthSource], ["notification-dispatch", notificationFunction]]) {
   assert.ok(!source.includes("hdhdjdjdjdj966-glitch"), file + " must not retain the old GitHub Pages owner");
 }
-assert.match(frontendConfig, /https:\\/\\/rhvx13\\.github\\.io\\/NEXORA-CONNECT\\//, "Auth redirects must use the renamed GitHub Pages origin");
-assert.match(oauthSource, /Access-Control-Allow-Origin": "https:\\/\\/rhvx13\\.github\\.io"/, "OAuth CORS must allow only the renamed GitHub Pages origin");
-assert.match(notificationFunction, /Access-Control-Allow-Origin": "https:\\/\\/rhvx13\\.github\\.io"/, "Notification CORS must allow only the renamed GitHub Pages origin");
+assert.ok(frontendConfig.includes("https://rhvx13.github.io/NEXORA-CONNECT/"), "Auth redirects must use the renamed GitHub Pages origin");
+assert.ok(oauthSource.includes('"Access-Control-Allow-Origin": "https://rhvx13.github.io"'), "OAuth CORS must allow only the renamed GitHub Pages origin");
+assert.ok(notificationFunction.includes('"Access-Control-Allow-Origin": "https://rhvx13.github.io"'), "Notification CORS must allow only the renamed GitHub Pages origin");
 
 console.log("Server security regression checks passed: OAuth state consumption, verified-email delivery, authenticated dispatch, and monitor token/redirect guards.");
