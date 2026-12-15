@@ -42,7 +42,10 @@ assert.match(notificationSource, /crypto\.subtle\.digest\("SHA-256", material\)/
 assert.match(notificationSource, /digest\[6\] = \(digest\[6\] & 0x0f\) \| 0x80/, "SHA-256-derived delivery keys must use the application-defined UUIDv8 version");
 assert.match(notificationSource, /Prefer: "resolution=ignore-duplicates,return=representation"/, "Only one concurrent worker may claim a logical alert delivery");
 assert.match(notificationSource, /if \(!reservation\.claimed\)[\s\S]*?continue;/, "A duplicate dispatch must not contact the external provider");
-assert.match(notificationSource, /reserveDelivery\(ownerId, alertId, channel, eventType\)[\s\S]*?retrySend\(/, "The delivery reservation must be created before provider send attempts");
+assert.match(notificationSource, /reserveDelivery\(ownerId, alertId, channel, eventType\)[\s\S]*?attemptSend\(/, "The delivery reservation must be created before the single provider send attempt");
+assert.ok(notificationSource.includes("async function attemptSend("), "Notification delivery must use a single send attempt");
+assert.ok(!notificationSource.includes("async function retrySend("), "Ambiguous provider failures must not trigger automatic duplicate-prone retries");
+assert.ok(!notificationSource.includes("setTimeout(resolve, attempt"), "Notification sends must not retry after an ambiguous provider outcome");
 assert.match(notificationSource, /method: "PATCH"[\s\S]*?status: result\.status/, "The claimed delivery record must be finalized with the provider outcome");
 assert.match(notificationSource, /const user = await userFromRequest\(req\)/, "User-triggered test notifications must authenticate the caller");
 assert.match(notificationSource, /async function reconcileStaleNotifications\(\)/, "Abandoned notification reservations must be surfaced for operator review");
