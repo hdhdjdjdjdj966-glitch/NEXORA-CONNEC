@@ -22,7 +22,7 @@ The following settings are read only by Supabase Edge Functions. Do not put them
 | --- | --- |
 | Slack | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` |
 | HubSpot | `HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET` |
-| Salesforce | `SALESFORCE_CLIENT_ID`, `SALESFORCE_CLIENT_SECRET` |
+| Salesforce | `SALESFORCE_CLIENT_ID`, `SALESFORCE_CLIENT_SECRET`; optional `SALESFORCE_AUTH_BASE_URL` (`https://login.salesforce.com` or sandbox `https://test.salesforce.com`) |
 | All OAuth providers | `NEXORA_OAUTH_ENCRYPTION_KEY` |
 
 OAuth callback URL to register in each provider app:
