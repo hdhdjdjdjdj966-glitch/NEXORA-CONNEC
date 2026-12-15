@@ -77,7 +77,7 @@ assert.ok(oauthSource.includes('"&state_hash=eq." + encodeURIComponent(candidate
 const migrationSource = await readFile(new URL("../../supabase/migrations/20261215000100_add_oauth_pkce_verifier_columns.sql", import.meta.url), "utf8");
 assert.match(migrationSource, /add column if not exists pkce_verifier_ciphertext text/i, "PKCE ciphertext must have a dedicated database column");
 assert.match(migrationSource, /add column if not exists pkce_verifier_iv text/i, "PKCE IV must have a dedicated database column");
-assert.match(oauthSource, /state_hash=eq\.\" \+ stateHash/, "OAuth state lookup must compare the pure state digest");
+assert.ok(oauthSource.includes('state_hash=eq." + stateHash'), "OAuth state lookup must compare the pure state digest");
 assert.match(oauthSource, /pkce_verifier_ciphertext,pkce_verifier_iv/, "OAuth callback must fetch the dedicated PKCE fields");
 assert.match(oauthSource, /decryptSecret\(saved\.pkce_verifier_ciphertext, saved\.pkce_verifier_iv\)/, "Salesforce token exchange must decrypt the dedicated PKCE verifier");
 assert.ok(!oauthSource.includes("stateParts"), "PKCE ciphertext must not be packed into the OAuth state hash field");
