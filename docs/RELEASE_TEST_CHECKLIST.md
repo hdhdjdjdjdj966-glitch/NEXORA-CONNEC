@@ -51,8 +51,12 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - [ ] Confirm integration lifecycle actions appear in the Audit Log.
 - [ ] Open Schema Lab and test a valid JSON sample and an invalid sample locally.
 - [ ] Sign in and confirm notification preference changes persist to the signed-in workspace account.
+- [ ] Confirm the email notification recipient is read-only and matches the confirmed email on the signed-in account.
 - [ ] Confirm External Connections shows provider setup status and keeps Connect disabled until required server settings exist.
+- [ ] With an authorized provider sandbox, complete OAuth for each configured provider, verify the granted scopes, then disconnect and confirm the connection is removed.
 - [ ] Confirm Notifications explains the Resend sender and Slack workspace/channel prerequisites.
+- [ ] With owner-configured Resend and Slack sandbox credentials, send a test notification and verify the delivery history records the actual result.
+- [ ] Trigger an authorized test alert and recovery; verify opened and resolved notifications are delivered once and failures remain visible in delivery history.
 - [ ] Confirm Plans & Billing remains informational and has no checkout or payment collection.
 - [ ] Review [Production Readiness](PRODUCTION_READINESS.md) with the authorized project owner before any provider credentials, live integrations, or billing setup is considered.
 
@@ -64,6 +68,7 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - Permission mappings are governance notes and are not enforced at external providers.
 - The Security Review page is a manual checklist, not a penetration test or certification.
 - Supabase leaked-password protection is disabled on the current Free project.
+- Scheduled monitor hostname validation resolves DNS before a separate native fetch and does not pin the validated IP; DNS rebinding/TOCTOU remains a launch blocker for arbitrary user-supplied endpoints. Do not treat endpoint monitoring as production-safe until a controlled outbound proxy or transport with verified DNS pinning and correct TLS hostname validation is implemented.
 - A successful GitHub Actions deployment validates the configured build workflow, not the complete user experience.
 
 ## 7. Billing security test plan
