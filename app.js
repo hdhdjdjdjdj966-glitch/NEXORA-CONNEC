@@ -125,7 +125,7 @@ async function nxRenderConnections(host) {
           salesforce: { hosts: ["login.salesforce.com", "test.salesforce.com"], path: "/services/oauth2/authorize" },
         }[provider];
         if (!allowed || authorizationUrl.protocol !== "https:" || authorizationUrl.username || authorizationUrl.password ||
-            !allowed.hosts.includes(authorizationUrl.hostname) || authorizationUrl.pathname !== allowed.path) {
+            !allowed.hosts.includes(authorizationUrl.hostname) || (authorizationUrl.port && authorizationUrl.port !== "443") || authorizationUrl.pathname !== allowed.path) {
           throw new Error("The authorization URL did not match the selected provider's secure allowlist.");
         }
         window.location.assign(authorizationUrl.toString());
