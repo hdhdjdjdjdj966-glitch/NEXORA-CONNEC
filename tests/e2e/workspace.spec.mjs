@@ -13,7 +13,6 @@ const routes = [
   ["notifications", "Notifications"],
   ["plans", "Plans & billing"],
   ["launch", "Security & launch"],
-  ["guide", "User guide"],
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -39,6 +38,12 @@ test("every workspace route opens and marks the active navigation item", async (
   }
   await openRoute(page, "overview", isMobile);
   await expect(page.locator("#overviewPage")).toBeVisible();
+});
+
+test("the dedicated guide link opens the user guide", async ({ page }) => {
+  await page.locator("#guideLink").click();
+  await expect(page.locator("#genericPage")).toBeVisible();
+  await expect(page.locator("#genericTitle")).toHaveText("User guide");
 });
 
 test("integration dialog opens, focuses its first field, and closes", async ({ page }) => {
