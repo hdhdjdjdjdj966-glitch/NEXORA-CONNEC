@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" fill="none" role="img" aria-label="Reliability gauge illustration">
+  <ellipse cx="120" cy="122" rx="84" ry="10" fill="#e6efe4"/>
+  <path d="M52 104a68 68 0 0 1 136 0" stroke="#e1e9df" stroke-width="14" stroke-linecap="round"/>
+  <path d="M52 104a68 68 0 0 1 44-64" stroke="#087f63" stroke-width="14" stroke-linecap="round"/>
+  <path d="M96 40a68 68 0 0 1 30-4" stroke="#b9e86a" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="120" cy="104" r="9" fill="#172c28"/>
+  <path d="M120 104l30-34" stroke="#172c28" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="120" cy="104" r="3.5" fill="#b9e86a"/>
+  <rect x="70" y="116" width="22" height="6" rx="3" fill="#c9d9cd"/>
+  <rect x="100" y="116" width="40" height="6" rx="3" fill="#dff0e4"/>
+  <rect x="148" y="116" width="22" height="6" rx="3" fill="#c9d9cd"/>
+  <circle cx="196" cy="44" r="6" fill="#b9e86a"/>
+  <circle cx="40" cy="58" r="4" fill="#087f63" opacity=".4"/>
+</svg>
