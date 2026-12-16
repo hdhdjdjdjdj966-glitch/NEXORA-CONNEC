@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" fill="none" role="img" aria-label="No integrations illustration">
+  <ellipse cx="120" cy="120" rx="92" ry="12" fill="#e6efe4"/>
+  <ellipse cx="120" cy="66" rx="86" ry="52" fill="#eef5ea"/>
+  <rect x="62" y="34" width="116" height="66" rx="12" fill="#fffefa" stroke="#d8e0d6" stroke-width="1.5"/>
+  <rect x="74" y="46" width="30" height="30" rx="9" fill="#dff0e4"/>
+  <path d="M89 54v6m-5 3h10m-10 0a5 5 0 0 0 10 0" stroke="#087f63" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="112" y="48" width="52" height="7" rx="3.5" fill="#c9d9cd"/>
+  <rect x="112" y="61" width="36" height="6" rx="3" fill="#e1e9df"/>
+  <rect x="74" y="84" width="90" height="6" rx="3" fill="#e8efe6"/>
+  <circle cx="176" cy="42" r="15" fill="#172c28"/>
+  <path d="M176 36v12M170 42h12" stroke="#b9e86a" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="52" cy="84" r="7" fill="#b9e86a"/>
+  <circle cx="196" cy="96" r="5" fill="#087f63" opacity=".55"/>
+  <circle cx="44" cy="46" r="4" fill="#087f63" opacity=".35"/>
+</svg>
