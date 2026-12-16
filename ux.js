@@ -2,6 +2,11 @@
 (function () {
   "use strict";
 
+  // Clean up the stray literal "\n" text that sat between </head> and <body>.
+  Array.prototype.slice.call(document.body.childNodes).forEach(function (node) {
+    if (node.nodeType === 3 && node.nodeValue.trim() === "\\n") node.parentNode.removeChild(node);
+  });
+
   // The project's sb_publishable_ key is rejected by the Supabase gateway
   // ("Invalid API key") while the legacy public anon client key is accepted.
   // Both are public browser keys; no privileged secret is stored here.
