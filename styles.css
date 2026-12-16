@@ -710,3 +710,7 @@ tbody tr:hover{background:#1b2c4559}
 
 /* Keep long integration forms usable on short desktop and mobile viewports. */
 .modal{max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;}
+
+/* NEXORA brand emblem */
+.brand-mark{background:transparent!important;box-shadow:none!important;overflow:visible;flex:none}
+.brand-mark svg{display:block;width:40px;height:40px;flex:none}
