@@ -28,3 +28,11 @@
 ## History note
 
 Commit `7d5108c` accidentally replaced `supabase.js` with placeholder text and was restored in `bab808f` before the key fix in `94496fa`.
+
+## Update — 2026-12-16 18:15 UTC
+
+- A second workspace account (`hdhdjdjdjdj966@gmail.com`) registered and signed in on the live site at 17:29 UTC and saved notification preferences. No provider connection exists yet.
+- Live browser test with a throwaway account (deleted afterwards): with the newest live build (logo commits `12957b6`, `a916ce2`, `8e2857c`), signup signs in directly and the workspace shows `CONNECTED TO SUPABASE`.
+- Live browser test: clicking Connect Slack on the Connections page opens `https://slack.com/workspace-signin` with the NEXORA Slack app `client_id`, scopes `chat:write,channels:read,groups:read`, and callback `https://eedjvenirllpcwaasbjn.supabase.co/functions/v1/provider-oauth`. Slack showed no client or redirect error; the flow only needs the workspace owner to sign in and approve.
+- The throwaway test account and its OAuth state row were deleted. `provider_credentials` and `provider_connections` are empty.
+- Server secrets were listed again (names only): `HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET`, `SALESFORCE_CLIENT_ID`, `SALESFORCE_CLIENT_SECRET`, and `NEXORA_FROM_EMAIL` are still missing. No real Slack message, HubSpot/Salesforce connection, or Resend email could be sent.
