@@ -4,7 +4,7 @@
 
 - Pull request #33, "docs(latest-security-readiness-review)", was merged to `main`.
 - Merge commit: `5306f30471580f18a2a73015e8450e440eac13fa`.
-- GitHub Actions deployment run: [#49399508981](https://github.com/hdhdjdjdjdj966-glitch/NEXORA-CONNECT/actions/runs/49399508981).
+- GitHub Actions deployment run: #49399508981 (historical deployment under the previous repository owner).
 - Final run status checked on 2026-12-14: `completed`.
 - Final conclusion: `success`.
 - The workflow completed its build and GitHub Pages deployment jobs.
