@@ -240,3 +240,26 @@ input::placeholder, textarea::placeholder { color: var(--nx-text-dim); }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 5px; }
 .brand-name { font-size: 13px; letter-spacing: 0.55px; white-space: nowrap; }
 .brand-name span { font-size: 8px; letter-spacing: 2.5px; }
+
+/* ---------- Critical visibility and billing layout regressions ---------- */
+.hidden { display: none !important; }
+.nx-billing-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+.nx-billing-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+.nx-billing-plan-grid > *, .nx-billing-stat-grid > * { min-width: 0; }
+@media (max-width: 700px) {
+  .nx-billing-plan-grid { grid-template-columns: 1fr; }
+  .nx-billing-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .content { min-width: 0; }
+}
+@media (max-width: 380px) {
+  .nx-billing-stat-grid { grid-template-columns: 1fr; }
+}
