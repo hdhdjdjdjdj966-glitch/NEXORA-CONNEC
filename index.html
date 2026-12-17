@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://eedjvenirllpcwaasbjn.supabase.co; form-action 'self'">
-  <meta name="theme-color" content="#080d18">
+  <meta name="theme-color" content="#f3f2ed">
   <meta name="description" content="NEXORA CONNECT — Monitor the reliability of your AI integrations from one workspace.">
   <title>NEXORA CONNECT — Integration Control Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,9 @@
   <link rel="stylesheet" href="styles.css?v=20261216-2137">
   <link rel="stylesheet" href="theme-fix.css?v=20261216-2137">
   <link rel="stylesheet" href="ui-ux-refresh.css?v=20261216-2137">
-  <link rel="stylesheet" href="nexora-studio.css?v=20261216-2315">\n</head>
+  <link rel="stylesheet" href="nexora-studio.css?v=20261216-2315">
+  <link rel="stylesheet" href="nexora-polish.css?v=20261216-2340">
+</head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -26,43 +28,51 @@
       <div class="workspace-label">WORKSPACE</div>
       <button type="button" class="workspace-switch"><span class="workspace-avatar">N</span><span><b>Nexora Studio</b><small>Demo plan</small></span><span class="chevron">⌄</span></button>
       <nav class="main-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#overview" data-page="overview"><span class="nav-icon">◫</span>Overview</a>
-        <a class="nav-link" href="#integrations" data-page="integrations"><span class="nav-icon">⌘</span>Integrations</a>
-        <a class="nav-link" href="#tests" data-page="tests"><span class="nav-icon">✓</span>API Tests</a>
-        <a class="nav-link" href="#security" data-page="security"><span class="nav-icon">◇</span>Security review</a>
-        <a class="nav-link" href="#events" data-page="events"><span class="nav-icon">⌁</span>Events</a>
-        <a class="nav-link" href="#alerts" data-page="alerts"><span class="nav-icon">!</span>Alerts</a>
-        <a class="nav-link" href="#permissions" data-page="permissions"><span class="nav-icon">♧</span>Permissions</a>
-        <a class="nav-link" href="#schema" data-page="schema"><span class="nav-icon">{ }</span>Schema Lab</a>
-        <a class="nav-link" href="#audit" data-page="audit"><span class="nav-icon">▤</span>Audit log</a>
-        <a class="nav-link" href="#connections" data-page="connections"><span class="nav-icon">⇄</span>External connections</a>
-        <a class="nav-link" href="#notifications" data-page="notifications"><span class="nav-icon">♧</span>Notifications</a>
-        <a class="nav-link" href="#plans" data-page="plans"><span class="nav-icon">◇</span>Plans & billing</a>
-        <a class="nav-link" href="#launch" data-page="launch"><span class="nav-icon">✓</span>Launch checklist</a>
+        <a class="nav-link active" href="#overview" data-page="overview"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></span>Overview</a>
+        <a class="nav-link" href="#integrations" data-page="integrations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2-2a5 5 0 0 0-7.07-7.07l-1 1"/><path d="M14 11a5 5 0 0 0-7.07 0l-2 2a5 5 0 0 0 7.07 7.07l1-1"/></svg></span>Integrations</a>
+        <a class="nav-link" href="#tests" data-page="tests"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>API Tests</a>
+        <a class="nav-link" href="#security" data-page="security"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>Security review</a>
+        <a class="nav-link" href="#events" data-page="events"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg></span>Events</a>
+        <a class="nav-link" href="#alerts" data-page="alerts"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></span>Alerts</a>
+        <a class="nav-link" href="#permissions" data-page="permissions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9 2 2-2 2 2 2-3 3-2-2-2 2"/></svg></span>Permissions</a>
+        <a class="nav-link" href="#schema" data-page="schema"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg></span>Schema Lab</a>
+        <a class="nav-link" href="#audit" data-page="audit"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>Audit log</a>
+        <a class="nav-link" href="#connections" data-page="connections"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/></svg></span>External connections</a>
+        <a class="nav-link" href="#notifications" data-page="notifications"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/><path d="M2.5 8a9.5 9.5 0 0 1 3-5.5M21.5 8a9.5 9.5 0 0 0-3-5.5"/></svg></span>Notifications</a>
+        <a class="nav-link" href="#plans" data-page="plans"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3 10h18M7 15h4"/></svg></span>Plans &amp; billing</a>
+        <a class="nav-link" href="#launch" data-page="launch"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Launch checklist</a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="help-card"><div class="help-icon">✳</div><b>Need help?</b><p>Learn how your control center works.</p><a href="#guide" id="guideLink">View the guide <span>↗</span></a></div>
+        <div class="help-card"><div class="help-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></div><b>Need help?</b><p>Learn how your control center works.</p><a href="#guide" id="guideLink">View the guide <span>↗</span></a></div>
         <div class="profile-row"><div class="profile-avatar">NS</div><div><b>Nexora Studio</b><small>Demo administrator</small></div><span class="more">•••</span></div>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumbCurrent">Overview</b></div>
-        <div class="topbar-actions"><span class="auth-user" id="nxAuthUser">Demo mode</span><button type="button" class="auth-button" id="nxSignIn">Sign in</button><button type="button" class="auth-button hidden" id="nxSignOut">Sign out</button><span class="environment"><i></i> EARLY ACCESS</span><button type="button" class="icon-button" title="Notifications" aria-label="Notifications" data-go="notifications">♧<em></em></button><div class="top-avatar">NS</div></div>
+        <div class="topbar-actions">
+          <span class="auth-user" id="nxAuthUser">Demo mode</span>
+          <button type="button" class="auth-button" id="nxSignIn">Sign in</button>
+          <button type="button" class="auth-button hidden" id="nxSignOut">Sign out</button>
+          <span class="environment"><i></i> EARLY ACCESS</span>
+          <button type="button" class="icon-button nx-sound-toggle" id="nxSoundToggle" title="Sounds on" aria-label="Turn sounds off" aria-pressed="true"><svg class="nx-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="nx-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></button>
+          <button type="button" class="icon-button" title="Notifications" aria-label="Notifications" data-go="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><em></em></button>
+          <div class="top-avatar">NS</div>
+        </div>
       </header>
 
       <div class="content">
         <div class="demo-banner"><span class="demo-dot"></span><div><b>Scheduled monitoring</b><span>Enable monitoring per integration. The scheduler polls every minute; each integration is checked at its selected interval and alerts follow consecutive failures.</span></div><button type="button" id="dismissBanner" aria-label="Close">×</button></div>
 
         <section class="page-section" id="overviewPage">
-          <div class="page-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Overview</h1><p class="subtitle">Monitor the health of your AI integrations in one place.</p></div><div class="overview-actions"><button class="secondary-button" id="refreshDashboardBtn" type="button">↻ Refresh data</button><button type="button" class="primary-button" id="addIntegrationBtn"><span>＋</span> Add integration</button></div></div>
+          <div class="page-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Overview</h1><p class="subtitle">Monitor the health of your AI integrations in one place.</p></div><div class="overview-actions"><button class="secondary-button" id="refreshDashboardBtn" type="button"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> Refresh data</button><button type="button" class="primary-button" id="addIntegrationBtn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add integration</button></div></div>
           <div class="metric-grid">
-            <article class="metric-card"><div class="metric-top"><span>Saved integrations</span><span class="metric-symbol blue">⌘</span></div><div class="metric-value" id="metricTotal">00</div><div class="metric-foot"><span class="neutral-pill">Workspace</span><span>Saved connector records</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Operational</span><span class="metric-symbol green">✓</span></div><div class="metric-value" id="metricHealthy">00</div><div class="metric-foot"><span class="neutral-pill">—</span><span>No checks run</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Open alerts</span><span class="metric-symbol orange">!</span></div><div class="metric-value" id="metricAlerts">00</div><div class="metric-foot"><span class="neutral-pill">Not active</span><span>Monitoring not configured</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Events today</span><span class="metric-symbol violet">⌁</span></div><div class="metric-value">—</div><div class="metric-foot"><span class="neutral-pill">—</span><span>No event data yet</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Saved integrations</span><span class="metric-symbol blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2-2a5 5 0 0 0-7.07-7.07l-1 1"/><path d="M14 11a5 5 0 0 0-7.07 0l-2 2a5 5 0 0 0 7.07 7.07l1-1"/></svg></span></div><div class="metric-value" id="metricTotal">00</div><div class="metric-foot"><span class="neutral-pill">Workspace</span><span>Saved connector records</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Operational</span><span class="metric-symbol green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span></div><div class="metric-value" id="metricHealthy">00</div><div class="metric-foot"><span class="neutral-pill">—</span><span>No checks run</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Open alerts</span><span class="metric-symbol orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17.2v.1"/></svg></span></div><div class="metric-value" id="metricAlerts">00</div><div class="metric-foot"><span class="neutral-pill">Not active</span><span>Monitoring not configured</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Events today</span><span class="metric-symbol violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg></span></div><div class="metric-value">—</div><div class="metric-foot"><span class="neutral-pill">—</span><span>No event data yet</span></div></article>
           </div>
 
           <div class="section-grid">
@@ -73,7 +83,7 @@
             <article class="panel health-panel">
               <div class="panel-heading"><div><h2>Overall reliability</h2><p>No monitoring checks have run yet</p></div><span class="period-select">Last 7 days⌄</span></div>
               <div class="health-score"><strong>—</strong><span class="health-change">Not measured</span></div>
-              <div class="chart-empty">No monitoring data available yet.</div>
+              <div class="chart-empty"><img class="empty-illustration" src="assets/reliability.svg" alt="" loading="lazy" aria-hidden="true"><span>No monitoring data available yet.</span></div>
               <div class="chart-note"><span>Monitoring checks are not configured.</span></div>
             </article>
           </div>
@@ -86,7 +96,7 @@
         </section>
 
         <section class="page-section hidden" id="genericPage">
-          <div class="page-heading"><div><div class="eyebrow">NEXORA CONNECT</div><h1 id="genericTitle">Integrations</h1><p class="subtitle" id="genericSubtitle">Manage and review your connections.</p></div><button type="button" class="primary-button" id="genericAddBtn">＋ Add integration</button></div>
+          <div class="page-heading"><div><div class="eyebrow">NEXORA CONNECT</div><h1 id="genericTitle">Integrations</h1><p class="subtitle" id="genericSubtitle">Manage and review your connections.</p></div><button type="button" class="primary-button" id="genericAddBtn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add integration</button></div>
           <div class="panel generic-panel"><div id="genericContent" class="generic-content"><div class="empty-state"><div class="empty-icon">⌘</div><h2>Workspace data</h2><p>Sign in to view records saved in your account.</p><button type="button" class="secondary-button" data-go="overview">Back to overview</button></div></div></div>
           <footer class="footer"><span>© 2026 NEXORA CONNECT</span><span>Prototype v0.1</span></footer>
         </section>
@@ -101,10 +111,12 @@
       <form id="integrationForm"><input type="hidden" id="integrationId" value=""><label for="integrationName">Service name</label><input id="integrationName" name="name" placeholder="e.g. Internal CRM" maxlength="120" required><label for="integrationType">Service type</label><select id="integrationType" name="type"><option>Custom API</option><option>AI agent</option><option>CRM</option><option>Automation</option><option>Database</option></select><label for="integrationEndpoint">HTTPS health endpoint (optional)</label><input id="integrationEndpoint" name="base_url" type="url" maxlength="500" placeholder="https://api.example.com/health"><p class="modal-description">Use a public HTTPS endpoint that safely responds to a HEAD request. Do not enter passwords, API keys, or private URLs.</p><label for="expectedStatusCode">Expected HTTP status (optional)</label><select id="expectedStatusCode"><option value="">Any successful 2xx response</option><option value="200">200 OK</option><option value="201">201 Created</option><option value="202">202 Accepted</option><option value="204">204 No Content</option></select><label for="expectedContentType">Expected response Content-Type (optional)</label><select id="expectedContentType"><option value="">Do not check Content-Type</option><option value="application/json">application/json</option><option value="text/plain">text/plain</option><option value="text/html">text/html</option></select><p class="modal-description">The endpoint must include this Content-Type header in its HEAD response for the check to pass.</p><label for="maxLatencyMs">Maximum response time (optional)</label><select id="maxLatencyMs"><option value="">No response-time limit</option><option value="500">500 ms</option><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="5000">5 seconds</option></select><p class="modal-description">A test checks the HTTP status, optional Content-Type header, and response-time limit. Only a HEAD request is sent; response bodies and JSON schemas are not inspected.</p><label class="monitor-setting"><input id="monitorEnabled" type="checkbox"> Enable scheduled monitoring</label><label for="monitorInterval">Check interval</label><select id="monitorInterval"><option value="5">Every 5 minutes</option><option value="15" selected>Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><label for="monitorAlertThreshold">Alert after consecutive failures</label><select id="monitorAlertThreshold"><option value="1">1 failed check</option><option value="2" selected>2 failed checks</option><option value="3">3 failed checks</option><option value="4">4 failed checks</option><option value="5">5 failed checks</option></select><p class="modal-description">Monitoring requires a health endpoint. Checks are automatic only while enabled. Alerts appear inside this dashboard; email delivery is not configured.</p><div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Save integration</button></div></form>
     </div>
   </div>
+
   <div class="nx-auth-backdrop" id="nxAuthBackdrop"><section class="nx-auth-card" role="dialog" aria-modal="true" aria-labelledby="nxAuthTitle"><div class="eyebrow">NEXORA CONNECT ACCOUNT</div><h2 id="nxAuthTitle">Sign in to your workspace</h2><p class="nx-auth-intro">Create an account or sign in to save and access your integrations.</p><form id="nxAuthForm"><label for="nxEmail">Email address</label><input id="nxEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"><label for="nxPassword">Password</label><input id="nxPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"><div class="nx-auth-actions"><button class="primary-button" type="submit" id="nxAuthSubmit">Sign in</button><button class="secondary-button" type="button" id="nxAuthSwitch">Create account</button></div></form><button class="nx-forgot-password" type="button" id="nxForgotPassword">Forgot password?</button><p class="nx-auth-message" id="nxAuthMessage" role="status"></p><button class="nx-auth-close" type="button" id="nxAuthClose">Continue in demo mode</button></section></div>
   <script src="supabase.js?v=20261215-external1"></script>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js?v=20261215-external1"></script>
   <script src="ux.js?v=1"></script>
+  <script src="polish.js?v=20261216-2340"></script>
 </body>
 </html>
